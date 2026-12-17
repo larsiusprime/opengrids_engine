@@ -1,0 +1,726 @@
+"""A project's data: the model and its sales, the parcels' addresses, and their photos (SPEC D5, D11, step 3).
+
+Each source is kept in its own folder in the project, so it can be replaced, removed and put back on its own::
+
+    <project>/data/
+        model/          a snapshot of an OpenAVMKit (or OAK box) run: sales.parquet, contributions.parquet (one row
+                        per sale: the model's SHAP contributions in dollars), universe.parquet (the parcels of the
+                        model group, with the model's prediction), contributions_universe.parquet when the run has it
+        addresses/      addresses.parquet: a parcel key (`match`, see `match_key`) and its street address
+        photos/         photos.json: a parcel key (`match`) and its photo's file name, in the folder the user chose
+        removed-<kind>/ the last one removed, so Undo can put it back
+
+The model is a snapshot, not a link: a grid argued over months says the same thing if the model is run again.
+Photos are many and large, so they stay where they are and only their index is kept.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import re
+import shutil
+import threading
+from collections.abc import Callable
+from functools import lru_cache
+from pathlib import Path
+from typing import cast
+
+import pandas as pd
+
+from oakshield import atomic, projects, tables
+from oakshield.models import BaseModel
+
+DATA = "data"
+IMAGES = (".jpg", ".jpeg", ".png", ".webp")
+# Contribution columns that describe the decomposition, not a feature (as the engine's BOOKKEEPING_COLUMNS).
+BOOKKEEPING = ("key", "key_sale", "base_value", "contribution_sum", "prediction", "check_delta")
+MODEL_LABELS = {
+    "ensemble": "Ensemble",
+    "lightgbm": "LightGBM",
+    "xgboost": "XGBoost",
+    "catboost": "CatBoost",
+    "mra": "MRA",
+    "multi_mra": "Multi-MRA",
+    "gwr": "GWR",
+    "kernel": "Kernel",
+    "local_area": "Local area",
+    "layered_comps": "Layered comps",
+    "assessor": "Assessor's values",
+}
+
+
+class Problem(ValueError):
+    """What's wrong with what the user chose, in words the screen shows (a 422)."""
+
+
+class Stopped(Exception):
+    """The user pressed Stop."""
+
+
+# ---------- What the project keeps ----------
+
+
+class ModelSource(BaseModel):
+    folder: str
+    name: str
+    model_group: str
+    group_label: str
+    model: str
+    model_label: str
+    sales: int
+    parcels: int
+    imported_at: dt.datetime
+
+
+class AddressSource(BaseModel):
+    path: str
+    filename: str
+    key_column: str
+    address_column: str
+    rows: int
+    imported_at: dt.datetime
+
+
+class PhotoSource(BaseModel):
+    folder: str
+    name: str
+    files: int
+    imported_at: dt.datetime
+
+
+class ProjectData(BaseModel):
+    model: ModelSource | None = None
+    addresses: AddressSource | None = None
+    photos: PhotoSource | None = None
+    removed_model: ModelSource | None = None
+    removed_addresses: AddressSource | None = None
+    removed_photos: PhotoSource | None = None
+
+
+def load(project_id: str) -> ProjectData:
+    path = projects.project_dir(project_id) / DATA / "sources.json"
+    if not path.is_file():
+        return ProjectData()
+    return ProjectData.model_validate_json(atomic.read_utf8(path))
+
+
+def _save(project_id: str, data: ProjectData) -> None:
+    atomic.save_text(_dir(project_id) / "sources.json", data.model_dump_json(indent=2))
+
+
+def _dir(project_id: str, kind: str | None = None) -> Path:
+    path = projects.project_dir(project_id) / DATA
+    if kind:
+        path = path / kind
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+# ---------- Keys ----------
+
+
+def match_key(key: object) -> str:
+    """A parcel key as it's matched across files: trimmed, upper case, and a whole number without its leading zeros
+    or a float's '.0' (the universe's '0030' is a parcel file's 30 or 30.0)."""
+    text = str(key).strip().upper()
+    if re.fullmatch(r"\d+(\.0+)?", text):
+        text = text.split(".")[0].lstrip("0") or "0"
+    return text
+
+
+# ---------- Stop ----------
+
+_stops: dict[str, threading.Event] = {}
+
+
+def stop(project_id: str) -> None:
+    """Stop what's being brought in for the project; what it was replacing stays."""
+    _stops.setdefault(project_id, threading.Event()).set()
+
+
+def _stopper(project_id: str) -> Callable[[], None]:
+    event = _stops.setdefault(project_id, threading.Event())
+    event.clear()
+
+    def check() -> None:
+        if event.is_set():
+            raise Stopped
+
+    return check
+
+
+# ---------- The model: an OpenAVMKit or OAK box project ----------
+
+
+class ModelChoice(BaseModel):
+    id: str
+    label: str
+    problem: str | None
+
+
+class GroupChoice(BaseModel):
+    id: str
+    label: str
+    parcels: int | None
+    sales: int | None
+    models: list[ModelChoice]
+    suggested: str | None
+
+
+class FolderInfo(BaseModel):
+    folder: str
+    name: str
+    groups: list[GroupChoice]
+
+
+def _root(folder: Path) -> Path:
+    """The OpenAVMKit locality (or OAK box project) a folder is, or is inside: the one with out/models."""
+    if not folder.is_dir():
+        raise Problem(f"There's no folder at {folder}.")
+    for candidate in [folder, *list(folder.parents)[:4]]:
+        if (candidate / "out" / "models").is_dir():
+            return candidate
+    raise Problem(
+        f"{folder.name} has no model results (out/models). Choose an OAK box project, or an OpenAVMKit locality, "
+        "whose models have been run."
+    )
+
+
+def _settings(root: Path) -> dict:
+    path = root / "in" / "settings.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _group_label(settings: dict, group: str) -> str:
+    entry = settings.get("modeling", {}).get("model_groups", {}).get(group, {})
+    name = entry.get("name") if isinstance(entry, dict) else None
+    return str(name) if name else group.replace("_", " ").capitalize()
+
+
+def _model_dir(root: Path, group: str, model: str) -> Path:
+    return root / "out" / "models" / group / "main" / model
+
+
+def _first(folder: Path, *names: str) -> Path | None:
+    return next((folder / n for n in names if (folder / n).is_file()), None)
+
+
+def _model_problem(path: Path) -> str | None:
+    if not _first(path, "contributions_sales.csv", "contributions_sales.parquet"):
+        return "No SHAP contributions for its sales."
+    if not _first(path, "pred_universe.parquet", "pred_universe.csv"):
+        return "No values for the parcel universe."
+    return None
+
+
+def _look(root: Path, name: str) -> Path | None:
+    return _first(root / "out" / "look", f"{name}.parquet")
+
+
+def _counts(root: Path) -> tuple[dict[str, int], dict[str, int]]:
+    """Parcels and valid sales per model group, from the cleaned universe and sales; empty if they aren't there."""
+    parcels: dict[str, int] = {}
+    sales: dict[str, int] = {}
+    universe = _look(root, "2-clean-universe")
+    if universe:
+        u = pd.read_parquet(universe, columns=["model_group"])
+        parcels = {str(k): int(v) for k, v in u["model_group"].value_counts().items()}
+    hydrated = _look(root, "2-clean-sales-hydrated")
+    if hydrated:
+        import pyarrow.parquet as pq
+
+        cols = [c for c in ("model_group", "valid_sale") if c in pq.read_schema(hydrated).names]
+        if "model_group" in cols:
+            s = pd.read_parquet(hydrated, columns=cols)
+            if "valid_sale" in s:
+                s = s[s["valid_sale"].fillna(False).astype(bool)]
+            sales = {str(k): int(v) for k, v in pd.Series(s["model_group"]).value_counts().items()}
+    return parcels, sales
+
+
+def inspect_folder(folder: Path) -> FolderInfo:
+    """What an OpenAVMKit or OAK box project offers: its model groups, and in each the models a grid can use."""
+    root = _root(folder)
+    settings = _settings(root)
+    parcels, sales = _counts(root)
+    groups = []
+    for group_dir in sorted(p for p in (root / "out" / "models").iterdir() if (p / "main").is_dir()):
+        models = [
+            ModelChoice(id=m.name, label=MODEL_LABELS.get(m.name, m.name), problem=_model_problem(m))
+            for m in sorted(p for p in (group_dir / "main").iterdir() if p.is_dir())
+        ]
+        if not models:
+            continue
+        usable = [m.id for m in models if m.problem is None]
+        groups.append(
+            GroupChoice(
+                id=group_dir.name,
+                label=_group_label(settings, group_dir.name),
+                parcels=parcels.get(group_dir.name),
+                sales=sales.get(group_dir.name),
+                models=models,
+                suggested="ensemble" if "ensemble" in usable else (usable[0] if usable else None),
+            )
+        )
+    if not groups:
+        raise Problem(f"{root.name} has no model results yet. Run its models first.")
+    return FolderInfo(folder=str(root), name=root.name, groups=groups)
+
+
+def _read_any(path: Path, text: tuple[str, ...] = ("key", "key_sale")) -> pd.DataFrame:
+    return tables.read(path, text=text)
+
+
+def _features(root: Path, group: str, model: str, name: str) -> pd.DataFrame | None:
+    """The model's own table of sales or of the parcel universe (every feature it was given), from its folder or,
+    for one that has none (an ensemble), from another model's in the same group."""
+    main = root / "out" / "models" / group / "main"
+    for folder in [main / model, *sorted(p for p in main.iterdir() if p.is_dir() and p.name != model)]:
+        path = _first(folder, f"{name}.parquet", f"{name}.csv")
+        if path:
+            return _read_any(path)
+    return None
+
+
+def _with_extras(frame: pd.DataFrame, extra: pd.DataFrame | None, on: str) -> pd.DataFrame:
+    """The columns of `extra` that `frame` hasn't got (a neighborhood the model wasn't given), joined on `on`."""
+    if extra is None or on not in extra.columns:
+        return frame
+    more = [c for c in extra.columns if c not in frame.columns]
+    if not more:
+        return frame
+    extra = extra.drop_duplicates(subset=[on])
+    return frame.merge(extra[[on, *more]], on=on, how="left")
+
+
+def _write(frame: pd.DataFrame, path: Path) -> None:
+    """Parquet; a column of mixed values (numbers and text) is kept as text, which Parquet can hold."""
+    frame = frame.reset_index(drop=True)
+    for column in frame.columns:
+        if frame[column].dtype == object:
+            frame[column] = frame[column].map(lambda v: None if v is None or v != v else str(v))
+    frame.to_parquet(path, index=False)
+
+
+class ChooseModel(BaseModel):
+    folder: str
+    model_group: str
+    model: str
+
+
+def import_model(project_id: str, choice: ChooseModel) -> ModelSource:
+    """Take a snapshot of one model of one model group into the project, replacing any before it."""
+    check = _stopper(project_id)
+    root = _root(Path(choice.folder))
+    path = _model_dir(root, choice.model_group, choice.model)
+    if not path.is_dir():
+        raise Problem(f"{root.name} has no {choice.model} model for {choice.model_group}.")
+    if problem := _model_problem(path):
+        raise Problem(f"{MODEL_LABELS.get(choice.model, choice.model)} can't be used for grids: {problem}")
+
+    contributions = _read_any(_first(path, "contributions_sales.parquet", "contributions_sales.csv"))  # type: ignore[arg-type]
+    check()
+    prediction = tables.read(_first(path, "pred_universe.parquet", "pred_universe.csv"), text=("key",))  # type: ignore[arg-type]
+    prediction = cast(pd.DataFrame, prediction[["key", "prediction"]]).drop_duplicates("key")
+    check()
+    look_sales = _look(root, "2-clean-sales-hydrated")
+    look_universe = _look(root, "2-clean-universe")
+    hydrated = _read_any(look_sales) if look_sales else None
+    clean = _read_any(look_universe, ("key",)) if look_universe else None
+    check()
+
+    sales = _features(root, choice.model_group, choice.model, "sales")
+    if sales is None:
+        if hydrated is None:
+            raise Problem(f"{root.name} has no table of its sales (out/look/2-clean-sales-hydrated.parquet).")
+        sales = hydrated
+    sales = _with_extras(sales, hydrated, "key_sale")
+    sales = cast(pd.DataFrame, sales[sales["key_sale"].isin(list(set(contributions["key_sale"])))])
+    check()
+
+    universe = _features(root, choice.model_group, choice.model, "universe")
+    if universe is None:
+        if clean is None:
+            raise Problem(f"{root.name} has no table of its parcels (out/look/2-clean-universe.parquet).")
+        universe = clean
+    universe = _with_extras(universe, clean, "key")
+    if "model_group" in universe.columns:
+        universe = universe[universe["model_group"].astype(str) == choice.model_group]
+    universe = universe.drop(columns=["prediction"], errors="ignore").merge(prediction, on="key", how="left")
+    check()
+
+    contributions_universe = None
+    if found := _first(path, "contributions_universe.parquet", "contributions_universe.csv"):
+        contributions_universe = _read_any(found)
+    if sales.empty:
+        raise Problem("None of the model's sales are in the sales table: they may come from different runs.")
+
+    # Written beside the old one, then swapped in, so a stop or a failure leaves the old one whole.
+    staging = _dir(project_id) / "model.new"
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir()
+    _write(sales, staging / "sales.parquet")
+    _write(contributions, staging / "contributions.parquet")
+    _write(universe, staging / "universe.parquet")
+    if contributions_universe is not None:
+        _write(contributions_universe, staging / "contributions_universe.parquet")
+    check()
+    target = _dir(project_id) / "model"
+    shutil.rmtree(target, ignore_errors=True)
+    staging.replace(target)
+
+    source = ModelSource(
+        folder=str(root),
+        name=root.name,
+        model_group=choice.model_group,
+        group_label=_group_label(_settings(root), choice.model_group),
+        model=choice.model,
+        model_label=MODEL_LABELS.get(choice.model, choice.model),
+        sales=len(sales),
+        parcels=len(universe),
+        imported_at=dt.datetime.now(dt.UTC),
+    )
+    with projects.lock(project_id):
+        data = load(project_id)
+        data.model = source
+        _save(project_id, data)
+    return source
+
+
+# ---------- Addresses: a parcel file ----------
+
+_ADDRESS = re.compile(r"(situs|site|property|prop|location|loc|street|addr)", re.I)
+_NOT_ADDRESS = re.compile(r"(mail|owner|city|state|zip|country|_num$|^st_|number)", re.I)
+_KEYLIKE = re.compile(r"(key|parcel|pin|id|acct|account|map|ppn|apn|label)", re.I)
+
+
+class TableInfo(BaseModel):
+    path: str
+    filename: str
+    columns: list[str]
+    rows: int
+    key_column: str | None
+    address_column: str | None
+    key_matches: int | None
+
+
+def _universe_keys(project_id: str) -> set[str]:
+    path = _dir(project_id, "model") / "universe.parquet"
+    if not path.is_file():
+        return set()
+    return {match_key(k) for k in pd.read_parquet(path, columns=["key"])["key"]}
+
+
+def _address_score(name: str) -> int:
+    if not _ADDRESS.search(name) or _NOT_ADDRESS.search(name):
+        return 0
+    return 3 if re.search(r"situs|property|location", name, re.I) else 1
+
+
+def inspect_addresses(project_id: str, path: Path) -> TableInfo:
+    """A parcel file's columns, with the key and address columns it most likely has: the key the one whose values
+    are most of the project's parcel keys, the address by its name."""
+    if not path.is_file():
+        raise Problem(f"There's no file at {path}.")
+    if tables.kind(path) is None:
+        raise Problem(f"{path.name} isn't a table OAK Shield can read (CSV, Parquet or Excel).")
+    names = tables.columns(path)
+    frame = tables.read(path, names, text=names)
+    keys = _universe_keys(project_id)
+    key_column, key_matches = None, None
+    if keys:
+        best = 0
+        for name in names:
+            found = len(keys & {match_key(v) for v in frame[name].dropna().head(200_000)})
+            if found > best:
+                key_column, best = name, found
+        key_matches = best if key_column else 0
+        if best < 0.2 * len(keys):
+            key_column = None
+    if key_column is None:
+        key_column = next((n for n in names if _KEYLIKE.search(n)), None)
+    scored = sorted(((_address_score(n), -i, n) for i, n in enumerate(names)), reverse=True)
+    address_column = scored[0][2] if scored and scored[0][0] > 0 else None
+    return TableInfo(
+        path=str(path),
+        filename=path.name,
+        columns=names,
+        rows=len(frame),
+        key_column=key_column,
+        address_column=address_column,
+        key_matches=key_matches,
+    )
+
+
+class ChooseAddresses(BaseModel):
+    path: str
+    key_column: str
+    address_column: str
+
+
+def import_addresses(project_id: str, choice: ChooseAddresses) -> AddressSource:
+    path = Path(choice.path)
+    if not path.is_file():
+        raise Problem(f"There's no file at {path}.")
+    names = tables.columns(path)
+    for column in (choice.key_column, choice.address_column):
+        if column not in names:
+            raise Problem(f"{path.name} has no column {column}.")
+    frame = tables.read(path, [choice.key_column, choice.address_column], text=[choice.key_column])
+    out = pd.DataFrame(
+        {
+            "match": frame[choice.key_column].map(match_key, na_action="ignore"),
+            "address": frame[choice.address_column].map(_address, na_action="ignore"),
+        }
+    ).dropna()
+    out = cast(pd.DataFrame, out[out["address"] != ""]).drop_duplicates("match", keep="first")
+    target = _dir(project_id, "addresses")
+    _write(out, target / "addresses.parquet")
+    source = AddressSource(
+        path=str(path),
+        filename=path.name,
+        key_column=choice.key_column,
+        address_column=choice.address_column,
+        rows=len(frame),
+        imported_at=dt.datetime.now(dt.UTC),
+    )
+    with projects.lock(project_id):
+        data = load(project_id)
+        data.addresses = source
+        _save(project_id, data)
+    return source
+
+
+def _address(value: object) -> str:
+    """An address as it's shown: one line, single spaces."""
+    return " ".join(str(value).split())
+
+
+# ---------- Photos: a folder of <key>.jpg ----------
+
+
+def set_photos(project_id: str, folder: Path) -> PhotoSource:
+    """Index a folder of photos named by parcel key (0030.jpg, 30.jpg). They stay where they are."""
+    if not folder.is_dir():
+        raise Problem(f"There's no folder at {folder}.")
+    index: dict[str, str] = {}
+    files = 0
+    for f in sorted(folder.iterdir()):
+        if f.suffix.lower() in IMAGES and f.is_file():
+            files += 1
+            index.setdefault(match_key(f.stem), f.name)
+    if not files:
+        raise Problem(f"{folder.name} has no photos (JPEG, PNG or WebP files named by parcel key).")
+    atomic.save_text(_dir(project_id, "photos") / "photos.json", json.dumps(index, ensure_ascii=False))
+    source = PhotoSource(folder=str(folder), name=folder.name, files=files, imported_at=dt.datetime.now(dt.UTC))
+    with projects.lock(project_id):
+        data = load(project_id)
+        data.photos = source
+        _save(project_id, data)
+    return source
+
+
+def photo(project_id: str, key: str) -> Path | None:
+    """The parcel's photo, if the project has one."""
+    data = load(project_id)
+    if data.photos is None:
+        return None
+    name = _photo_index(project_id).get(match_key(key))
+    if name is None:
+        return None
+    path = Path(data.photos.folder) / name
+    return path if path.is_file() else None
+
+
+def _photo_index(project_id: str) -> dict[str, str]:
+    path = _dir(project_id, "photos") / "photos.json"
+    return json.loads(atomic.read_utf8(path)) if path.is_file() else {}
+
+
+# ---------- Remove and put back ----------
+
+KINDS = ("model", "addresses", "photos")
+
+
+def remove(project_id: str, kind: str) -> None:
+    """Take a source off the project; `restore` puts the last one back."""
+    with projects.lock(project_id):
+        data = load(project_id)
+        current = getattr(data, kind)
+        if current is None:
+            return
+        removed = _dir(project_id) / f"removed-{kind}"
+        shutil.rmtree(removed, ignore_errors=True)
+        live = _dir(project_id) / kind
+        live.replace(removed)
+        setattr(data, f"removed_{kind}", current)
+        setattr(data, kind, None)
+        _save(project_id, data)
+
+
+def restore(project_id: str, kind: str) -> None:
+    with projects.lock(project_id):
+        data = load(project_id)
+        removed_record = getattr(data, f"removed_{kind}")
+        removed = _dir(project_id) / f"removed-{kind}"
+        if removed_record is None or not removed.is_dir():
+            raise Problem("There's nothing to put back.")
+        live = projects.project_dir(project_id) / DATA / kind
+        shutil.rmtree(live, ignore_errors=True)
+        removed.replace(live)
+        setattr(data, kind, removed_record)
+        setattr(data, f"removed_{kind}", None)
+        _save(project_id, data)
+
+
+# ---------- What the project has, and whether grids can be built ----------
+
+
+class Coverage(BaseModel):
+    parcels: int
+    sales: int
+
+
+class Issue(BaseModel):
+    severity: str
+    field: str | None
+    message: str
+    fix: str | None
+
+
+class Readiness(BaseModel):
+    errors: int
+    warnings: int
+    issues: list[Issue]
+    fields: int
+    took: float
+
+
+class DataSummary(BaseModel):
+    model: ModelSource | None
+    addresses: AddressSource | None
+    photos: PhotoSource | None
+    with_address: Coverage | None
+    with_photo: Coverage | None
+    removed: list[str]
+    readiness: Readiness | None
+
+
+def _keys(project_id: str) -> tuple[pd.Series, pd.Series] | None:
+    folder = projects.project_dir(project_id) / DATA / "model"
+    if not (folder / "universe.parquet").is_file():
+        return None
+    universe = pd.read_parquet(folder / "universe.parquet", columns=["key"])["key"].map(match_key)
+    sales = pd.read_parquet(folder / "sales.parquet", columns=["key"])["key"].map(match_key)
+    return cast(pd.Series, universe), cast(pd.Series, sales)
+
+
+def summary(project_id: str) -> DataSummary:
+    data = load(project_id)
+    keys = _keys(project_id) if data.model else None
+    with_address = with_photo = None
+    if keys is not None and data.addresses is not None:
+        have = set(pd.read_parquet(_dir(project_id, "addresses") / "addresses.parquet", columns=["match"])["match"])
+        with_address = Coverage(parcels=int(keys[0].isin(have).sum()), sales=int(keys[1].isin(have).sum()))
+    if keys is not None and data.photos is not None:
+        have = set(_photo_index(project_id))
+        with_photo = Coverage(parcels=int(keys[0].isin(have).sum()), sales=int(keys[1].isin(have).sum()))
+    return DataSummary(
+        model=data.model,
+        addresses=data.addresses,
+        photos=data.photos,
+        with_address=with_address,
+        with_photo=with_photo,
+        removed=[k for k in KINDS if getattr(data, f"removed_{k}") is not None],
+        readiness=readiness(project_id) if data.model else None,
+    )
+
+
+# ---------- The engine's dataset ----------
+
+FIELD_LABELS = {
+    "bldg_area_finished_sqft": "Living area (sq ft)",
+    "bldg_area_footprint_sqft": "Footprint (sq ft)",
+    "land_area_sqft": "Land area (sq ft)",
+    "bldg_age_years": "Age (years)",
+    "bldg_effective_age_years": "Effective age (years)",
+    "bldg_quality_num": "Quality",
+    "bldg_condition_num": "Condition",
+    "bldg_rooms_bath_full": "Full baths",
+    "bldg_rooms_bath_half": "Half baths",
+    "bldg_rooms_bed": "Bedrooms",
+    "bldg_stories": "Stories",
+    "bldg_type": "Building type",
+    "bldg_height_ft": "Height (ft)",
+    "land_class": "Land class",
+    "neighborhood": "Neighborhood",
+    "census_tract": "Census tract",
+    "census_block_group": "Census block group",
+}
+# Codes, not measurements: adjusted by value (a variant's rate), never by a slope.
+_CODE = re.compile(r"(census|tract|block_group|_id$|^id_|zip|zoning|_class$|_type$|neighborhood|district|market_area)")
+SPATIAL = ("neighborhood", "census_tract")
+
+
+def field_label(name: str) -> str:
+    return FIELD_LABELS.get(name) or name.replace("_", " ").capitalize()
+
+
+def dataset(project_id: str):  # -> opengrids.Dataset
+    """The engine's dataset for the project's model, kept while its files don't change."""
+    folder = projects.project_dir(project_id) / DATA / "model"
+    sales = folder / "sales.parquet"
+    if not sales.is_file():
+        raise Problem("Bring in a model first.")
+    return _dataset(str(folder), sales.stat().st_mtime_ns)
+
+
+@lru_cache(maxsize=4)
+def _dataset(folder: str, _stamp: int):
+    from opengrids import Dataset, FieldMeta, SpatialLevel
+    from opengrids._util import is_text
+
+    path = Path(folder)
+    sales = pd.read_parquet(path / "sales.parquet")
+    contributions = pd.read_parquet(path / "contributions.parquet")
+    universe = pd.read_parquet(path / "universe.parquet")
+    features = [c for c in contributions.columns if c not in BOOKKEEPING]
+    fields = {}
+    for name in features:
+        column = cast(pd.Series, sales[name]) if name in sales.columns else None
+        coded = bool(_CODE.search(name)) or (column is not None and (is_text(column) or column.dtype == bool))
+        fields[name] = FieldMeta(label=field_label(name), is_categorical=coded)
+    ladder = [SpatialLevel(f) for f in SPATIAL if f in sales.columns and f in universe.columns]
+    return Dataset(sales, contributions, universe, fields=fields, spatial_ladder=ladder)
+
+
+def readiness(project_id: str) -> Readiness:
+    """The engine's own check of the project's data, as it'll build grids from it."""
+    folder = projects.project_dir(project_id) / DATA / "model"
+    return _readiness(str(folder), (folder / "sales.parquet").stat().st_mtime_ns)
+
+
+@lru_cache(maxsize=4)
+def _readiness(folder: str, stamp: int) -> Readiness:
+    import time
+
+    from opengrids import CompGridEngine
+
+    t0 = time.perf_counter()
+    report = CompGridEngine(_dataset(folder, stamp)).check()
+    issues = [
+        Issue(severity=i.severity, field=i.field, message=i.message, fix=i.fix)
+        for i in report.issues
+        if i.severity in ("error", "warning")
+    ]
+    return Readiness(
+        errors=len(report.errors),
+        warnings=len(report.warnings),
+        issues=issues,
+        fields=len(_dataset(folder, stamp).fields),
+        took=round(time.perf_counter() - t0, 2),
+    )

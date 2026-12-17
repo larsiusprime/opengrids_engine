@@ -232,10 +232,213 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Data */
+        get: operations["get_data_api_projects__project_id__data_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/data/model/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inspect Model
+         * @description What a folder offers: its model groups and their models.
+         */
+        post: operations["inspect_model_api_projects__project_id__data_model_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/data/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Model
+         * @description Bring in one model of one model group (a snapshot), replacing the one before.
+         */
+        put: operations["set_model_api_projects__project_id__data_model_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/data/addresses/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inspect Addresses
+         * @description A parcel file's columns, and the key and address columns it most likely has.
+         */
+        post: operations["inspect_addresses_api_projects__project_id__data_addresses_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/data/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Addresses */
+        put: operations["set_addresses_api_projects__project_id__data_addresses_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/data/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Photos */
+        put: operations["set_photos_api_projects__project_id__data_photos_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/data/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove
+         * @description Take a source off the project; restore puts it back.
+         */
+        delete: operations["remove_api_projects__project_id__data__kind__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/data/{kind}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore */
+        post: operations["restore_api_projects__project_id__data__kind__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/data/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop
+         * @description Stop bringing in a model; the one before stays.
+         */
+        post: operations["stop_api_projects__project_id__data_stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/photos/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Photo */
+        get: operations["get_photo_api_projects__project_id__photos__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddressSource */
+        AddressSource: {
+            /** Path */
+            path: string;
+            /** Filename */
+            filename: string;
+            /** Key Column */
+            key_column: string;
+            /** Address Column */
+            address_column: string;
+            /** Rows */
+            rows: number;
+            /**
+             * Imported At
+             * Format: date-time
+             */
+            imported_at: string;
+        };
         /** AppSettingsView */
         AppSettingsView: {
             /** Storage Location */
@@ -248,6 +451,24 @@ export interface components {
              * @description The street map's MapLibre style address (appsettings.map_style).
              */
             map_style: string;
+        };
+        /** ChooseAddresses */
+        ChooseAddresses: {
+            /** Path */
+            path: string;
+            /** Key Column */
+            key_column: string;
+            /** Address Column */
+            address_column: string;
+        };
+        /** ChooseModel */
+        ChooseModel: {
+            /** Folder */
+            folder: string;
+            /** Model Group */
+            model_group: string;
+            /** Model */
+            model: string;
         };
         /**
          * ClickRequest
@@ -264,6 +485,24 @@ export interface components {
             took: number;
             /** Status */
             status: number;
+        };
+        /** Coverage */
+        Coverage: {
+            /** Parcels */
+            parcels: number;
+            /** Sales */
+            sales: number;
+        };
+        /** DataSummary */
+        DataSummary: {
+            model: components["schemas"]["ModelSource"] | null;
+            addresses: components["schemas"]["AddressSource"] | null;
+            photos: components["schemas"]["PhotoSource"] | null;
+            with_address: components["schemas"]["Coverage"] | null;
+            with_photo: components["schemas"]["Coverage"] | null;
+            /** Removed */
+            removed: string[];
+            readiness: components["schemas"]["Readiness"] | null;
         };
         /** DiskUsage */
         DiskUsage: {
@@ -308,10 +547,55 @@ export interface components {
              */
             zoom: number;
         };
+        /** File */
+        File: {
+            /** Path */
+            path: string;
+        };
+        /** Folder */
+        Folder: {
+            /** Folder */
+            folder: string;
+        };
+        /** FolderInfo */
+        FolderInfo: {
+            /** Folder */
+            folder: string;
+            /** Name */
+            name: string;
+            /** Groups */
+            groups: components["schemas"]["GroupChoice"][];
+        };
+        /** GroupChoice */
+        GroupChoice: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Parcels */
+            parcels: number | null;
+            /** Sales */
+            sales: number | null;
+            /** Models */
+            models: components["schemas"]["ModelChoice"][];
+            /** Suggested */
+            suggested: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Issue */
+        Issue: {
+            /** Severity */
+            severity: string;
+            /** Field */
+            field: string | null;
+            /** Message */
+            message: string;
+            /** Fix */
+            fix: string | null;
         };
         /** LogInfo */
         LogInfo: {
@@ -320,6 +604,39 @@ export interface components {
             /** File */
             file: string;
         };
+        /** ModelChoice */
+        ModelChoice: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Problem */
+            problem: string | null;
+        };
+        /** ModelSource */
+        ModelSource: {
+            /** Folder */
+            folder: string;
+            /** Name */
+            name: string;
+            /** Model Group */
+            model_group: string;
+            /** Group Label */
+            group_label: string;
+            /** Model */
+            model: string;
+            /** Model Label */
+            model_label: string;
+            /** Sales */
+            sales: number;
+            /** Parcels */
+            parcels: number;
+            /**
+             * Imported At
+             * Format: date-time
+             */
+            imported_at: string;
+        };
         /** NewProject */
         NewProject: {
             /**
@@ -327,6 +644,20 @@ export interface components {
              * @description Project name; also the folder name. Free text.
              */
             name: string;
+        };
+        /** PhotoSource */
+        PhotoSource: {
+            /** Folder */
+            folder: string;
+            /** Name */
+            name: string;
+            /** Files */
+            files: number;
+            /**
+             * Imported At
+             * Format: date-time
+             */
+            imported_at: string;
         };
         /** Project */
         Project: {
@@ -345,6 +676,19 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** Readiness */
+        Readiness: {
+            /** Errors */
+            errors: number;
+            /** Warnings */
+            warnings: number;
+            /** Issues */
+            issues: components["schemas"]["Issue"][];
+            /** Fields */
+            fields: number;
+            /** Took */
+            took: number;
         };
         /** Rename */
         Rename: {
@@ -383,6 +727,23 @@ export interface components {
              * @description None resets to the default.
              */
             storage_location?: string | null;
+        };
+        /** TableInfo */
+        TableInfo: {
+            /** Path */
+            path: string;
+            /** Filename */
+            filename: string;
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: number;
+            /** Key Column */
+            key_column: string | null;
+            /** Address Column */
+            address_column: string | null;
+            /** Key Matches */
+            key_matches: number | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -837,6 +1198,337 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_data_api_projects__project_id__data_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inspect_model_api_projects__project_id__data_model_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Folder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_model_api_projects__project_id__data_model_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChooseModel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inspect_addresses_api_projects__project_id__data_addresses_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["File"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_addresses_api_projects__project_id__data_addresses_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChooseAddresses"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_photos_api_projects__project_id__data_photos_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Folder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_api_projects__project_id__data__kind__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                kind: "model" | "addresses" | "photos";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_api_projects__project_id__data__kind__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                kind: "model" | "addresses" | "photos";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_api_projects__project_id__data_stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_photo_api_projects__project_id__photos__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -172,7 +172,6 @@ export type Wording = {
     loading: string;
     serverError: string;
     serverErrorRef: (a: { ref: string | number }) => string;
-    noData: string;
     opening: string;
   };
   failure: {
@@ -229,5 +228,57 @@ export type Wording = {
     stop: string;
     stopped: string;
     again: string;
+  };
+  data: {
+    heading: string;
+    lede: string;
+    chooseFolder: string;
+    chooseFile: string;
+    orPath: string;
+    path: string;
+    use: string;
+    noPicker: string;
+    change: string;
+    cancel: string;
+    bringIn: string;
+    model: {
+      name: string;
+      slot: string;
+      inspecting: (a: { folder: string | number }) => string;
+      group: string;
+      modelLabel: string;
+      groupFacts: (a: { parcels: number; sales: number }) => string;
+      notOffered: (a: { models: string | number }) => string;
+      notOfferedOne: (a: { model: string | number; problem: string | number }) => string;
+      noneUsable: string;
+      ensembleNote: string;
+      importing: (a: { model: string | number; group: string | number; folder: string | number }) => string;
+      facts: (a: { model: string | number; group: string | number; sales: number; parcels: number; date: string | number }) => string;
+    };
+    addresses: {
+      name: string;
+      slot: string;
+      inspecting: (a: { file: string | number }) => string;
+      keyColumn: string;
+      addressColumn: string;
+      keyMatches: (a: { matched: number; parcels: number }) => string;
+      keyUnknown: string;
+      importing: (a: { file: string | number }) => string;
+      facts: (a: { address: string | number; key: string | number }) => string;
+      coverage: (a: { parcels: number; parcelsAll: number; sales: number; salesAll: number }) => string;
+      waiting: string;
+    };
+    photos: {
+      name: string;
+      slot: string;
+      importing: (a: { folder: string | number }) => string;
+      facts: (a: { files: number }) => string;
+      coverage: (a: { parcels: number; parcelsAll: number; sales: number; salesAll: number }) => string;
+    };
+    ready: (a: { fields: number }) => string;
+    readyWarnings: (a: { warnings: number }) => string;
+    notReady: (a: { errors: number }) => string;
+    fix: (a: { fix: string | number }) => string;
+    noModel: string;
   };
 };

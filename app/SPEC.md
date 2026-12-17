@@ -50,7 +50,7 @@ with photos, for the file.
 | 0 | Groundwork: these documents, the repository layout, the engine's tests passing on pandas 3 | done |
 | 1 | The copied shell opens a window: projects, settings, menus, self-test | done |
 | 2 | Distribution: bundled Python, launcher, Windows installer, Linux bundle, CI smoke tests, releases | done |
-| 3 | Data in: an OAK box / OpenAVMKit project, then a generic extract; photos | next |
+| 3 | Data in: an OAK box / OpenAVMKit project, addresses, photos (done); a generic extract (next) | in part |
 | 4 | One parcel's grid: find the subject, run the engine, show the grid | |
 | 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | |
 | 6 | Map of the subject and comps | |
@@ -66,5 +66,23 @@ with photos, for the file.
   project brings it in beside the model's files and joins it by key (step 3).
 - **Choosing comps.** Ranking by smallest total adjustment can choose a comp priced far from the subject. Whether
   the default ranking needs a price or similarity guard is an engine question (step 4).
-- **SHAP for the whole universe.** OpenAVMKit's final models are run without SHAP; the grid needs contributions for
-  the subject as well as the sales, or rates from the sales alone (step 3).
+- **Photo dates (D11).** Photos are matched by file name; their dates aren't read yet. A photo's date, from its file
+  or a list beside it, comes with the presentation view (step 5).
+- **Which fields a grid adjusts.** Every field the model has is checked (47 in the test county); a grid shown to an
+  appellant needs a short list of them. The default list, and choosing it, are steps 4 and 8.
+
+## 5. Data in (step 3)
+
+A project's data is three sources, each brought in on its own and changeable later (`data.py`):
+
+- **🏠 Model and sales.** An OAK box project or an OpenAVMKit locality (any folder in it): its model groups and, in
+  each, the models with SHAP contributions for their sales and values for the parcel universe. The ensemble, the
+  value of record, is suggested. Bringing one in takes a snapshot into the project (sales, contributions, the model
+  group's parcels with the model's values): the model's own feature tables, with what the cleaned files add (the
+  neighborhood). A grid argued over months says the same thing if the model is run again.
+- **📍 Addresses.** A parcel file (CSV, Parquet, GeoParquet or Excel). Its key column is found by how many of the
+  model's parcels it finds (a number matches with or without leading zeros: `0030` = `30` = `30.0`); its address
+  column by name, never a mailing address. Can come before the model.
+- **📷 Photos.** A folder of photos named by parcel key. They stay where they are; only their index is kept.
+
+Taking one off can be undone. When a model is in, the engine's own check says whether grids can be built from it.

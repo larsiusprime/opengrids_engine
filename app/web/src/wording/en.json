@@ -1,237 +1,288 @@
 {
- "appTitle": "OAK Shield",
- "zoomLevel": "{percent}%",
- "tagline": "Comparable-sales grids to walk an appellant through",
- "home": {
-  "projectsTitle": "Projects",
-  "noProjects": "No projects yet.",
-  "newProject": "New project",
-  "open": "Open",
-  "showInFolder": "Show in folder",
-  "delete": "Delete",
-  "storageTitle": "Where projects are kept",
-  "storageNote": "New projects go here. Existing projects stay where they are.",
-  "change": "Change…",
-  "useDefault": "Use the default",
-  "save": "Save",
-  "cancel": "Cancel",
-  "folderLabel": "Folder",
-  "created": "Created {date}"
- },
- "newProject": {
-  "title": "New project",
-  "name": "Project name",
-  "state": "State",
-  "units": "Units",
-  "currency": "Currency",
-  "numbers": "Numbers are written",
-  "create": "Create project",
-  "cancel": "Cancel",
-  "nameHint": "A name for this set of grids, such as the jurisdiction and the year: “Riverside County 2026”. You bring in the sales, the parcels and the model’s values next."
- },
- "about": {
-  "version": "OAK Shield",
-  "licences": "OAK Shield is free software under the MIT licence; the opengrids engine it is built on is under the Apache 2.0 licence. Fonts: IBM Plex (SIL Open Font License). Icons: Noto Color Emoji (Apache 2.0).",
-  "close": "Close",
-  "engine": "opengrids engine"
- },
- "deleteProject": {
-  "title": "Delete {name}?",
-  "measuring": "Measuring the folder…",
-  "confirm": "Move to Recycle Bin",
-  "cancel": "Cancel"
- },
- "wizard": {
-  "loading": "Reading the files…",
-  "back": "‹ Back",
-  "left": {
-   "count": "{n, plural, =1 {1 thing left on this step} other {{n} things left on this step}}"
-  },
-  "more": "{n} more {n, plural, =1 {field} other {fields}}",
-  "none": "(none)",
-  "steps": {
-   "location": {
-    "title": "Location fields",
-    "lede": "Areas each parcel belongs to: neighborhood, market area, school district, zoning district… Pick the column and give it a name; models use them as categories. Add as many as you like, one at a time."
-   }
-  },
-  "save": "Save",
-  "dates": {
-   "change": "Change format…",
-   "title": "How to read {column}",
-   "lede": "Pick the format the dates are written in. They''re read exactly as OpenAVMKit will read them.",
-   "format": "Format",
-   "read": "{read, number} of {total, number} read",
-   "blank": "{n, number} blank",
-   "failed": "{n, number} don''t read",
-   "cancel": "Cancel",
-   "save": "Save"
-  },
-  "numbers": {
-   "change": "Change how it''s read…",
-   "title": "How to read {column}",
-   "lede": "Amounts are read exactly as OpenAVMKit will read them. Currency signs, spaces and the thousands separator are dropped, (10) is −10, and N/A, TBD, - and blanks are missing.",
-   "decimal": "Decimal mark",
-   "decimals": {
-    ".": "point: 1,234.56",
-    ",": "comma: 1.234,56"
-   },
-   "read": "{read, number} of {total, number} read",
-   "blank": "{n, number} blank or N/A",
-   "failed": "{n, number} don''t read",
-   "cancel": "Cancel",
-   "save": "Save"
-  },
-  "values": {
-   "button": {
-    "values": "{n, number} {n, plural, =1 {value} other {values}}"
-   },
-   "title": "{column} · {file}",
-   "summary": "{distinct, number} different {distinct, plural, =1 {value} other {values}} in {rows, number} rows{blank, plural, =0 {} other {, {blank, number} blank}}",
-   "search": "Search values",
-   "value": "Value",
-   "rows": "Rows",
-   "more": "{n, number} more: search to find them",
-   "none": "No value matches",
-   "loading": "Reading the values…"
-  },
-  "units": {
-   "units": "{n, number} {n, plural, =1 {unit} other {units}}",
-   "every": "Every row",
-   "where": "Rows where…",
-   "column": "Column",
-   "remove": "Remove",
-   "first": "first",
-   "characters": "characters of",
-   "share": "land",
-   "location": "Yes: the parcel each unit is on is a location (condo_group)",
-   "summary": {
-    "rows": "{n, number} {n, plural, =1 {row} other {rows}} of {file} {n, plural, =1 {is a unit} other {are units}}{every, select, true { (every row without a shape)} other { (the rows the test picks)}}.",
-    "link": "Each finds the parcel it''s on by {how}: {linked, number} of {units, number}, on {parcels, number} {parcels, plural, =1 {parcel} other {parcels}}.",
-    "location": "{on, select, true {Its parcel is a location (condo_group).} other {Its parcel isn''t used as a location.}}"
-   }
-  },
-  "location": {
-   "loading": "Loading the map…",
-   "column": "Column",
-   "name": "Name",
-   "add": "Add field",
-   "remove": "Remove {name}"
-  },
-  "file": "File",
-  "choose": "Choose…",
-  "cancel": "Cancel",
-  "summary": "{fields} fields from {columns} columns.",
-  "change": "Change",
-  "from": "{column} · {file}"
- },
- "tabs": {
-  "scrollLeft": "Tabs to the left",
-  "scrollRight": "Tabs to the right",
-  "fields": "Data",
-  "groups": "2. Model groups",
-  "values": "6. Models"
- },
- "step": {
-  "next": "Next ›",
-  "stop": "Stop",
-  "stopped": "Stopped before it finished. The last receipt, if there is one, is unchanged.",
-  "failed": "It stopped with an error:",
-  "loading": "Loading this step"
- },
- "multiPick": {
-  "plusOthers": "{first} + {n} other field{n, plural, =1 {} other {s}}",
-  "choose": "Choose values…",
-  "none": "none chosen",
-  "blank": "(blank)",
-  "search": "Search",
-  "chosen": "{n, number} of {of, number} chosen",
-  "all": "All",
-  "allShown": "All shown",
-  "clear": "Clear",
-  "noMatch": "Nothing matches",
-  "add": "Add “{v}”",
-  "more": "{n, number} more values not listed: search, or type one to add it",
-  "counts": "Counts are {noun}.",
-  "atLeastOne": "Pick at least one. Closing with none keeps the choice you had."
- },
- "combo": {
-  "none": "Nothing matches.",
-  "count": "{n} of {of} match “{typed}”"
- },
- "nav": {
-  "label": "Where you are",
-  "projects": "Projects",
-  "newProject": "New project",
-  "here": "here",
-  "allProjects": "All projects",
-  "projectsHere": "switch project",
-  "projectsSettings": "settings",
-  "whereKept": "Where projects are kept…",
-  "settings": "Settings",
-  "map": "Map"
- },
- "project": {
-  "title": "{name} – OAK Shield",
-  "loading": "Loading…",
-  "serverError": "Something went wrong talking to OAK Shield.",
-  "serverErrorRef": "Something went wrong talking to OAK Shield (error {ref}, in its log).",
-  "noData": "No data in this project yet. Bringing in the sales, the parcels and the model’s values comes next.",
-  "opening": "Opening the project"
- },
- "failure": {
-  "title": "Something went wrong in OAK Shield",
-  "what": "Error {ref}: {what}",
-  "more": "{n, plural, =1 {} other {(the latest of {n, number})}}",
-  "copy": "Copy details",
-  "copied": "Copied",
-  "openLog": "Open the log folder",
-  "dismiss": "Dismiss"
- },
- "callout": {
-  "show": "more",
-  "hide": "less"
- },
- "files": {
-  "facts": "{rows, plural, one {# row} other {# rows}}{shapes, select, yes { · shapes} other {}}{text, select, windows { · Windows text} utf16 { · UTF-16 text} other {}}",
-  "shapesOnly": "shapes"
- },
- "buttons": {
-  "remove": "Remove {what}",
-  "removed": "Removed {what}",
-  "undo": "Undo",
-  "close": "Close",
-  "up": "Move {what} up",
-  "delete": "Delete",
-  "cancel": "Cancel"
- },
- "format": {
-  "todayAt": "today at {time}",
-  "dayAt": "{date} at {time}"
- },
- "settings": {
-  "title": "Settings",
-  "open": "Settings",
-  "sections": "Sections",
-  "display": "Display",
-  "projects": "Projects",
-  "keys": "Data keys",
-  "detail": "Map detail",
-  "density": "Density",
-  "densityDefault": "Default",
-  "densityCompact": "Compact",
-  "zoom": "Zoom",
+  "appTitle": "OAK Shield",
   "zoomLevel": "{percent}%",
-  "displayHint": "Also in the View menu, with Ctrl+= and Ctrl+- for zoom.",
-  "where": "Where projects are kept",
-  "close": "Close"
- },
- "activity": {
-  "saving": "Saving your change",
-  "reading": "Updating the page",
-  "more": "(and {n} more)",
-  "stop": "Stop",
-  "stopped": "Stopped.",
-  "again": "Try again"
- }
+  "tagline": "Comparable-sales grids to walk an appellant through",
+  "home": {
+    "projectsTitle": "Projects",
+    "noProjects": "No projects yet.",
+    "newProject": "New project",
+    "open": "Open",
+    "showInFolder": "Show in folder",
+    "delete": "Delete",
+    "storageTitle": "Where projects are kept",
+    "storageNote": "New projects go here. Existing projects stay where they are.",
+    "change": "Change…",
+    "useDefault": "Use the default",
+    "save": "Save",
+    "cancel": "Cancel",
+    "folderLabel": "Folder",
+    "created": "Created {date}"
+  },
+  "newProject": {
+    "title": "New project",
+    "name": "Project name",
+    "state": "State",
+    "units": "Units",
+    "currency": "Currency",
+    "numbers": "Numbers are written",
+    "create": "Create project",
+    "cancel": "Cancel",
+    "nameHint": "A name for this set of grids, such as the jurisdiction and the year: “Riverside County 2026”. You bring in the sales, the parcels and the model’s values next."
+  },
+  "about": {
+    "version": "OAK Shield",
+    "licences": "OAK Shield is free software under the MIT licence; the opengrids engine it is built on is under the Apache 2.0 licence. Fonts: IBM Plex (SIL Open Font License). Icons: Noto Color Emoji (Apache 2.0).",
+    "close": "Close",
+    "engine": "opengrids engine"
+  },
+  "deleteProject": {
+    "title": "Delete {name}?",
+    "measuring": "Measuring the folder…",
+    "confirm": "Move to Recycle Bin",
+    "cancel": "Cancel"
+  },
+  "wizard": {
+    "loading": "Reading the files…",
+    "back": "‹ Back",
+    "left": {
+      "count": "{n, plural, =1 {1 thing left on this step} other {{n} things left on this step}}"
+    },
+    "more": "{n} more {n, plural, =1 {field} other {fields}}",
+    "none": "(none)",
+    "steps": {
+      "location": {
+        "title": "Location fields",
+        "lede": "Areas each parcel belongs to: neighborhood, market area, school district, zoning district… Pick the column and give it a name; models use them as categories. Add as many as you like, one at a time."
+      }
+    },
+    "save": "Save",
+    "dates": {
+      "change": "Change format…",
+      "title": "How to read {column}",
+      "lede": "Pick the format the dates are written in. They''re read exactly as OpenAVMKit will read them.",
+      "format": "Format",
+      "read": "{read, number} of {total, number} read",
+      "blank": "{n, number} blank",
+      "failed": "{n, number} don''t read",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "numbers": {
+      "change": "Change how it''s read…",
+      "title": "How to read {column}",
+      "lede": "Amounts are read exactly as OpenAVMKit will read them. Currency signs, spaces and the thousands separator are dropped, (10) is −10, and N/A, TBD, - and blanks are missing.",
+      "decimal": "Decimal mark",
+      "decimals": {
+        ".": "point: 1,234.56",
+        ",": "comma: 1.234,56"
+      },
+      "read": "{read, number} of {total, number} read",
+      "blank": "{n, number} blank or N/A",
+      "failed": "{n, number} don''t read",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "values": {
+      "button": {
+        "values": "{n, number} {n, plural, =1 {value} other {values}}"
+      },
+      "title": "{column} · {file}",
+      "summary": "{distinct, number} different {distinct, plural, =1 {value} other {values}} in {rows, number} rows{blank, plural, =0 {} other {, {blank, number} blank}}",
+      "search": "Search values",
+      "value": "Value",
+      "rows": "Rows",
+      "more": "{n, number} more: search to find them",
+      "none": "No value matches",
+      "loading": "Reading the values…"
+    },
+    "units": {
+      "units": "{n, number} {n, plural, =1 {unit} other {units}}",
+      "every": "Every row",
+      "where": "Rows where…",
+      "column": "Column",
+      "remove": "Remove",
+      "first": "first",
+      "characters": "characters of",
+      "share": "land",
+      "location": "Yes: the parcel each unit is on is a location (condo_group)",
+      "summary": {
+        "rows": "{n, number} {n, plural, =1 {row} other {rows}} of {file} {n, plural, =1 {is a unit} other {are units}}{every, select, true { (every row without a shape)} other { (the rows the test picks)}}.",
+        "link": "Each finds the parcel it''s on by {how}: {linked, number} of {units, number}, on {parcels, number} {parcels, plural, =1 {parcel} other {parcels}}.",
+        "location": "{on, select, true {Its parcel is a location (condo_group).} other {Its parcel isn''t used as a location.}}"
+      }
+    },
+    "location": {
+      "loading": "Loading the map…",
+      "column": "Column",
+      "name": "Name",
+      "add": "Add field",
+      "remove": "Remove {name}"
+    },
+    "file": "File",
+    "choose": "Choose…",
+    "cancel": "Cancel",
+    "summary": "{fields} fields from {columns} columns.",
+    "change": "Change",
+    "from": "{column} · {file}"
+  },
+  "tabs": {
+    "scrollLeft": "Tabs to the left",
+    "scrollRight": "Tabs to the right",
+    "fields": "Data",
+    "groups": "2. Model groups",
+    "values": "6. Models"
+  },
+  "step": {
+    "next": "Next ›",
+    "stop": "Stop",
+    "stopped": "Stopped before it finished. The last receipt, if there is one, is unchanged.",
+    "failed": "It stopped with an error:",
+    "loading": "Loading this step"
+  },
+  "multiPick": {
+    "plusOthers": "{first} + {n} other field{n, plural, =1 {} other {s}}",
+    "choose": "Choose values…",
+    "none": "none chosen",
+    "blank": "(blank)",
+    "search": "Search",
+    "chosen": "{n, number} of {of, number} chosen",
+    "all": "All",
+    "allShown": "All shown",
+    "clear": "Clear",
+    "noMatch": "Nothing matches",
+    "add": "Add “{v}”",
+    "more": "{n, number} more values not listed: search, or type one to add it",
+    "counts": "Counts are {noun}.",
+    "atLeastOne": "Pick at least one. Closing with none keeps the choice you had."
+  },
+  "combo": {
+    "none": "Nothing matches.",
+    "count": "{n} of {of} match “{typed}”"
+  },
+  "nav": {
+    "label": "Where you are",
+    "projects": "Projects",
+    "newProject": "New project",
+    "here": "here",
+    "allProjects": "All projects",
+    "projectsHere": "switch project",
+    "projectsSettings": "settings",
+    "whereKept": "Where projects are kept…",
+    "settings": "Settings",
+    "map": "Map"
+  },
+  "project": {
+    "title": "{name} – OAK Shield",
+    "loading": "Loading…",
+    "serverError": "Something went wrong talking to OAK Shield.",
+    "serverErrorRef": "Something went wrong talking to OAK Shield (error {ref}, in its log).",
+    "opening": "Opening the project"
+  },
+  "failure": {
+    "title": "Something went wrong in OAK Shield",
+    "what": "Error {ref}: {what}",
+    "more": "{n, plural, =1 {} other {(the latest of {n, number})}}",
+    "copy": "Copy details",
+    "copied": "Copied",
+    "openLog": "Open the log folder",
+    "dismiss": "Dismiss"
+  },
+  "callout": {
+    "show": "more",
+    "hide": "less"
+  },
+  "files": {
+    "facts": "{rows, plural, one {# row} other {# rows}}{shapes, select, yes { · shapes} other {}}{text, select, windows { · Windows text} utf16 { · UTF-16 text} other {}}",
+    "shapesOnly": "shapes"
+  },
+  "buttons": {
+    "remove": "Remove {what}",
+    "removed": "Removed {what}",
+    "undo": "Undo",
+    "close": "Close",
+    "up": "Move {what} up",
+    "delete": "Delete",
+    "cancel": "Cancel"
+  },
+  "format": {
+    "todayAt": "today at {time}",
+    "dayAt": "{date} at {time}"
+  },
+  "settings": {
+    "title": "Settings",
+    "open": "Settings",
+    "sections": "Sections",
+    "display": "Display",
+    "projects": "Projects",
+    "keys": "Data keys",
+    "detail": "Map detail",
+    "density": "Density",
+    "densityDefault": "Default",
+    "densityCompact": "Compact",
+    "zoom": "Zoom",
+    "zoomLevel": "{percent}%",
+    "displayHint": "Also in the View menu, with Ctrl+= and Ctrl+- for zoom.",
+    "where": "Where projects are kept",
+    "close": "Close"
+  },
+  "activity": {
+    "saving": "Saving your change",
+    "reading": "Updating the page",
+    "more": "(and {n} more)",
+    "stop": "Stop",
+    "stopped": "Stopped.",
+    "again": "Try again"
+  },
+  "data": {
+    "heading": "Data",
+    "lede": "A grid needs three things: the model and its sales, the parcels’ addresses to find a subject by, and, if you have them, street photos. Each is brought in once; change any of them later.",
+    "chooseFolder": "Choose a folder…",
+    "chooseFile": "Choose a file…",
+    "orPath": "or type its path:",
+    "path": "Path",
+    "use": "Use",
+    "noPicker": "Choosing needs the app’s window; in a browser, type the path.",
+    "change": "Change…",
+    "cancel": "Cancel",
+    "bringIn": "Bring in",
+    "model": {
+      "name": "🏠 Model and sales",
+      "slot": "An OAK box project, or an OpenAVMKit locality, whose models have been run.",
+      "inspecting": "Looking in {folder}",
+      "group": "Model group",
+      "modelLabel": "Model",
+      "groupFacts": "{parcels, number} parcels · {sales, number} sales",
+      "notOffered": "Not offered: {models}",
+      "notOfferedOne": "{model} ({problem})",
+      "noneUsable": "None of this group’s models can be used for grids: each needs SHAP contributions for its sales and values for the parcel universe.",
+      "ensembleNote": "The ensemble is the value of record, so it’s suggested: its grids explain the value the parcel has.",
+      "importing": "Bringing in {model} for {group} from {folder}",
+      "facts": "{model} · {group} · {sales, number} sales · {parcels, number} parcels · brought in {date}"
+    },
+    "addresses": {
+      "name": "📍 Addresses",
+      "slot": "A parcel file with a street address for each parcel: the county’s parcel export, CSV, Parquet or Excel.",
+      "inspecting": "Reading {file}",
+      "keyColumn": "Parcel key",
+      "addressColumn": "Address",
+      "keyMatches": "{matched, number} of the model’s {parcels, number} parcels found by this key.",
+      "keyUnknown": "Bring in the model to see how many of its parcels this key finds.",
+      "importing": "Bringing in the addresses from {file}",
+      "facts": "{address} by {key}",
+      "coverage": "{parcels, number} of {parcelsAll, number} parcels · {sales, number} of {salesAll, number} sales",
+      "waiting": "matched to parcels once the model is in"
+    },
+    "photos": {
+      "name": "📷 Photos",
+      "slot": "Optional: a folder of street photos, each named by its parcel key (0030.jpg). They stay where they are.",
+      "importing": "Looking through {folder}",
+      "facts": "{files, plural, one {# photo} other {# photos}}",
+      "coverage": "{parcels, number} of {parcelsAll, number} parcels · {sales, number} of {salesAll, number} sales"
+    },
+    "ready": "Ready for grids: the engine checked {fields, number} fields and found nothing wrong.",
+    "readyWarnings": "Ready for grids, with {warnings, plural, one {# warning} other {# warnings}} from the engine’s check.",
+    "notReady": "Not ready for grids: the engine’s check found {errors, plural, one {# problem} other {# problems}}.",
+    "fix": "Fix: {fix}",
+    "noModel": "Bring in a model to build grids."
+  }
 }

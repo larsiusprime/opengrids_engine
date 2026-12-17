@@ -21,6 +21,13 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
 - `projects.py`: a project is a folder under the storage location (`Documents/OAK Shield` by default) with
   `oakshield.json` (id, name, revision, created) and `in/` for its files. Saves are atomic (`atomic.py`) and locked
   per project.
+- `data.py`, `routes/data.py`: a project's data (SPEC §5): `data/model/` (a snapshot of an OpenAVMKit run as
+  Parquet), `data/addresses/`, `data/photos/` (an index of a folder left where it is), `data/sources.json` (what each
+  came from), and `removed-<kind>/` for Undo. `dataset()` builds the engine's `Dataset` from the snapshot (fields that
+  are codes marked categorical, the neighborhood as the spatial ladder), cached while its files don't change;
+  `readiness()` is the engine's check of it. `match_key` matches parcel keys across files (`0030` = `30`).
+- `tables.py`: reading users' tables (CSV as its file is written: UTF-8, UTF-16 or cp1252; Parquet; Excel), keys as
+  text, never geometry.
 - `appsettings.py`: the app's own settings, in the user's config folder (`oakshield/`).
 - `models.py`: the pydantic base. Every field is required in the API schema, so the generated types have no
   optional fields that are always there.
@@ -31,7 +38,8 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
   (`openapi.json` to `src/api/schema.d.ts`), so the page and the server type-check together.
 - `src/lib/route.ts`: the address (`#/`, `#/new`, `#/projects/<id>`). `src/App.tsx` picks the screen;
   `src/AppMenus.tsx` answers the menu commands.
-- Screens: `HomeScreen` (projects), `NewProjectScreen`, `ProjectScreen` (where the grid will be).
+- Screens: `HomeScreen` (projects), `NewProjectScreen`, `ProjectScreen` with `ProjectData` (its three sources, each a
+  `FileEntry`; in a browser, without the window's file dialog, a path is typed). `api/data.ts` holds its calls.
 - `src/wording/en.json` holds every word; `wording.gen.ts` types it.
 - `styles.css` and `components/` come from OAK box (see `docs/style-guide.html`).
 

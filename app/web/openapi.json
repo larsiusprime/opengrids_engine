@@ -486,10 +486,522 @@
      }
     }
    }
+  },
+  "/api/projects/{project_id}/data": {
+   "get": {
+    "summary": "Get Data",
+    "operationId": "get_data_api_projects__project_id__data_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DataSummary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/data/model/inspect": {
+   "post": {
+    "summary": "Inspect Model",
+    "description": "What a folder offers: its model groups and their models.",
+    "operationId": "inspect_model_api_projects__project_id__data_model_inspect_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Folder"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FolderInfo"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/data/model": {
+   "put": {
+    "summary": "Set Model",
+    "description": "Bring in one model of one model group (a snapshot), replacing the one before.",
+    "operationId": "set_model_api_projects__project_id__data_model_put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChooseModel"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DataSummary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/data/addresses/inspect": {
+   "post": {
+    "summary": "Inspect Addresses",
+    "description": "A parcel file's columns, and the key and address columns it most likely has.",
+    "operationId": "inspect_addresses_api_projects__project_id__data_addresses_inspect_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/File"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TableInfo"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/data/addresses": {
+   "put": {
+    "summary": "Set Addresses",
+    "operationId": "set_addresses_api_projects__project_id__data_addresses_put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChooseAddresses"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DataSummary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/data/photos": {
+   "put": {
+    "summary": "Set Photos",
+    "operationId": "set_photos_api_projects__project_id__data_photos_put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Folder"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DataSummary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/data/{kind}": {
+   "delete": {
+    "summary": "Remove",
+    "description": "Take a source off the project; restore puts it back.",
+    "operationId": "remove_api_projects__project_id__data__kind__delete",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "model",
+        "addresses",
+        "photos"
+       ],
+       "type": "string",
+       "title": "Kind"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DataSummary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/data/{kind}/restore": {
+   "post": {
+    "summary": "Restore",
+    "operationId": "restore_api_projects__project_id__data__kind__restore_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "model",
+        "addresses",
+        "photos"
+       ],
+       "type": "string",
+       "title": "Kind"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DataSummary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/data/stop": {
+   "post": {
+    "summary": "Stop",
+    "description": "Stop bringing in a model; the one before stays.",
+    "operationId": "stop_api_projects__project_id__data_stop_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/photos/{key}": {
+   "get": {
+    "summary": "Get Photo",
+    "operationId": "get_photo_api_projects__project_id__photos__key__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
   "schemas": {
+   "AddressSource": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "key_column": {
+      "type": "string",
+      "title": "Key Column"
+     },
+     "address_column": {
+      "type": "string",
+      "title": "Address Column"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     },
+     "imported_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Imported At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "filename",
+     "key_column",
+     "address_column",
+     "rows",
+     "imported_at"
+    ],
+    "title": "AddressSource"
+   },
    "AppSettingsView": {
     "properties": {
      "storage_location": {
@@ -517,6 +1029,52 @@
      "map_style"
     ],
     "title": "AppSettingsView"
+   },
+   "ChooseAddresses": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "key_column": {
+      "type": "string",
+      "title": "Key Column"
+     },
+     "address_column": {
+      "type": "string",
+      "title": "Address Column"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "key_column",
+     "address_column"
+    ],
+    "title": "ChooseAddresses"
+   },
+   "ChooseModel": {
+    "properties": {
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     },
+     "model_group": {
+      "type": "string",
+      "title": "Model Group"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     }
+    },
+    "type": "object",
+    "required": [
+     "folder",
+     "model_group",
+     "model"
+    ],
+    "title": "ChooseModel"
    },
    "ClickRequest": {
     "properties": {
@@ -551,6 +1109,106 @@
     ],
     "title": "ClickRequest",
     "description": "One request a slow click made: when it went out (seconds after the click) and how long its answer took."
+   },
+   "Coverage": {
+    "properties": {
+     "parcels": {
+      "type": "integer",
+      "title": "Parcels"
+     },
+     "sales": {
+      "type": "integer",
+      "title": "Sales"
+     }
+    },
+    "type": "object",
+    "required": [
+     "parcels",
+     "sales"
+    ],
+    "title": "Coverage"
+   },
+   "DataSummary": {
+    "properties": {
+     "model": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ModelSource"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "addresses": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AddressSource"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "photos": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PhotoSource"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "with_address": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Coverage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "with_photo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Coverage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "removed": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Removed"
+     },
+     "readiness": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Readiness"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "model",
+     "addresses",
+     "photos",
+     "with_address",
+     "with_photo",
+     "removed",
+     "readiness"
+    ],
+    "title": "DataSummary"
    },
    "DiskUsage": {
     "properties": {
@@ -637,6 +1295,120 @@
     "title": "Display",
     "description": "How the app looks (SPEC D43, View menu)."
    },
+   "File": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path"
+    ],
+    "title": "File"
+   },
+   "Folder": {
+    "properties": {
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     }
+    },
+    "type": "object",
+    "required": [
+     "folder"
+    ],
+    "title": "Folder"
+   },
+   "FolderInfo": {
+    "properties": {
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/GroupChoice"
+      },
+      "type": "array",
+      "title": "Groups"
+     }
+    },
+    "type": "object",
+    "required": [
+     "folder",
+     "name",
+     "groups"
+    ],
+    "title": "FolderInfo"
+   },
+   "GroupChoice": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "parcels": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parcels"
+     },
+     "sales": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sales"
+     },
+     "models": {
+      "items": {
+       "$ref": "#/components/schemas/ModelChoice"
+      },
+      "type": "array",
+      "title": "Models"
+     },
+     "suggested": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Suggested"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "parcels",
+     "sales",
+     "models",
+     "suggested"
+    ],
+    "title": "GroupChoice"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -649,6 +1421,48 @@
     },
     "type": "object",
     "title": "HTTPValidationError"
+   },
+   "Issue": {
+    "properties": {
+     "severity": {
+      "type": "string",
+      "title": "Severity"
+     },
+     "field": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Field"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "fix": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fix"
+     }
+    },
+    "type": "object",
+    "required": [
+     "severity",
+     "field",
+     "message",
+     "fix"
+    ],
+    "title": "Issue"
    },
    "LogInfo": {
     "properties": {
@@ -668,6 +1482,90 @@
     ],
     "title": "LogInfo"
    },
+   "ModelChoice": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "problem": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Problem"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "problem"
+    ],
+    "title": "ModelChoice"
+   },
+   "ModelSource": {
+    "properties": {
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "model_group": {
+      "type": "string",
+      "title": "Model Group"
+     },
+     "group_label": {
+      "type": "string",
+      "title": "Group Label"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "model_label": {
+      "type": "string",
+      "title": "Model Label"
+     },
+     "sales": {
+      "type": "integer",
+      "title": "Sales"
+     },
+     "parcels": {
+      "type": "integer",
+      "title": "Parcels"
+     },
+     "imported_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Imported At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "folder",
+     "name",
+     "model_group",
+     "group_label",
+     "model",
+     "model_label",
+     "sales",
+     "parcels",
+     "imported_at"
+    ],
+    "title": "ModelSource"
+   },
    "NewProject": {
     "properties": {
      "name": {
@@ -681,6 +1579,35 @@
      "name"
     ],
     "title": "NewProject"
+   },
+   "PhotoSource": {
+    "properties": {
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "files": {
+      "type": "integer",
+      "title": "Files"
+     },
+     "imported_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Imported At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "folder",
+     "name",
+     "files",
+     "imported_at"
+    ],
+    "title": "PhotoSource"
    },
    "Project": {
     "properties": {
@@ -712,6 +1639,42 @@
      "created_at"
     ],
     "title": "Project"
+   },
+   "Readiness": {
+    "properties": {
+     "errors": {
+      "type": "integer",
+      "title": "Errors"
+     },
+     "warnings": {
+      "type": "integer",
+      "title": "Warnings"
+     },
+     "issues": {
+      "items": {
+       "$ref": "#/components/schemas/Issue"
+      },
+      "type": "array",
+      "title": "Issues"
+     },
+     "fields": {
+      "type": "integer",
+      "title": "Fields"
+     },
+     "took": {
+      "type": "number",
+      "title": "Took"
+     }
+    },
+    "type": "object",
+    "required": [
+     "errors",
+     "warnings",
+     "issues",
+     "fields",
+     "took"
+    ],
+    "title": "Readiness"
    },
    "Rename": {
     "properties": {
@@ -804,6 +1767,73 @@
     },
     "type": "object",
     "title": "StorageLocation"
+   },
+   "TableInfo": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "columns": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Columns"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     },
+     "key_column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Key Column"
+     },
+     "address_column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address Column"
+     },
+     "key_matches": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Key Matches"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "filename",
+     "columns",
+     "rows",
+     "key_column",
+     "address_column",
+     "key_matches"
+    ],
+    "title": "TableInfo"
    },
    "ValidationError": {
     "properties": {
