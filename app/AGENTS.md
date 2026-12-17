@@ -88,4 +88,4 @@ uv run python -c "import json; from oakshield.app import create_app; print(json.
 ```
 
 A change to what the user sees is also checked in the real app (`uv run python -X utf8 -m oakshield`), not only by
-tests. `python -m oakshield --self-test` drives the native window and its menus.
+tests. `python -m oakshield --selftest-menus` drives the native window and its menus.

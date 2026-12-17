@@ -1,0 +1,318 @@
+name: oakshield
+
+# The engine's tests; the app's checks; then the portable Windows and Linux bundles, built on Linux and proved on a
+# clean machine of each platform with only the bundled Python (app/src/oakshield/smoke.py: a grid from the engine's
+# demo county, then the app service); then the Windows installer, installed, started and uninstalled.
+# Adapted from OAK box's bundles.yml; keep the two in step.
+on:
+  push:
+    branches: [main, "claude/**"]
+    # An OAK Shield version tag (oakshield-v0.1.0, matching app/pyproject.toml's version) also publishes a GitHub
+    # Release. Plain v* tags are left for the engine.
+    tags: ["oakshield-v*"]
+  # Every pull request runs all of it, bundles included: a change to the dependencies can break a bundle.
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same pull request stops its run still going; a run for a push to a branch or a tag finishes.
+concurrency:
+  group: oakshield-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Engine tests
+        run: uv run --extra dev --extra parquet pytest -q tests
+
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/web/package-lock.json
+      - name: Python dependencies
+        run: uv sync
+      - name: Python lint, format, types, tests
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+          uv run pyright
+          uv run pytest -q tests
+      - name: Tests with a non-UTF-8 default encoding (as on Windows)
+        # Windows reads and writes text in its code page (cp1252) unless told otherwise. Plain ASCII is stricter,
+        # so anything that leans on the default encoding fails here first (app/AGENTS.md, "Windows").
+        env:
+          PYTHONUTF8: "0"
+          PYTHONCOERCECLOCALE: "0"
+          LC_ALL: C
+          LANG: C
+        run: uv run python -c "import locale; assert locale.getpreferredencoding(False).lower() != 'utf-8'" && uv run pytest -q tests
+      - name: Web lint, types, tests
+        working-directory: app/web
+        run: |
+          npm ci
+          npm run -s wording:types -- --check
+          npx biome check src
+          npx eslint src
+          npx tsc --noEmit
+          npm test
+      - name: Generated API types are up to date
+        run: |
+          uv run python -c "import json; from oakshield.app import create_app; print(json.dumps(create_app().openapi(), indent=1))" > web/openapi.json
+          (cd web && npm run -s api)
+          git diff --exit-code web/openapi.json web/src/api/schema.d.ts
+
+  # The real window and its Win32 menu bar, from source, so it doesn't wait on the bundle.
+  menus-windows:
+    needs: checks
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/web/package-lock.json
+      - name: Python dependencies
+        run: uv sync
+      - name: Build the UI
+        working-directory: app/web
+        run: |
+          npm ci
+          npm run build
+      - name: Native menus (opens the real window, checks and clicks its Win32 menu bar)
+        timeout-minutes: 5
+        run: uv run python -X utf8 -m oakshield --selftest-menus
+
+  # The same on Linux: the Qt window and its menu bar, under a virtual display.
+  menus-linux:
+    needs: checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/web/package-lock.json
+      - name: Display libraries Qt needs (a desktop has them already)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libegl1 libgl1 libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libnss3 libasound2t64
+      - name: Python dependencies
+        run: uv sync
+      - name: Build the UI
+        working-directory: app/web
+        run: |
+          npm ci
+          npm run build
+      - name: Native menus (opens the real window, checks and clicks its Qt menu bar)
+        timeout-minutes: 5
+        run: xvfb-run -a uv run python -X utf8 -m oakshield --selftest-menus
+
+  build:
+    needs: [engine, checks]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write  # to delete older bundle artifacts before uploading this one
+    strategy:
+      matrix:
+        platform: [windows, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/web/package-lock.json
+      - name: MinGW, for OAK Shield.exe (the Windows launcher, app/packaging/launcher)
+        if: matrix.platform == 'windows'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+      - run: app/packaging/build_bundle.sh ${{ matrix.platform }}
+      - name: Delete older bundle artifacts (the storage quota fits only a few)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const name = "oakshield-bundle-${{ matrix.platform }}";
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+              owner: context.repo.owner, repo: context.repo.repo, name, per_page: 100,
+            });
+            const hourAgo = Date.now() - 60 * 60 * 1000;
+            for (const a of artifacts) {
+              // Leave this run's and any other run's from the last hour, which may still be in use.
+              if (a.expired || a.workflow_run?.id === context.runId || Date.parse(a.created_at) > hourAgo) continue;
+              await github.rest.actions.deleteArtifact({
+                owner: context.repo.owner, repo: context.repo.repo, artifact_id: a.id,
+              });
+              core.info(`Deleted ${a.name} from run ${a.workflow_run?.id}`);
+            }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oakshield-bundle-${{ matrix.platform }}
+          path: |
+            app/dist/*.zip
+            app/dist/*.tar.gz
+          retention-days: 1  # the artifact quota is shared
+
+  smoke-windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: oakshield-bundle-windows
+      - name: Unpack
+        shell: pwsh
+        run: Expand-Archive oakshield-win64.zip -DestinationPath C:\oak
+      - name: Smoke test (bundled Python only)
+        shell: cmd
+        run: |
+          set PATH=C:\Windows\system32;C:\Windows
+          C:\oak\oakshield-win64\smoke.cmd
+
+  smoke-linux:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: oakshield-bundle-linux
+      - name: Unpack
+        run: mkdir -p /tmp/oak && tar -xzf oakshield-linux-x86_64.tar.gz -C /tmp/oak
+      - name: Smoke test (bundled Python only, empty environment)
+        run: env -i HOME=/tmp/oak PATH=/usr/bin:/bin /tmp/oak/oakshield-linux-x86_64/smoke.sh
+      - name: Smoke test with a non-UTF-8 locale
+        run: env -i HOME=/tmp/oak PATH=/usr/bin:/bin LC_ALL=C /tmp/oak/oakshield-linux-x86_64/smoke.sh
+      # The bundle's Qt is pruned (app/packaging/prune_qt.py): check the window and menus still work from it.
+      - name: Display libraries Qt needs (a desktop has them already)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libegl1 libgl1 libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libnss3 libasound2t64
+      - name: Native menus from the bundle
+        timeout-minutes: 5
+        run: xvfb-run -a /tmp/oak/oakshield-linux-x86_64/python/bin/python3 -X utf8 -m oakshield --selftest-menus
+
+  # The Windows installer (app/packaging/oakshield.iss) from this bundle, then installed on a clean machine for this
+  # user (no admin), started, and uninstalled again.
+  installer-windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: oakshield-bundle-windows
+          path: app/dist
+      - name: Unpack the bundle
+        shell: pwsh
+        run: Expand-Archive app\dist\oakshield-win64.zip -DestinationPath app\dist
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path app\pyproject.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ("${{ github.ref_type }}" -ne "tag") { $version = "$version-dev.${{ github.run_number }}" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & $iscc /Q "/DAppVersion=$version" app\packaging\oakshield.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem app\dist\*-setup.exe | Format-Table Name, Length
+      - name: Install for this user, start it, uninstall it
+        shell: pwsh
+        timeout-minutes: 20
+        run: |
+          $setup = (Get-ChildItem app\dist\*-setup.exe)[0].FullName
+          Start-Process $setup -Wait -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/LOG=install.log'
+          $dir = "$env:LOCALAPPDATA\Programs\OAK Shield"
+          if (-not (Test-Path "$dir\python\pythonw.exe")) { Get-Content install.log -Tail 30; throw "not installed in $dir" }
+          $startMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\OAK Shield\OAK Shield.lnk"
+          if (-not (Test-Path $startMenu)) { throw "no Start menu entry" }
+          $env:OAKSHIELD_HOME = "$env:RUNNER_TEMP\oakhome"
+          # Started as the Start menu starts it: OAK Shield.exe, which runs pythonw (no console) and ends it as it ends.
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($startMenu)
+          if ($lnk.TargetPath -ne "$dir\OAK Shield.exe") { throw "the Start menu starts $($lnk.TargetPath), not OAK Shield.exe" }
+          $p = Start-Process "$dir\OAK Shield.exe" -PassThru -ArgumentList '--no-window', '--port', '8799'
+          $v = $null
+          foreach ($i in 1..90) { try { $v = Invoke-RestMethod http://127.0.0.1:8799/api/version; break } catch { Start-Sleep 1 } }
+          $py = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($p.Id)" | Where-Object Name -eq 'pythonw.exe'
+          Stop-Process -Id $p.Id -Force
+          if (-not $v) {
+            Get-ChildItem -Recurse $env:OAKSHIELD_HOME -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Tail 60 }
+            throw "the installed app didn't start"
+          }
+          if (-not $py) { throw "OAK Shield.exe didn't run pythonw.exe" }
+          Start-Sleep 3
+          if (Get-Process -Id $py.ProcessId -ErrorAction SilentlyContinue) { throw "ending OAK Shield.exe left its Python running" }
+          "OAK Shield $($v.version), opengrids $($v.engine)"
+          Start-Process "$dir\unins000.exe" -Wait -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          Start-Sleep 3
+          if (Test-Path "$dir\python") { throw "uninstall left $dir\python" }
+          "installed, started, uninstalled"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oakshield-installer-windows
+          path: app/dist/*-setup.exe
+          retention-days: 1
+
+  # An OAK Shield version tag publishes a GitHub Release (a pre-release while it's early): the installer, the
+  # portable zip and the Linux bundle. The tag must be app/pyproject.toml's version.
+  release:
+    if: github.ref_type == 'tag'
+    needs: [installer-windows, smoke-windows, smoke-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is the version
+        run: |
+          version=$(grep -m1 '^version = ' app/pyproject.toml | cut -d'"' -f2)
+          if [ "${{ github.ref_name }}" != "oakshield-v$version" ]; then
+            echo "Tag ${{ github.ref_name }} isn't app/pyproject.toml's version (oakshield-v$version)"; exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: oakshield-installer-windows
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: oakshield-bundle-windows
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: oakshield-bundle-linux
+          path: release
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${GITHUB_REF_NAME#oakshield-v}
+          mv release/oakshield-win64.zip "release/OAKShield-$v-win64-portable.zip"
+          mv release/oakshield-linux-x86_64.tar.gz "release/OAKShield-$v-linux-x86_64.tar.gz"
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" \
+            --title "OAK Shield $v" --prerelease --generate-notes \
+            --notes-file app/packaging/RELEASE_NOTES.md

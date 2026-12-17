@@ -1,6 +1,6 @@
 # OAK Shield: comparable-sales grids for assessors
 
-**Status:** v0.1 draft. The shell is built (step 1); everything from step 2 on is planned. How the code is built:
+**Status:** v0.1 draft. The shell (step 1) and its installers and bundles (step 2) are built; step 3 on is planned. How the code is built:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## 1. Purpose
@@ -49,8 +49,8 @@ with photos, for the file.
 |---|---|---|
 | 0 | Groundwork: these documents, the repository layout, the engine's tests passing on pandas 3 | done |
 | 1 | The copied shell opens a window: projects, settings, menus, self-test | done |
-| 2 | Distribution: bundled Python, launcher, Windows installer, Linux bundle, CI smoke tests, releases | next |
-| 3 | Data in: an OAK box / OpenAVMKit project, then a generic extract; photos | |
+| 2 | Distribution: bundled Python, launcher, Windows installer, Linux bundle, CI smoke tests, releases | done |
+| 3 | Data in: an OAK box / OpenAVMKit project, then a generic extract; photos | next |
 | 4 | One parcel's grid: find the subject, run the engine, show the grid | |
 | 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | |
 | 6 | Map of the subject and comps | |
@@ -61,8 +61,9 @@ with photos, for the file.
 
 ## 4. Open items
 
-- **Addresses.** OpenAVMKit's outputs carry parcel keys, not street addresses. Finding a subject by address needs an
-  address column from the county's parcel file or a key-to-address table (step 3).
+- **Addresses.** OpenAVMKit's outputs carry parcel keys, not street addresses. A county's parcel file has them (in
+  the test county, its parcel number is the key without leading zeros, and every single-family parcel has one): the
+  project brings it in beside the model's files and joins it by key (step 3).
 - **Choosing comps.** Ranking by smallest total adjustment can choose a comp priced far from the subject. Whether
   the default ranking needs a price or similarity guard is an engine question (step 4).
 - **SHAP for the whole universe.** OpenAVMKit's final models are run without SHAP; the grid needs contributions for
