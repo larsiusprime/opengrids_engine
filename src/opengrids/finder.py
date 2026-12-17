@@ -11,7 +11,7 @@ from typing import Any, Callable, Optional, Union
 import numpy as np
 import pandas as pd
 
-from ._util import between_mask, canon, cmp_mask, coerce_scalar, eq_mask, in_mask, is_missing, like_mask, py
+from ._util import between_mask, canon, cmp_mask, coerce_scalar, eq_mask, in_mask, is_missing, is_text, like_mask, py
 from .config import VALID_ABSOLUTE_OPS, _safe_float
 from .dataset import Dataset, row_to_dict
 from .filters import HARD_ITER_CAP
@@ -36,15 +36,15 @@ class CompFinder:
 
     def _col_eq(self, col: str, value: Any) -> pd.Series:
         s = self._sales[col]
-        cs = self.ds.canon_column(col) if s.dtype == object else None
+        cs = self.ds.canon_column(col) if is_text(s) else None
         return eq_mask(s, value, cs)
 
     def _absolute_mask(self, field: str, op: str, value: Any, value2: Any = None) -> Optional[pd.Series]:
         """One absolute filter as a mask, or ``None`` when its value(s) don't
         support the operator (the filter is then skipped)."""
         s = self._sales[field]
-        cs = self.ds.canon_column(field) if s.dtype == object else None
-        if s.dtype == object:
+        cs = self.ds.canon_column(field) if is_text(s) else None
+        if is_text(s):
             # Text column: compare the text as typed, so leading-zero codes like "09" match.
             coerce = lambda v: v.strip() if isinstance(v, str) else v  # noqa: E731
         else:
