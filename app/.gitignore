@@ -1,0 +1,8 @@
+*.pyc
+.venv/
+/build/
+/dist/
+__pycache__/
+/src/oakshield/web/
+/web/node_modules/
+*.tsbuildinfo

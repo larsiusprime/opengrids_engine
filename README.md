@@ -291,6 +291,12 @@ pytest                      # unit tests on the synthetic dataset (model tests s
 A web UI, report rendering, photos and maps. Those belong in an
 application built on top of this library.
 
+## OAK Shield (the app)
+
+[`app/`](app/README.md) holds OAK Shield, a desktop app for assessors built on this engine: a comparable-sales grid
+for one parcel that can be walked through with an appellant. It is MIT licensed and depends on the engine by path.
+The engine itself stays a plain library with no app code.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE). You may use, modify and

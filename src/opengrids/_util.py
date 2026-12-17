@@ -36,6 +36,11 @@ def py(v: Any) -> Any:
     return v
 
 
+def is_text(series: pd.Series) -> bool:
+    """True for a column of text: ``object`` (pandas 2) or the ``str`` dtype pandas 3 gives text by default."""
+    return series.dtype == object or pd.api.types.is_string_dtype(series.dtype)
+
+
 def canon(v: Any) -> str:
     """Canonical string key for a categorical value.
 
@@ -136,7 +141,7 @@ def eq_mask(series: pd.Series, value: Any, canon_series: pd.Series | None = None
     v = value_for_column(value, series)
     if v is _NOMATCH:
         return pd.Series(False, index=series.index)
-    if series.dtype == object or pd.api.types.is_string_dtype(series.dtype):
+    if is_text(series):
         return _object_equals(series, v, canon_series)
     return (series == v).fillna(False).astype(bool)
 
@@ -152,7 +157,7 @@ def cmp_mask(series: pd.Series, op: str, value: Any, canon_series: pd.Series | N
     if v is _NOMATCH:
         return pd.Series(False, index=series.index)
     s = series
-    if (series.dtype == object) and isinstance(v, (int, float)):
+    if is_text(series) and isinstance(v, (int, float)):
         s = pd.to_numeric(series, errors="coerce")
     try:
         if op == ">":
@@ -176,7 +181,7 @@ def between_mask(series: pd.Series, lo: Any, hi: Any) -> pd.Series:
     if lo_v is _NOMATCH or hi_v is _NOMATCH:
         return pd.Series(False, index=series.index)
     s = series
-    if series.dtype == object and isinstance(lo_v, (int, float)):
+    if is_text(series) and isinstance(lo_v, (int, float)):
         s = pd.to_numeric(series, errors="coerce")
     try:
         return s.between(lo_v, hi_v).fillna(False).astype(bool)

@@ -1,0 +1,59 @@
+# How OAK Shield is built
+
+The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a native window.
+
+## Processes and window
+
+- `python -X utf8 -m oakshield` (`__main__.py`) starts uvicorn on a free local port and opens a pywebview window on
+  it: WebView2 on Windows, Qt (PySide6) on Linux. `--browser` opens a browser instead; `--no-window --port N` runs
+  the server alone; `--selftest-menus` drives the window and its menus and exits with the result.
+- The menus are native (`menus.py` describes them; `winmenu.py` and `qtmenu.py` build them). A command reaches the
+  page through `window.oakshieldMenu` (`web/src/menu.ts`). The page tells Python which commands are enabled.
+- `applog.py` writes the log (Help › Open the log folder). `net.py` sets up system certificates and the user agent.
+  `profiler.py` warms the engine's import in the background so the first grid is quick.
+
+## Server (`src/oakshield/`)
+
+- `app.py` builds the FastAPI app: the routers in `routes/`, `/api/version` (app and engine), and the built page
+  from `web/` (copied there by `npm run build`).
+- `routes/projects.py` (create, list, rename, delete to the trash, show in folder) and `routes/app_settings.py`
+  (display, zoom, where projects are kept). `routes/common.py` has `load_project` and `editing`.
+- `projects.py`: a project is a folder under the storage location (`Documents/OAK Shield` by default) with
+  `oakshield.json` (id, name, revision, created) and `in/` for its files. Saves are atomic (`atomic.py`) and locked
+  per project.
+- `appsettings.py`: the app's own settings, in the user's config folder (`oakshield/`).
+- `models.py`: the pydantic base. Every field is required in the API schema, so the generated types have no
+  optional fields that are always there.
+
+## Page (`web/`)
+
+- React 19, Vite, TanStack Query, React Compiler. The API types are generated from the server's OpenAPI schema
+  (`openapi.json` to `src/api/schema.d.ts`), so the page and the server type-check together.
+- `src/lib/route.ts`: the address (`#/`, `#/new`, `#/projects/<id>`). `src/App.tsx` picks the screen;
+  `src/AppMenus.tsx` answers the menu commands.
+- Screens: `HomeScreen` (projects), `NewProjectScreen`, `ProjectScreen` (where the grid will be).
+- `src/wording/en.json` holds every word; `wording.gen.ts` types it.
+- `styles.css` and `components/` come from OAK box (see `docs/style-guide.html`).
+
+## The engine
+
+`opengrids` is a path dependency (`..`). The app turns a project's files and the user's choices into the engine's
+`Dataset` and config, and shows the `CompGrid` it returns. That part is step 4 (SPEC §3).
+
+## Distribution (`packaging/`, `.github/workflows/oakshield.yml`)
+
+Copied from OAK box's; keep the two in step. No freezing: the bundle is a standalone CPython 3.11
+(python-build-standalone) with every dependency installed into its site-packages from `uv.lock`, the engine and the
+app as wheels (the page built into the app's wheel).
+
+- `build_bundle.sh <windows|linux>` builds `dist/oakshield-win64.zip` (about 100 MB) or
+  `dist/oakshield-linux-x86_64.tar.gz` (about 290 MB: Qt for the window, pruned by `prune_qt.py`). `strip_bundle.py`
+  takes out what never runs (test suites, headers, pip, Tk).
+- Windows: `OAK Shield.exe` (`launcher/`, built with MinGW) runs `python\pythonw.exe -X utf8 -m oakshield` with no
+  console, ending it when it ends. `oakshield.iss` is the per-user Inno Setup installer (no admin rights).
+- Linux: `oakshield.sh` runs the bundled Python.
+- `smoke.cmd`/`smoke.sh` run `oakshield.smoke`, offline: a grid from the engine's demo county, then the app service.
+- CI runs the engine's tests and the app's checks, opens the real window on Windows and Linux, builds both bundles,
+  smoke-tests each on a clean machine with only the bundled Python, and installs, starts and uninstalls the Windows
+  installer. A tag `oakshield-v<version>` (app/pyproject.toml's) publishes a pre-release with the installer, the
+  portable zip and the Linux bundle.

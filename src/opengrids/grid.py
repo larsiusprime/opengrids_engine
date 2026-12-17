@@ -8,7 +8,7 @@ from typing import Any, Optional
 
 import pandas as pd
 
-from ._util import canon, json_safe
+from ._util import canon, is_text, json_safe
 from .adjustments import compute_adjustments
 from .dataset import Dataset
 from .errors import GridConfigError
@@ -189,7 +189,7 @@ def _validate(ds: Dataset, adj_fields: list[str], subject: dict) -> list[dict]:
                              "suggestion": "Contribution dollars must be numeric, even for a categorical field."})
             continue
         s = ds.sales[f]
-        if (not ds.is_categorical(f) and s.dtype == object
+        if (not ds.is_categorical(f) and is_text(s)
                 and pd.to_numeric(s.dropna(), errors="coerce").isna().any()):
             problems.append({"section": "adj_fields", "field": f,
                              "reason": f'"{f}" holds text but is not marked categorical.',

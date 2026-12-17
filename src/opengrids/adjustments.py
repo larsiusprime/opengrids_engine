@@ -38,7 +38,7 @@ import pandas as pd
 from sklearn.feature_selection import mutual_info_classif, mutual_info_regression
 from sklearn.linear_model import LinearRegression
 
-from ._util import canon
+from ._util import canon, is_text
 from .dataset import Dataset
 
 logger = logging.getLogger("opengrids")
@@ -265,14 +265,14 @@ class AdjustmentEngine:
             X = data[eligible].copy()
             discrete = []
             for col in eligible:
-                if self.ds.is_categorical(col) or X[col].dtype == object or X[col].dtype == bool:
+                if self.ds.is_categorical(col) or is_text(X[col]) or X[col].dtype == bool:
                     X[col], _ = pd.factorize(X[col])
                     discrete.append(True)
                 else:
                     X[col] = pd.to_numeric(X[col], errors="coerce")
                     discrete.append(False)
             X = X.fillna(0)
-            if self.ds.is_categorical(fwl_feat) or y.dtype == object or y.dtype == bool:
+            if self.ds.is_categorical(fwl_feat) or is_text(y) or y.dtype == bool:
                 y_enc, _ = pd.factorize(y)
                 mi = mutual_info_classif(X, y_enc, discrete_features=discrete, random_state=0)
                 p = pd.Series(y_enc).value_counts(normalize=True)

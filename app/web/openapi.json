@@ -1,0 +1,888 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "OAK Shield",
+  "version": "1"
+ },
+ "paths": {
+  "/api/log/slow-click": {
+   "post": {
+    "summary": "Slow Click",
+    "description": "The window's own record of a click that took a while to settle (web/src/lib/perf.ts), into the log.",
+    "operationId": "slow_click_api_log_slow_click_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SlowClick"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/log": {
+   "get": {
+    "summary": "Log Info",
+    "description": "Where OAK Shield's log is.",
+    "operationId": "log_info_api_log_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LogInfo"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/log/open": {
+   "post": {
+    "summary": "Log Open",
+    "description": "Show the log's folder in the file manager.",
+    "operationId": "log_open_api_log_open_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/version": {
+   "get": {
+    "summary": "Version",
+    "operationId": "version_api_version_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Versions"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/app-settings/display": {
+   "put": {
+    "summary": "Put Display",
+    "description": "Density and zoom (SPEC D43, View menu).",
+    "operationId": "put_display_api_app_settings_display_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Display-Input"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppSettingsView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/app-settings/zoom": {
+   "post": {
+    "summary": "Post Zoom",
+    "description": "A zoom level larger, smaller, or actual size (View menu, Ctrl+= / Ctrl+- / Ctrl+0, Ctrl+mouse wheel).",
+    "operationId": "post_zoom_api_app_settings_zoom_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ZoomStep"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppSettingsView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/app-settings": {
+   "get": {
+    "summary": "Get App Settings",
+    "operationId": "get_app_settings_api_app_settings_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppSettingsView"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/app-settings/storage-location": {
+   "put": {
+    "summary": "Put Storage Location",
+    "description": "Where new projects are kept. Existing projects stay where they are.",
+    "operationId": "put_storage_location_api_app_settings_storage_location_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StorageLocation"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppSettingsView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects": {
+   "get": {
+    "summary": "List Projects",
+    "operationId": "list_projects_api_projects_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Project"
+         },
+         "type": "array",
+         "title": "Response List Projects Api Projects Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create Project",
+    "operationId": "create_project_api_projects_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewProject"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Project"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}": {
+   "get": {
+    "summary": "Get Project",
+    "operationId": "get_project_api_projects__project_id__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Project"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "summary": "Rename Project",
+    "description": "A new name for the project (its folder keeps its name).",
+    "operationId": "rename_project_api_projects__project_id__patch",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Rename"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Project"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Project",
+    "operationId": "delete_project_api_projects__project_id__delete",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/disk": {
+   "get": {
+    "summary": "Project Disk",
+    "operationId": "project_disk_api_projects__project_id__disk_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DiskUsage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/show-in-folder": {
+   "post": {
+    "summary": "Show In Folder",
+    "operationId": "show_in_folder_api_projects__project_id__show_in_folder_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AppSettingsView": {
+    "properties": {
+     "storage_location": {
+      "type": "string",
+      "title": "Storage Location"
+     },
+     "default_storage_location": {
+      "type": "string",
+      "title": "Default Storage Location"
+     },
+     "display": {
+      "$ref": "#/components/schemas/Display-Output"
+     },
+     "map_style": {
+      "type": "string",
+      "title": "Map Style",
+      "description": "The street map's MapLibre style address (appsettings.map_style)."
+     }
+    },
+    "type": "object",
+    "required": [
+     "storage_location",
+     "default_storage_location",
+     "display",
+     "map_style"
+    ],
+    "title": "AppSettingsView"
+   },
+   "ClickRequest": {
+    "properties": {
+     "method": {
+      "type": "string",
+      "title": "Method"
+     },
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "at": {
+      "type": "number",
+      "title": "At"
+     },
+     "took": {
+      "type": "number",
+      "title": "Took"
+     },
+     "status": {
+      "type": "integer",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "method",
+     "path",
+     "at",
+     "took",
+     "status"
+    ],
+    "title": "ClickRequest",
+    "description": "One request a slow click made: when it went out (seconds after the click) and how long its answer took."
+   },
+   "DiskUsage": {
+    "properties": {
+     "bytes": {
+      "type": "integer",
+      "title": "Bytes"
+     },
+     "files": {
+      "type": "integer",
+      "title": "Files"
+     },
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     }
+    },
+    "type": "object",
+    "required": [
+     "bytes",
+     "files",
+     "folder"
+    ],
+    "title": "DiskUsage"
+   },
+   "Display-Input": {
+    "properties": {
+     "density": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "default",
+         "compact"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Density",
+      "description": "None: default. Compact: a Windows 2000 dialog's density."
+     },
+     "zoom": {
+      "type": "integer",
+      "title": "Zoom",
+      "description": "Text and layout size, in percent.",
+      "default": 100
+     }
+    },
+    "type": "object",
+    "title": "Display",
+    "description": "How the app looks (SPEC D43, View menu)."
+   },
+   "Display-Output": {
+    "properties": {
+     "density": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "default",
+         "compact"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Density",
+      "description": "None: default. Compact: a Windows 2000 dialog's density."
+     },
+     "zoom": {
+      "type": "integer",
+      "title": "Zoom",
+      "description": "Text and layout size, in percent.",
+      "default": 100
+     }
+    },
+    "type": "object",
+    "required": [
+     "density",
+     "zoom"
+    ],
+    "title": "Display",
+    "description": "How the app looks (SPEC D43, View menu)."
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "LogInfo": {
+    "properties": {
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     },
+     "file": {
+      "type": "string",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "folder",
+     "file"
+    ],
+    "title": "LogInfo"
+   },
+   "NewProject": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Project name; also the folder name. Free text."
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "NewProject"
+   },
+   "Project": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "revision": {
+      "type": "integer",
+      "title": "Revision",
+      "description": "Counts saved changes: a newer answer has a higher one.",
+      "default": 0
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "revision",
+     "created_at"
+    ],
+    "title": "Project"
+   },
+   "Rename": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "Rename"
+   },
+   "SlowClick": {
+    "properties": {
+     "what": {
+      "type": "string",
+      "title": "What"
+     },
+     "page": {
+      "type": "string",
+      "title": "Page"
+     },
+     "took": {
+      "type": "number",
+      "title": "Took"
+     },
+     "requests": {
+      "items": {
+       "$ref": "#/components/schemas/ClickRequest"
+      },
+      "type": "array",
+      "title": "Requests"
+     },
+     "busy": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Busy"
+     },
+     "neither": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Neither"
+     },
+     "cut_short": {
+      "type": "boolean",
+      "title": "Cut Short",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "what",
+     "page",
+     "took",
+     "requests",
+     "busy",
+     "neither"
+    ],
+    "title": "SlowClick",
+    "description": "A click (or key) in the window that took a while to settle: what was clicked, on which page, from the click to\nthe screen drawn with every answer it asked for; the requests it made, and the time the window itself was busy\n(scripts and drawing; None where the browser can't say)."
+   },
+   "StorageLocation": {
+    "properties": {
+     "storage_location": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Storage Location",
+      "description": "None resets to the default."
+     }
+    },
+    "type": "object",
+    "title": "StorageLocation"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "Versions": {
+    "properties": {
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "engine": {
+      "type": "string",
+      "title": "Engine",
+      "description": "The opengrids engine's version."
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "engine"
+    ],
+    "title": "Versions"
+   },
+   "ZoomStep": {
+    "properties": {
+     "by": {
+      "type": "integer",
+      "enum": [
+       -1,
+       0,
+       1
+      ],
+      "title": "By",
+      "description": "A level larger (1) or smaller (-1), or actual size (0)."
+     }
+    },
+    "type": "object",
+    "required": [
+     "by"
+    ],
+    "title": "ZoomStep"
+   }
+  }
+ }
+}
