@@ -10,6 +10,14 @@ Early work. See [AGENTS.md](AGENTS.md) for how the code is written and [SPEC.md]
 
 Needs [uv](https://docs.astral.sh/uv/) and [Node.js](https://nodejs.org/) 22. uv fetches Python 3.11 itself.
 
+In the `app` folder, one script brings the dependencies up to date, builds the page and opens the app. Run it again
+after pulling changes:
+
+- Windows: `run.bat` (double-click it, or run it from a terminal)
+- Linux or macOS: `./run.sh`
+
+Options go on to the app: `--browser` opens it in a browser instead of a window. The steps it runs:
+
 ```sh
 cd app
 uv sync                                          # Python dependencies, the engine from this repository
