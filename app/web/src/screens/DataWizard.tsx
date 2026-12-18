@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Button, Radio, RadioGroup } from "react-aria-components";
 import {
   type DataSummary,
+  type GroupSummary,
   type ModelFacts,
+  type ModelSource,
   stopBringingIn,
   useInspectAddresses,
   useInspectFolder,
@@ -20,17 +22,17 @@ import {
 import { useGridSetup } from "../api/grids";
 import { AddButton } from "../components/AddButton";
 import { SmallButton } from "../components/Buttons";
-import { Callout } from "../components/Callout";
 import { Disclose } from "../components/Disclose";
 import { FileEntry, FileName } from "../components/FileEntry";
-import { Choice } from "../components/Form";
+import { Choice, Tick } from "../components/Form";
 import { Pill } from "../components/Pill";
 import { type Step, StepFoot, StepFrame, StepPage, type StepStatus } from "../components/Steps";
 import { TipOn } from "../components/Tip";
 import { Waiting } from "../components/Waiting";
 import { desktop, useCanPickFile } from "../desktop";
 import { day } from "../lib/format";
-import { t } from "../wording";
+import { useModelGroup } from "../lib/groups";
+import { say, t } from "../wording";
 import { GridRows } from "./GridRows";
 
 const d = t.data;
@@ -62,12 +64,15 @@ function useStep(projectId: string, start: Key): [Key, (k: Key) => void] {
 
 function statusOf(key: Key, s: DataSummary): StepStatus {
   if (key === "overview") return "blank";
-  if (key === "model") return s.model ? "done" : "blank";
-  if (!s.model || !s.facts) return "blank";
-  if (key === "parcels") return s.with_address || s.addresses_skipped ? "done" : "attention";
-  if (key === "time") return s.facts.time_adjusted && s.facts.older_more === false ? "attention" : "done";
+  const groups = s.groups;
+  if (key === "model") return groups.length ? "done" : "blank";
+  if (!groups.length) return "blank";
+  if (key === "parcels")
+    return groups.every((g) => g.with_address) || s.addresses_skipped ? "done" : "attention";
+  if (key === "time")
+    return groups.some((g) => g.facts.time_adjusted && g.facts.older_more === false) ? "attention" : "done";
   if (key === "photos") return s.photos ? "done" : "blank";
-  if (key === "review") return (s.readiness?.errors ?? 0) > 0 ? "blocked" : "done";
+  if (key === "review") return groups.some((g) => g.readiness.errors > 0) ? "blocked" : "done";
   return "done";
 }
 
@@ -81,12 +86,13 @@ export function DataWizard({
   /** Out of Data, to find a parcel and its grid (step 4). */
   onFind: () => void;
 }) {
-  const [current, go] = useStep(projectId, summary.model ? "review" : "overview");
+  const has = summary.groups.length > 0;
+  const [current, go] = useStep(projectId, has ? "review" : "overview");
   const steps: Step[] = ORDER.map((key) => ({
     key,
     title: d.step[key],
     status: statusOf(key, summary),
-    disabled: key !== "overview" && key !== "model" && !summary.model,
+    disabled: key !== "overview" && key !== "model" && !has,
   }));
   const at = ORDER.indexOf(current);
   const prev = ORDER[at - 1];
@@ -102,7 +108,7 @@ export function DataWizard({
     parcels: <ParcelsStep projectId={projectId} summary={summary} nav={nav} />,
     sales: <SalesStep summary={summary} nav={nav} />,
     time: <TimeStep summary={summary} nav={nav} />,
-    rows: <RowsStep projectId={projectId} nav={nav} />,
+    rows: <RowsStep projectId={projectId} summary={summary} nav={nav} />,
     photos: <PhotosStep projectId={projectId} summary={summary} nav={nav} />,
     review: <Review projectId={projectId} summary={summary} nav={nav} onFind={onFind} />,
   }[current];
@@ -203,18 +209,32 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   );
 }
 
-/** "✓ every parcel", or how many of them, and why it matters. */
-function Coverage({ have, all, why }: { have: number | null; all: number; why?: string }) {
-  const said =
-    have === null || have === 0
-      ? d.parcels.none
-      : have >= all
-        ? d.parcels.every
-        : d.parcels.some({ have, all });
+/** "✓ every parcel", or how many of them. */
+function coverage(have: number | null, all: number): string {
+  return have === null || have === 0
+    ? d.parcels.none
+    : have >= all
+      ? d.parcels.every
+      : d.parcels.some({ have, all });
+}
+
+/** Each model group's part of a step, under the group's name when there's more than one. */
+function ByGroup({
+  summary,
+  children,
+}: {
+  summary: DataSummary;
+  children: (g: GroupSummary) => React.ReactNode;
+}) {
+  const many = summary.groups.length > 1;
   return (
     <>
-      {said}
-      {why && have ? <span className="data-why"> · {why}</span> : null}
+      {summary.groups.map((g) => (
+        <section className="data-group" key={g.model.model_group} aria-label={g.model.group_label}>
+          {many && <h3 className="data-sub">{g.model.group_label}</h3>}
+          {children(g)}
+        </section>
+      ))}
     </>
   );
 }
@@ -223,21 +243,12 @@ function Coverage({ have, all, why }: { have: number | null; all: number; why?: 
 
 function Overview({ nav }: { nav: Nav }) {
   const o = d.overview;
-  const needs: [string, string][] = [
-    [o.model, o.modelWhy],
-    [o.parcels, o.parcelsWhy],
-    [o.sales, o.salesWhy],
-    [o.time, o.timeWhy],
-    [o.photos, o.photosWhy],
-  ];
   return (
     <>
       <StepPage title={o.title} lede={o.lede}>
         <ol className="wiz-lede">
-          {needs.map(([what, why]) => (
-            <li key={what}>
-              <b>{what}</b> · {why}
-            </li>
+          {[o.model, o.parcels, o.sales, o.time, o.photos].map((what) => (
+            <li key={what}>{what}</li>
           ))}
         </ol>
       </StepPage>
@@ -250,19 +261,22 @@ function Overview({ nav }: { nav: Nav }) {
 
 function ModelStep({ projectId, summary, nav }: { projectId: string; summary: DataSummary; nav: Nav }) {
   const [changing, setChanging] = useState(false);
-  const m = summary.model;
-  if (m && !changing)
+  const first = summary.groups[0]?.model;
+  if (first && !changing)
     return (
       <>
-        <StepPage title={d.model.title} lede={d.model.lede}>
+        <StepPage title={d.model.title}>
           <p className="data-picked">
             <span className="file-label">{d.model.project}</span>
-            <FileName filename={m.name} path={m.folder} />
-            <span className="file-facts">
-              · {d.model.facts({ model: m.model_label, group: m.group_label, date: day(m.imported_at) })}
-            </span>
+            <FileName filename={first.name} path={first.folder} />
             <SmallButton onPress={() => setChanging(true)}>{d.change}</SmallButton>
           </p>
+          <Facts
+            rows={summary.groups.map((g) => [
+              g.model.group_label,
+              d.model.brought({ model: say.models.names(g.model.model), date: day(g.model.imported_at) }),
+            ])}
+          />
         </StepPage>
         <StepFoot back={nav.back} next={nav.next} />
       </>
@@ -270,30 +284,30 @@ function ModelStep({ projectId, summary, nav }: { projectId: string; summary: Da
   return (
     <ModelChooser
       projectId={projectId}
+      had={summary.groups.map((g) => g.model)}
       nav={nav}
       onDone={() => {
         setChanging(false);
         nav.go("parcels");
       }}
-      {...(m ? { onCancel: () => setChanging(false) } : {})}
+      {...(first ? { onCancel: () => setChanging(false) } : {})}
     />
   );
 }
 
 function ModelKinds() {
   const m = d.model;
-  const kinds: [string, string, string, boolean][] = [
-    ["oakbox", m.oakbox, m.oakboxWhat, false],
-    ["contributions", m.contributions, m.contributionsWhat, true],
-    ["coefficients", m.coefficients, m.coefficientsWhat, true],
+  const kinds: [string, string, boolean][] = [
+    ["oakbox", m.oakbox, false],
+    ["contributions", m.contributions, true],
+    ["coefficients", m.coefficients, true],
   ];
   return (
     <RadioGroup className="data-cards" aria-label={m.kinds} value="oakbox">
-      {kinds.map(([id, name, what, off]) => (
+      {kinds.map(([id, name, off]) => (
         <Radio key={id} value={id} className="data-card" isDisabled={off}>
           <span className="radio-dot" aria-hidden="true" />
           <span className="data-card-name">{name}</span>
-          <span className="data-card-what">{what}</span>
         </Radio>
       ))}
     </RadioGroup>
@@ -302,11 +316,14 @@ function ModelKinds() {
 
 function ModelChooser({
   projectId,
+  had,
   nav,
   onDone,
   onCancel,
 }: {
   projectId: string;
+  /** The models the project has now: chosen again to start with, when they're in the folder. */
+  had: ModelSource[];
   nav: Nav;
   onDone: () => void;
   onCancel?: () => void;
@@ -314,8 +331,8 @@ function ModelChooser({
   const inspect = useInspectFolder(projectId);
   const set = useSetModel(projectId);
   const [folder, setFolder] = useState("");
-  const [groupId, setGroupId] = useState<string | null>(null);
-  const [modelId, setModelId] = useState<string | null>(null);
+  // The groups chosen, each with its model (null: the suggested one). Unset until the user changes something.
+  const [chosen, setChosen] = useState<Record<string, string | null> | null>(null);
   const info = inspect.data;
   const m = d.model;
 
@@ -328,13 +345,14 @@ function ModelChooser({
   if (!info)
     return (
       <>
-        <StepPage title={m.title} lede={m.lede}>
+        <StepPage title={m.title}>
           <ModelKinds />
           <PickPath
             kind="folder"
             label={m.chooseFolder}
             onPath={(path) => {
               setFolder(path);
+              setChosen(null);
               inspect.mutate(path);
             }}
           />
@@ -348,19 +366,43 @@ function ModelChooser({
       </>
     );
 
-  const group =
-    info.groups.find((g) => g.id === groupId) ?? info.groups.find((g) => g.suggested) ?? info.groups[0];
-  if (!group) return null;
-  const usable = group.models.filter((x) => x.problem === null);
-  const model = usable.find((x) => x.id === modelId)?.id ?? group.suggested;
-  const notOffered = group.models.filter((x) => x.problem !== null);
-  const modelLabel = usable.find((x) => x.id === model)?.label ?? "";
+  const usable = (g: (typeof info.groups)[number]) =>
+    g.models.filter((x) => x.problem === null).map((x) => x.id);
+  // To start with: the groups the project has from this folder, with their models; else the first group a grid can
+  // use.
+  const start: Record<string, string | null> = {};
+  for (const h of had)
+    if (h.folder === info.folder && info.groups.some((g) => g.id === h.model_group))
+      start[h.model_group] = h.model;
+  const firstUsable = info.groups.find((g) => usable(g).length > 0);
+  if (Object.keys(start).length === 0 && firstUsable) start[firstUsable.id] = null;
+  const picks = chosen ?? start;
+  const modelOf = (g: (typeof info.groups)[number]) => {
+    const p = picks[g.id];
+    return p && usable(g).includes(p) ? p : g.suggested;
+  };
+  const pick = (id: string, model: string | null | undefined) => {
+    const next = { ...picks };
+    if (model === undefined) delete next[id];
+    else next[id] = model;
+    setChosen(next);
+  };
+  const groups = info.groups
+    .filter((g) => g.id in picks)
+    .map((g) => ({ model_group: g.id, model: modelOf(g) ?? "" }))
+    .filter((g) => g.model);
 
   if (set.isPending)
     return (
       <StepPage title={m.title}>
         <Waiting
-          doing={m.importing({ model: modelLabel, group: group.label, folder: info.name })}
+          doing={m.importing({
+            groups: info.groups
+              .filter((g) => g.id in picks)
+              .map((g) => g.label)
+              .join(", "),
+            folder: info.name,
+          })}
           onCancel={() => void stopBringingIn(projectId)}
         />
       </StepPage>
@@ -373,50 +415,59 @@ function ModelChooser({
           <FileName filename={info.name} path={info.folder} />
           <SmallButton onPress={() => inspect.reset()}>{d.change}</SmallButton>
         </p>
-        <div className="set-grid">
-          <Choice
-            label={m.group}
-            value={group.id}
-            options={info.groups.map((g) => [g.id, g.label] as const)}
-            aside={Object.fromEntries(
-              info.groups
-                .filter((g) => g.parcels !== null && g.sales !== null)
-                .map((g) => [g.id, m.groupFacts({ parcels: g.parcels ?? 0, sales: g.sales ?? 0 })]),
-            )}
-            onChange={(v) => {
-              setGroupId(v);
-              setModelId(null);
-            }}
-          />
-          <Choice
-            label={m.modelLabel}
-            value={model}
-            options={usable.map((x) => [x.id, x.label] as const)}
-            onChange={setModelId}
-            isDisabled={usable.length === 0}
-          />
-          {model === "ensemble" && <p className="set-note">{m.ensembleNote}</p>}
-        </div>
-        {usable.length === 0 && <p className="error">{m.noneUsable}</p>}
-        {notOffered.length > 0 && usable.length > 0 && (
-          <p className="data-note">
-            {m.notOffered({
-              models: notOffered
-                .map((x) => m.notOfferedOne({ model: x.label, problem: x.problem ?? "" }))
-                .join("; "),
+        <table className="tbl data-groups" aria-label={m.groups}>
+          <thead>
+            <tr>
+              <th>{m.group}</th>
+              <th>{m.modelLabel}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {info.groups.map((g) => {
+              const models = usable(g);
+              const on = g.id in picks;
+              return (
+                <tr key={g.id}>
+                  <td>
+                    <Tick
+                      isSelected={on}
+                      isDisabled={models.length === 0}
+                      onChange={(v) => pick(g.id, v ? null : undefined)}
+                    >
+                      {g.parcels !== null && g.sales !== null
+                        ? m.groupFacts({ group: g.label, parcels: g.parcels, sales: g.sales })
+                        : g.label}
+                    </Tick>
+                  </td>
+                  <td>
+                    {models.length === 0 ? (
+                      <span className="data-why">{m.noneUsable}</span>
+                    ) : (
+                      <Choice
+                        label={m.modelFor({ group: g.label })}
+                        hideLabel
+                        value={modelOf(g)}
+                        options={models.map((id) => [id, say.models.names(id)] as const)}
+                        onChange={(v) => pick(g.id, v)}
+                        isDisabled={!on}
+                      />
+                    )}
+                  </td>
+                </tr>
+              );
             })}
-          </p>
-        )}
+          </tbody>
+        </table>
         <Failed error={set.error} />
       </StepPage>
       <StepFoot
         back={onCancel ?? nav.back}
         next={{
           label: m.bringIn,
-          disabled: !model,
-          onPress: () =>
-            model && set.mutate({ folder: info.folder, model_group: group.id, model }, { onSuccess: onDone }),
+          disabled: groups.length === 0,
+          onPress: () => set.mutate({ folder: info.folder, groups }, { onSuccess: onDone }),
         }}
+        {...(groups.length === 0 ? { note: m.chooseGroup } : {})}
       />
     </>
   );
@@ -426,67 +477,64 @@ function ModelChooser({
 
 function ParcelsStep({ projectId, summary, nav }: { projectId: string; summary: DataSummary; nav: Nav }) {
   const [adding, setAdding] = useState(false);
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState<string | null>(null);
   const skip = useSkipAddresses(projectId);
-  const f = summary.facts;
-  const m = summary.model;
-  if (!f || !m) return null;
+  if (!summary.groups.length) return null;
   const p = d.parcels;
-  const have = summary.with_address?.parcels ?? null;
-  const noAddresses = summary.with_address === null;
-  const rows: [string, React.ReactNode][] = [
-    [p.count, p.countValue({ parcels: f.parcels, group: m.group_label })],
-    [
-      p.address,
-      <>
-        <Coverage have={have} all={f.parcels} />
-        {f.address_sample && have ? (
-          <span className="data-why"> · {p.sample({ sample: f.address_sample })}</span>
-        ) : null}
-      </>,
-    ],
-    [p.location, <Coverage key="l" have={f.location} all={f.parcels} why={p.locationWhy} />],
-    [
-      p.neighborhood,
-      f.neighborhoods ? (
+  const noAddresses = summary.groups.every((g) => g.with_address === null);
+  const parcels = summary.groups.reduce((n, g) => n + g.facts.parcels, 0);
+  const have = noAddresses ? null : summary.groups.reduce((n, g) => n + (g.with_address?.parcels ?? 0), 0);
+  const rows = (g: GroupSummary): [string, React.ReactNode][] => {
+    const f = g.facts;
+    const got = g.with_address?.parcels ?? null;
+    return [
+      [p.count, p.countValue({ parcels: f.parcels })],
+      [
+        p.address,
+        f.address_sample && got
+          ? t.format.then({ first: coverage(got, f.parcels), second: p.sample({ sample: f.address_sample }) })
+          : coverage(got, f.parcels),
+      ],
+      [p.location, coverage(f.location, f.parcels)],
+      [p.neighborhood, f.neighborhoods ? p.neighborhoods({ n: f.neighborhoods }) : p.none],
+      [p.assessed, coverage(f.assessed, f.parcels)],
+      [
+        p.characteristics,
         <>
-          {p.neighborhoods({ n: f.neighborhoods })}
-          <span className="data-why"> · {p.neighborhoodWhy}</span>
-        </>
-      ) : (
-        p.none
-      ),
-    ],
-    [p.assessed, <Coverage key="a" have={f.assessed} all={f.parcels} why={p.assessedWhy} />],
-    [
-      p.characteristics,
-      <>
-        {p.characteristicsValue({ n: f.characteristics.length })}{" "}
-        <Disclose open={showAll} onPress={() => setShowAll(!showAll)}>
-          {p.seeThem}
-        </Disclose>
-      </>,
-    ],
-  ];
+          {p.characteristicsValue({ n: f.characteristics.length })}{" "}
+          <Disclose
+            open={showAll === g.model.model_group}
+            onPress={() => setShowAll(showAll === g.model.model_group ? null : g.model.model_group)}
+          >
+            {p.seeThem}
+          </Disclose>
+        </>,
+      ],
+    ];
+  };
   const choosing = adding || (noAddresses && !summary.addresses_skipped);
   return (
     <>
       <StepPage title={p.title}>
         <FromProject>{!choosing && !summary.addresses && d.nothingToDo}</FromProject>
-        <Facts rows={rows} />
-        {showAll && (
-          <div className="data-chips">
-            {f.characteristics.map((c) => (
-              <Pill key={c.name} v={null} label={c.label} title={c.name} />
-            ))}
-          </div>
-        )}
+        <ByGroup summary={summary}>
+          {(g) => (
+            <>
+              <Facts rows={rows(g)} />
+              {showAll === g.model.model_group && (
+                <div className="data-chips">
+                  {g.facts.characteristics.map((c) => (
+                    <Pill key={c.name} v={null} label={say.fields.names(c.name)} title={c.name} />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </ByGroup>
         {summary.addresses && !adding && (
           <AddressFile projectId={projectId} summary={summary} onChange={() => setAdding(true)} />
         )}
-        {have !== null && have < f.parcels && (
-          <MissingAddresses projectId={projectId} count={f.parcels - have} />
-        )}
+        {have !== null && have < parcels && <MissingAddresses projectId={projectId} count={parcels - have} />}
         {noAddresses && summary.addresses_skipped && !adding && (
           <p className="data-note">
             {p.skipped} <SmallButton onPress={() => skip.mutate(false)}>{p.undoSkip}</SmallButton>
@@ -495,13 +543,13 @@ function ParcelsStep({ projectId, summary, nav }: { projectId: string; summary: 
         {choosing && (
           <>
             {noAddresses && (
-              <Callout summary={p.noAddresses}>
-                <p>{p.noAddressesMore}</p>
-              </Callout>
+              <p className="data-note">
+                <Pill v="slight" /> {p.noAddresses}
+              </p>
             )}
             <AddressChooser
               projectId={projectId}
-              parcels={f.parcels}
+              parcels={parcels}
               onDone={() => setAdding(false)}
               {...(adding ? { onCancel: () => setAdding(false) } : {})}
             />
@@ -654,19 +702,20 @@ function AddressChooser({
 // ---------- 3. The sales record, 4. Time adjustment (from the project) ----------
 
 function SalesStep({ summary, nav }: { summary: DataSummary; nav: Nav }) {
-  const f = summary.facts;
-  if (!f) return null;
   const s = d.sales;
-  const rows: [string, React.ReactNode][] = [[s.count, s.countValue({ sales: f.sales })]];
-  if (f.first_sale && f.last_sale)
-    rows.push([s.dates, s.datesValue({ first: f.first_sale, last: f.last_sale })]);
-  if (f.lowest_price !== null && f.highest_price !== null)
-    rows.push([s.prices, s.pricesValue({ low: f.lowest_price, high: f.highest_price })]);
+  const rows = (f: ModelFacts) => {
+    const out: [string, React.ReactNode][] = [[s.count, s.countValue({ sales: f.sales })]];
+    if (f.first_sale && f.last_sale)
+      out.push([s.dates, s.datesValue({ first: f.first_sale, last: f.last_sale })]);
+    if (f.lowest_price !== null && f.highest_price !== null)
+      out.push([s.prices, s.pricesValue({ low: f.lowest_price, high: f.highest_price })]);
+    return out;
+  };
   return (
     <>
       <StepPage title={s.title}>
         <FromProject>{d.nothingToDo}</FromProject>
-        <Facts rows={rows} />
+        <ByGroup summary={summary}>{(g) => <Facts rows={rows(g.facts)} />}</ByGroup>
       </StepPage>
       <StepFoot back={nav.back} next={nav.next} />
     </>
@@ -690,13 +739,11 @@ function TimeLines({ facts }: { facts: ModelFacts }) {
 }
 
 function TimeStep({ summary, nav }: { summary: DataSummary; nav: Nav }) {
-  const f = summary.facts;
-  if (!f) return null;
   return (
     <>
       <StepPage title={d.time.title}>
         <FromProject>{d.nothingToDo}</FromProject>
-        <TimeLines facts={f} />
+        <ByGroup summary={summary}>{(g) => <TimeLines facts={g.facts} />}</ByGroup>
       </StepPage>
       <StepFoot back={nav.back} next={nav.next} />
     </>
@@ -705,11 +752,20 @@ function TimeStep({ summary, nav }: { summary: DataSummary; nav: Nav }) {
 
 // ---------- 5. Grid rows ----------
 
-function RowsStep({ projectId, nav }: { projectId: string; nav: Nav }) {
+function RowsStep({ projectId, summary, nav }: { projectId: string; summary: DataSummary; nav: Nav }) {
+  const [group, setGroup] = useModelGroup(projectId, summary);
   return (
     <>
-      <StepPage title={d.rows.title} lede={d.rows.lede}>
-        <GridRows projectId={projectId} />
+      <StepPage title={d.rows.title}>
+        {summary.groups.length > 1 && (
+          <Choice
+            label={d.rows.group}
+            value={group}
+            options={summary.groups.map((g) => [g.model.model_group, g.model.group_label] as const)}
+            onChange={setGroup}
+          />
+        )}
+        {group && <GridRows key={group} projectId={projectId} group={group} />}
       </StepPage>
       <StepFoot back={nav.back} next={nav.next} />
     </>
@@ -726,7 +782,12 @@ function PhotosStep({ projectId, summary, nav }: { projectId: string; summary: D
   const restore = useRestore(projectId);
   const ph = d.photos;
   const p = summary.photos;
-  const c = summary.with_photo;
+  const c = summary.groups.reduce(
+    (n, g) =>
+      g.with_photo ? { parcels: n.parcels + g.with_photo.parcels, sales: n.sales + g.with_photo.sales } : n,
+    { parcels: 0, sales: 0 },
+  );
+  const salesAll = summary.groups.reduce((n, g) => n + g.model.sales, 0);
   let body: React.ReactNode;
   if (set.isPending)
     body = <Waiting doing={ph.importing({ folder: folder.split(/[\\/]/).pop() ?? folder })} />;
@@ -742,10 +803,8 @@ function PhotosStep({ projectId, summary, nav }: { projectId: string; summary: D
           onRemove={() => remove.mutate("photos")}
           undo={() => restore.mutate("photos")}
         />
-        {c && summary.model && (
-          <p className="data-note">
-            {ph.coverage({ parcels: c.parcels, sales: c.sales, salesAll: summary.model.sales })}
-          </p>
+        {summary.groups.length > 0 && (
+          <p className="data-note">{ph.coverage({ parcels: c.parcels, sales: c.sales, salesAll })}</p>
         )}
       </>
     );
@@ -788,24 +847,64 @@ function Review({
   onFind: () => void;
 }) {
   const r = d.review;
-  const setup = useGridSetup(projectId, summary.model !== null && summary.model !== undefined);
-  const m = summary.model;
-  const f = summary.facts;
-  const ready = summary.readiness;
-  if (!m || !f || !ready)
+  if (!summary.groups.length)
     return (
       <>
         <StepPage title={r.title} lede={r.noModel} />
         <StepFoot back={nav.back} />
       </>
     );
-  const have = summary.with_address?.parcels ?? 0;
+  const errors = summary.groups.reduce((n, g) => n + g.readiness.errors, 0);
+  const parcels = summary.groups.reduce((n, g) => n + g.facts.parcels, 0);
+  const sales = summary.groups.reduce((n, g) => n + g.facts.sales, 0);
   const change = (k: Key) => <SmallButton onPress={() => nav.go(k)}>{d.change}</SmallButton>;
+  return (
+    <>
+      <StepPage title={r.title}>
+        <p className="data-from">
+          {errors > 0 ? (
+            <>
+              <Pill v="bad" /> {r.notReady({ errors })}
+            </>
+          ) : (
+            <>
+              <Pill v="ok" /> {r.ready({ parcels, sales })}
+            </>
+          )}
+        </p>
+        <ByGroup summary={summary}>
+          {(g) => <ReviewGroup projectId={projectId} summary={summary} group={g} change={change} />}
+        </ByGroup>
+      </StepPage>
+      <StepFoot
+        back={nav.back}
+        next={{ label: r.findParcel, onPress: onFind, disabled: errors > 0, primary: true }}
+      />
+    </>
+  );
+}
+
+function ReviewGroup({
+  projectId,
+  summary,
+  group,
+  change,
+}: {
+  projectId: string;
+  summary: DataSummary;
+  group: GroupSummary;
+  change: (k: Key) => React.ReactNode;
+}) {
+  const r = d.review;
+  const setup = useGridSetup(projectId, group.model.model_group);
+  const m = group.model;
+  const f = group.facts;
+  const have = group.with_address?.parcels ?? 0;
   const rows: [string, React.ReactNode][] = [
     [
       r.model,
       <>
-        {r.modelValue({ model: m.model_label, group: m.group_label, name: m.name })} {change("model")}
+        {r.modelValue({ model: say.models.names(m.model), name: m.name })} {change("model")}
       </>,
     ],
     [
@@ -824,62 +923,44 @@ function Review({
     [
       r.rows,
       <>
-        {r.rowsValue({ names: setup.data?.groups.map((g) => g.name).join(" · ") ?? "…" })} {change("rows")}
+        {r.rowsValue({ names: setup.data ? say.grid.groupList(setup.data.groups) : "…" })} {change("rows")}
       </>,
     ],
     [
       r.photos,
       <>
-        {summary.with_photo
-          ? r.photosValue({ parcels: summary.with_photo.parcels, sales: summary.with_photo.sales })
+        {group.with_photo
+          ? r.photosValue({ parcels: group.with_photo.parcels, sales: group.with_photo.sales })
           : r.noPhotos}{" "}
         {change("photos")}
       </>,
     ],
   ];
-  const notes: { key: string; v: "bad" | "slight"; text: string; fix?: string | null }[] = ready.issues.map(
-    (i) => ({
+  const notes: { key: string; v: "bad" | "slight"; text: string; fix?: string | null }[] =
+    group.readiness.issues.map((i) => ({
       key: `${i.field}-${i.message}`,
       v: i.severity === "error" ? "bad" : "slight",
       text: i.message,
       fix: i.fix,
-    }),
-  );
-  if (have < f.parcels && have > 0)
+    }));
+  if (have < f.parcels && have > 0 && !summary.addresses_skipped)
     notes.push({ key: "addresses", v: "slight", text: d.parcels.missing({ n: f.parcels - have }) });
   return (
     <>
-      <StepPage title={r.title}>
-        <p className="data-from">
-          {ready.errors > 0 ? (
-            <>
-              <Pill v="bad" /> {r.notReady({ errors: ready.errors })}
-            </>
-          ) : (
-            <>
-              <Pill v="ok" /> {r.ready({ parcels: f.parcels, sales: f.sales })}
-            </>
-          )}
-        </p>
-        <Facts rows={rows} />
-        {notes.length > 0 && (
-          <>
-            <p className="data-sub">{r.toKnow}</p>
-            <ul className="data-issues">
-              {notes.map((n) => (
-                <li key={n.key}>
-                  <Pill v={n.v} /> {n.text}
-                  {n.fix && <span className="data-fix"> {r.fix({ fix: n.fix })}</span>}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </StepPage>
-      <StepFoot
-        back={nav.back}
-        next={{ label: r.findParcel, onPress: onFind, disabled: ready.errors > 0, primary: true }}
-      />
+      <Facts rows={rows} />
+      {notes.length > 0 && (
+        <>
+          <p className="data-sub">{r.toKnow}</p>
+          <ul className="data-issues">
+            {notes.map((n) => (
+              <li key={n.key}>
+                <Pill v={n.v} /> {n.text}
+                {n.fix && <span className="data-fix"> {r.fix({ fix: n.fix })}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
 }

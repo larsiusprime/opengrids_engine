@@ -6,9 +6,11 @@ import type { components } from "./schema";
 export type DataSummary = components["schemas"]["DataSummary"];
 export type FolderInfo = components["schemas"]["FolderInfo"];
 export type TableInfo = components["schemas"]["TableInfo"];
-export type ChooseModel = components["schemas"]["ChooseModel"];
+export type ChooseModels = components["schemas"]["ChooseModels"];
+export type GroupSummary = components["schemas"]["GroupSummary"];
+export type ModelSource = components["schemas"]["ModelSource"];
 export type ChooseAddresses = components["schemas"]["ChooseAddresses"];
-export type Kind = "model" | "addresses" | "photos";
+export type Kind = "addresses" | "photos";
 
 const key = (projectId: string) => ["data", projectId] as const;
 const path = (projectId: string) => ({ params: { path: { project_id: projectId } } });
@@ -49,7 +51,7 @@ export function useInspectFolder(projectId: string) {
 }
 
 export function useSetModel(projectId: string) {
-  return useChange(projectId, async (body: ChooseModel) =>
+  return useChange(projectId, async (body: ChooseModels) =>
     unwrap(await api.PUT("/api/projects/{project_id}/data/model", { ...path(projectId), body })),
   );
 }

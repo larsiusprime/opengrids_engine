@@ -278,10 +278,10 @@ export interface paths {
         };
         get?: never;
         /**
-         * Set Model
-         * @description Bring in one model of one model group (a snapshot), replacing the one before.
+         * Set Models
+         * @description Bring in one model for each chosen model group (a snapshot of each), replacing those before.
          */
-        put: operations["set_model_api_projects__project_id__data_model_put"];
+        put: operations["set_models_api_projects__project_id__data_model_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -431,7 +431,7 @@ export interface paths {
         put?: never;
         /**
          * Stop
-         * @description Stop bringing in a model; the one before stays.
+         * @description Stop bringing in models; the ones before stay.
          */
         post: operations["stop_api_projects__project_id__data_stop_post"];
         delete?: never;
@@ -457,7 +457,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/projects/{project_id}/grid/find": {
+    "/api/projects/{project_id}/grid/{group}/find": {
         parameters: {
             query?: never;
             header?: never;
@@ -468,7 +468,7 @@ export interface paths {
          * Find
          * @description The parcels whose ID or street address holds what's typed, the likeliest first.
          */
-        get: operations["find_api_projects__project_id__grid_find_get"];
+        get: operations["find_api_projects__project_id__grid__group__find_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -477,7 +477,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/projects/{project_id}/grid/setup": {
+    "/api/projects/{project_id}/grid/{group}/setup": {
         parameters: {
             query?: never;
             header?: never;
@@ -488,21 +488,21 @@ export interface paths {
          * Get Setup
          * @description How the grid's rows are grouped: the user's, or the suggestion.
          */
-        get: operations["get_setup_api_projects__project_id__grid_setup_get"];
+        get: operations["get_setup_api_projects__project_id__grid__group__setup_get"];
         /** Put Setup */
-        put: operations["put_setup_api_projects__project_id__grid_setup_put"];
+        put: operations["put_setup_api_projects__project_id__grid__group__setup_put"];
         post?: never;
         /**
          * Reset Setup
          * @description Back to the suggested grouping.
          */
-        delete: operations["reset_setup_api_projects__project_id__grid_setup_delete"];
+        delete: operations["reset_setup_api_projects__project_id__grid__group__setup_delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/projects/{project_id}/grid/{key}": {
+    "/api/projects/{project_id}/grid/{group}/parcel/{key}": {
         parameters: {
             query?: never;
             header?: never;
@@ -513,7 +513,7 @@ export interface paths {
          * Get Grid
          * @description The parcel's grid: its comps, each adjustment, and the model's value beside them.
          */
-        get: operations["get_grid_api_projects__project_id__grid__key__get"];
+        get: operations["get_grid_api_projects__project_id__grid__group__parcel__key__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -561,8 +561,6 @@ export interface components {
         Characteristic: {
             /** Name */
             name: string;
-            /** Label */
-            label: string;
             /** Filled */
             filled: number;
         };
@@ -575,14 +573,12 @@ export interface components {
             /** Address Column */
             address_column: string;
         };
-        /** ChooseModel */
-        ChooseModel: {
+        /** ChooseModels */
+        ChooseModels: {
             /** Folder */
             folder: string;
-            /** Model Group */
-            model_group: string;
-            /** Model */
-            model: string;
+            /** Groups */
+            groups: components["schemas"]["GroupModel"][];
         };
         /**
          * ClickRequest
@@ -632,15 +628,12 @@ export interface components {
         DataSummary: {
             /** Addresses Skipped */
             addresses_skipped: boolean;
-            facts: components["schemas"]["ModelFacts"] | null;
-            model: components["schemas"]["ModelSource"] | null;
+            /** Groups */
+            groups: components["schemas"]["GroupSummary"][];
             addresses: components["schemas"]["AddressSource"] | null;
             photos: components["schemas"]["PhotoSource"] | null;
-            with_address: components["schemas"]["Coverage"] | null;
-            with_photo: components["schemas"]["Coverage"] | null;
             /** Removed */
             removed: string[];
-            readiness: components["schemas"]["Readiness"] | null;
         };
         /** DiskUsage */
         DiskUsage: {
@@ -686,20 +679,26 @@ export interface components {
             zoom: number;
         };
         /** FieldGroup */
-        FieldGroup: {
+        "FieldGroup-Input": {
             /** Name */
-            name: string;
+            name?: string | null;
+            /** Key */
+            key?: ("house" | "location" | "other") | null;
             /** Each */
             each: boolean;
             /** Fields */
             fields: string[];
         };
-        /** FieldInfo */
-        FieldInfo: {
+        /** FieldGroup */
+        "FieldGroup-Output": {
             /** Name */
-            name: string;
-            /** Label */
-            label: string;
+            name: string | null;
+            /** Key */
+            key: ("house" | "location" | "other") | null;
+            /** Each */
+            each: boolean;
+            /** Fields */
+            fields: string[];
         };
         /** File */
         File: {
@@ -743,16 +742,18 @@ export interface components {
         /** GridSetupView */
         GridSetupView: {
             /** Groups */
-            groups: components["schemas"]["FieldGroup"][];
+            groups: components["schemas"]["FieldGroup-Output"][];
             /** Fields */
-            fields: components["schemas"]["FieldInfo"][];
+            fields: string[];
             /** Saved */
             saved: boolean;
         };
         /** Group */
         Group: {
             /** Name */
-            name: string;
+            name: string | null;
+            /** Key */
+            key: ("house" | "location" | "other") | null;
             /** Each */
             each: boolean;
             /** Rows */
@@ -775,10 +776,28 @@ export interface components {
             /** Suggested */
             suggested: string | null;
         };
+        /** GroupModel */
+        GroupModel: {
+            /** Model Group */
+            model_group: string;
+            /** Model */
+            model: string;
+        };
+        /**
+         * GroupSummary
+         * @description One model group: its model, what it brought, and whether grids can be made from it.
+         */
+        GroupSummary: {
+            model: components["schemas"]["ModelSource"];
+            facts: components["schemas"]["ModelFacts"];
+            with_address: components["schemas"]["Coverage"] | null;
+            with_photo: components["schemas"]["Coverage"] | null;
+            readiness: components["schemas"]["Readiness"];
+        };
         /** Groups */
         Groups: {
             /** Groups */
-            groups: components["schemas"]["FieldGroup"][];
+            groups: components["schemas"]["FieldGroup-Input"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -832,8 +851,6 @@ export interface components {
         ModelChoice: {
             /** Id */
             id: string;
-            /** Label */
-            label: string;
             /** Problem */
             problem: string | null;
         };
@@ -885,8 +902,6 @@ export interface components {
             group_label: string;
             /** Model */
             model: string;
-            /** Model Label */
-            model_label: string;
             /** Sales */
             sales: number;
             /** Parcels */
@@ -970,8 +985,6 @@ export interface components {
         Row: {
             /** Field */
             field: string;
-            /** Label */
-            label: string;
             /** Subject */
             subject: unknown;
             /** Values */
@@ -1565,7 +1578,7 @@ export interface operations {
             };
         };
     };
-    set_model_api_projects__project_id__data_model_put: {
+    set_models_api_projects__project_id__data_model_put: {
         parameters: {
             query?: never;
             header?: never;
@@ -1576,7 +1589,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ChooseModel"];
+                "application/json": components["schemas"]["ChooseModels"];
             };
         };
         responses: {
@@ -1777,7 +1790,7 @@ export interface operations {
             header?: never;
             path: {
                 project_id: string;
-                kind: "model" | "addresses" | "photos";
+                kind: "addresses" | "photos";
             };
             cookie?: never;
         };
@@ -1809,7 +1822,7 @@ export interface operations {
             header?: never;
             path: {
                 project_id: string;
-                kind: "model" | "addresses" | "photos";
+                kind: "addresses" | "photos";
             };
             cookie?: never;
         };
@@ -1896,7 +1909,7 @@ export interface operations {
             };
         };
     };
-    find_api_projects__project_id__grid_find_get: {
+    find_api_projects__project_id__grid__group__find_get: {
         parameters: {
             query?: {
                 q?: string;
@@ -1904,6 +1917,7 @@ export interface operations {
             header?: never;
             path: {
                 project_id: string;
+                group: string;
             };
             cookie?: never;
         };
@@ -1929,12 +1943,13 @@ export interface operations {
             };
         };
     };
-    get_setup_api_projects__project_id__grid_setup_get: {
+    get_setup_api_projects__project_id__grid__group__setup_get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 project_id: string;
+                group: string;
             };
             cookie?: never;
         };
@@ -1960,12 +1975,13 @@ export interface operations {
             };
         };
     };
-    put_setup_api_projects__project_id__grid_setup_put: {
+    put_setup_api_projects__project_id__grid__group__setup_put: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 project_id: string;
+                group: string;
             };
             cookie?: never;
         };
@@ -1995,12 +2011,13 @@ export interface operations {
             };
         };
     };
-    reset_setup_api_projects__project_id__grid_setup_delete: {
+    reset_setup_api_projects__project_id__grid__group__setup_delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 project_id: string;
+                group: string;
             };
             cookie?: never;
         };
@@ -2026,12 +2043,13 @@ export interface operations {
             };
         };
     };
-    get_grid_api_projects__project_id__grid__key__get: {
+    get_grid_api_projects__project_id__grid__group__parcel__key__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 project_id: string;
+                group: string;
                 key: string;
             };
             cookie?: never;

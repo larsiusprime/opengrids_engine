@@ -578,9 +578,9 @@
   },
   "/api/projects/{project_id}/data/model": {
    "put": {
-    "summary": "Set Model",
-    "description": "Bring in one model of one model group (a snapshot), replacing the one before.",
-    "operationId": "set_model_api_projects__project_id__data_model_put",
+    "summary": "Set Models",
+    "description": "Bring in one model for each chosen model group (a snapshot of each), replacing those before.",
+    "operationId": "set_models_api_projects__project_id__data_model_put",
     "parameters": [
      {
       "name": "project_id",
@@ -597,7 +597,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/ChooseModel"
+        "$ref": "#/components/schemas/ChooseModels"
        }
       }
      }
@@ -885,7 +885,6 @@
       "required": true,
       "schema": {
        "enum": [
-        "model",
         "addresses",
         "photos"
        ],
@@ -938,7 +937,6 @@
       "required": true,
       "schema": {
        "enum": [
-        "model",
         "addresses",
         "photos"
        ],
@@ -974,7 +972,7 @@
   "/api/projects/{project_id}/data/stop": {
    "post": {
     "summary": "Stop",
-    "description": "Stop bringing in a model; the one before stays.",
+    "description": "Stop bringing in models; the ones before stay.",
     "operationId": "stop_api_projects__project_id__data_stop_post",
     "parameters": [
      {
@@ -1050,11 +1048,11 @@
     }
    }
   },
-  "/api/projects/{project_id}/grid/find": {
+  "/api/projects/{project_id}/grid/{group}/find": {
    "get": {
     "summary": "Find",
     "description": "The parcels whose ID or street address holds what's typed, the likeliest first.",
-    "operationId": "find_api_projects__project_id__grid_find_get",
+    "operationId": "find_api_projects__project_id__grid__group__find_get",
     "parameters": [
      {
       "name": "project_id",
@@ -1063,6 +1061,15 @@
       "schema": {
        "type": "string",
        "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
       }
      },
      {
@@ -1100,11 +1107,11 @@
     }
    }
   },
-  "/api/projects/{project_id}/grid/setup": {
+  "/api/projects/{project_id}/grid/{group}/setup": {
    "get": {
     "summary": "Get Setup",
     "description": "How the grid's rows are grouped: the user's, or the suggestion.",
-    "operationId": "get_setup_api_projects__project_id__grid_setup_get",
+    "operationId": "get_setup_api_projects__project_id__grid__group__setup_get",
     "parameters": [
      {
       "name": "project_id",
@@ -1113,6 +1120,15 @@
       "schema": {
        "type": "string",
        "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
       }
      }
     ],
@@ -1141,7 +1157,7 @@
    },
    "put": {
     "summary": "Put Setup",
-    "operationId": "put_setup_api_projects__project_id__grid_setup_put",
+    "operationId": "put_setup_api_projects__project_id__grid__group__setup_put",
     "parameters": [
      {
       "name": "project_id",
@@ -1150,6 +1166,15 @@
       "schema": {
        "type": "string",
        "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
       }
      }
     ],
@@ -1189,7 +1214,7 @@
    "delete": {
     "summary": "Reset Setup",
     "description": "Back to the suggested grouping.",
-    "operationId": "reset_setup_api_projects__project_id__grid_setup_delete",
+    "operationId": "reset_setup_api_projects__project_id__grid__group__setup_delete",
     "parameters": [
      {
       "name": "project_id",
@@ -1198,6 +1223,15 @@
       "schema": {
        "type": "string",
        "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
       }
      }
     ],
@@ -1225,11 +1259,11 @@
     }
    }
   },
-  "/api/projects/{project_id}/grid/{key}": {
+  "/api/projects/{project_id}/grid/{group}/parcel/{key}": {
    "get": {
     "summary": "Get Grid",
     "description": "The parcel's grid: its comps, each adjustment, and the model's value beside them.",
-    "operationId": "get_grid_api_projects__project_id__grid__key__get",
+    "operationId": "get_grid_api_projects__project_id__grid__group__parcel__key__get",
     "parameters": [
      {
       "name": "project_id",
@@ -1238,6 +1272,15 @@
       "schema": {
        "type": "string",
        "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
       }
      },
      {
@@ -1350,10 +1393,6 @@
       "type": "string",
       "title": "Name"
      },
-     "label": {
-      "type": "string",
-      "title": "Label"
-     },
      "filled": {
       "type": "integer",
       "title": "Filled"
@@ -1362,7 +1401,6 @@
     "type": "object",
     "required": [
      "name",
-     "label",
      "filled"
     ],
     "title": "Characteristic"
@@ -1390,28 +1428,26 @@
     ],
     "title": "ChooseAddresses"
    },
-   "ChooseModel": {
+   "ChooseModels": {
     "properties": {
      "folder": {
       "type": "string",
       "title": "Folder"
      },
-     "model_group": {
-      "type": "string",
-      "title": "Model Group"
-     },
-     "model": {
-      "type": "string",
-      "title": "Model"
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/GroupModel"
+      },
+      "type": "array",
+      "title": "Groups"
      }
     },
     "type": "object",
     "required": [
      "folder",
-     "model_group",
-     "model"
+     "groups"
     ],
-    "title": "ChooseModel"
+    "title": "ChooseModels"
    },
    "ClickRequest": {
     "properties": {
@@ -1559,25 +1595,12 @@
       "type": "boolean",
       "title": "Addresses Skipped"
      },
-     "facts": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/ModelFacts"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "model": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/ModelSource"
-       },
-       {
-        "type": "null"
-       }
-      ]
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/GroupSummary"
+      },
+      "type": "array",
+      "title": "Groups"
      },
      "addresses": {
       "anyOf": [
@@ -1599,55 +1622,21 @@
        }
       ]
      },
-     "with_address": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/Coverage"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "with_photo": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/Coverage"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
      "removed": {
       "items": {
        "type": "string"
       },
       "type": "array",
       "title": "Removed"
-     },
-     "readiness": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/Readiness"
-       },
-       {
-        "type": "null"
-       }
-      ]
      }
     },
     "type": "object",
     "required": [
      "addresses_skipped",
-     "facts",
-     "model",
+     "groups",
      "addresses",
      "photos",
-     "with_address",
-     "with_photo",
-     "removed",
-     "readiness"
+     "removed"
     ],
     "title": "DataSummary"
    },
@@ -1736,11 +1725,82 @@
     "title": "Display",
     "description": "How the app looks (SPEC D43, View menu)."
    },
-   "FieldGroup": {
+   "FieldGroup-Input": {
     "properties": {
      "name": {
-      "type": "string",
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Name"
+     },
+     "key": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "house",
+         "location",
+         "other"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Key"
+     },
+     "each": {
+      "type": "boolean",
+      "title": "Each"
+     },
+     "fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fields"
+     }
+    },
+    "type": "object",
+    "required": [
+     "each",
+     "fields"
+    ],
+    "title": "FieldGroup"
+   },
+   "FieldGroup-Output": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "key": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "house",
+         "location",
+         "other"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Key"
      },
      "each": {
       "type": "boolean",
@@ -1757,28 +1817,11 @@
     "type": "object",
     "required": [
      "name",
+     "key",
      "each",
      "fields"
     ],
     "title": "FieldGroup"
-   },
-   "FieldInfo": {
-    "properties": {
-     "name": {
-      "type": "string",
-      "title": "Name"
-     },
-     "label": {
-      "type": "string",
-      "title": "Label"
-     }
-    },
-    "type": "object",
-    "required": [
-     "name",
-     "label"
-    ],
-    "title": "FieldInfo"
    },
    "File": {
     "properties": {
@@ -1922,14 +1965,14 @@
     "properties": {
      "groups": {
       "items": {
-       "$ref": "#/components/schemas/FieldGroup"
+       "$ref": "#/components/schemas/FieldGroup-Output"
       },
       "type": "array",
       "title": "Groups"
      },
      "fields": {
       "items": {
-       "$ref": "#/components/schemas/FieldInfo"
+       "type": "string"
       },
       "type": "array",
       "title": "Fields"
@@ -1950,8 +1993,31 @@
    "Group": {
     "properties": {
      "name": {
-      "type": "string",
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Name"
+     },
+     "key": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "house",
+         "location",
+         "other"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Key"
      },
      "each": {
       "type": "boolean",
@@ -1975,6 +2041,7 @@
     "type": "object",
     "required": [
      "name",
+     "key",
      "each",
      "rows",
      "totals"
@@ -2043,11 +2110,72 @@
     ],
     "title": "GroupChoice"
    },
+   "GroupModel": {
+    "properties": {
+     "model_group": {
+      "type": "string",
+      "title": "Model Group"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     }
+    },
+    "type": "object",
+    "required": [
+     "model_group",
+     "model"
+    ],
+    "title": "GroupModel"
+   },
+   "GroupSummary": {
+    "properties": {
+     "model": {
+      "$ref": "#/components/schemas/ModelSource"
+     },
+     "facts": {
+      "$ref": "#/components/schemas/ModelFacts"
+     },
+     "with_address": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Coverage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "with_photo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Coverage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "readiness": {
+      "$ref": "#/components/schemas/Readiness"
+     }
+    },
+    "type": "object",
+    "required": [
+     "model",
+     "facts",
+     "with_address",
+     "with_photo",
+     "readiness"
+    ],
+    "title": "GroupSummary",
+    "description": "One model group: its model, what it brought, and whether grids can be made from it."
+   },
    "Groups": {
     "properties": {
      "groups": {
       "items": {
-       "$ref": "#/components/schemas/FieldGroup"
+       "$ref": "#/components/schemas/FieldGroup-Input"
       },
       "type": "array",
       "title": "Groups"
@@ -2229,10 +2357,6 @@
       "type": "string",
       "title": "Id"
      },
-     "label": {
-      "type": "string",
-      "title": "Label"
-     },
      "problem": {
       "anyOf": [
        {
@@ -2248,7 +2372,6 @@
     "type": "object",
     "required": [
      "id",
-     "label",
      "problem"
     ],
     "title": "ModelChoice"
@@ -2441,10 +2564,6 @@
       "type": "string",
       "title": "Model"
      },
-     "model_label": {
-      "type": "string",
-      "title": "Model Label"
-     },
      "sales": {
       "type": "integer",
       "title": "Sales"
@@ -2477,7 +2596,6 @@
      "model_group",
      "group_label",
      "model",
-     "model_label",
      "sales",
      "parcels",
      "imported_at",
@@ -2644,10 +2762,6 @@
       "type": "string",
       "title": "Field"
      },
-     "label": {
-      "type": "string",
-      "title": "Label"
-     },
      "subject": {
       "title": "Subject"
      },
@@ -2667,7 +2781,6 @@
     "type": "object",
     "required": [
      "field",
-     "label",
      "subject",
      "values",
      "adjustments"

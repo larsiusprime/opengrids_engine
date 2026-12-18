@@ -44,7 +44,8 @@ with photos, for the file.
 - **D10 · Platform.** Windows 10 64-bit first; Linux x86_64 supported from the same code; macOS kept possible.
 - **D11 · Photos.** A comp or subject shows its photo when the project has one, with the photo's date. If there
   isn't one, it says so in a plain frame rather than leaving a gap.
-- **D12 · Model groups.** One model group at a time. The first is single family.
+- **D12 · Model groups.** A project brings in one or more model groups, each with its own model and its own grid
+  rows. The Grid tab works in one group at a time and says which.
 - **D13 · Bring your own model.** OAK Shield doesn't model, clean, enrich or estimate anything: that is what OAK box
   and OpenAVMKit are for. The user brings the model (its contributions, or later its coefficients) and says whether
   sale prices are time-adjusted. OAK box / OpenAVMKit is the easiest source, never a requirement.
@@ -97,17 +98,15 @@ its transform, linear or log); a monthly time index from a file.
 - **Overview** (where a new project opens): no decisions. A grid adjusts each sale with your valuation model; OAK
   Shield doesn't build models or clean data. What's needed: the model, parcels, sales, time adjustment, photos
   (optional). **Start: Model ›**.
-- **Model** asks one question, *Where is your model?*, as three cards:
-  - **An OAK box project or OpenAVMKit locality**: a folder whose models have been run. It brings parcels, sales,
-    addresses and time adjustment with it.
-  - **A contributions file** (F3), from any model. Parcel and sales files follow.
-  - **A regression's coefficients**: shown, disabled, "Coming soon".
-- **A folder chosen:** only what the folder can't settle is asked: the model group (with its parcels and sales) and
-  the model (with when it was run). The ensemble, the value of record, is suggested. Models without contributions
-  for their sales aren't offered, and are named with why. **Bring in and go to Parcels ›** takes the snapshot
-  (below) and can be stopped.
-- **The snapshot.** Bringing a model in copies into the project what grids need: its sales and contributions, the
-  model group's parcels with the model's values, its feature tables and what the cleaned files add (neighborhood,
+- **Model** asks one question, *Where is your model?*, as three choices, each its name only: **An OAK box project or
+  OpenAVMKit locality** (a folder whose models have been run; it brings parcels, sales, addresses and time
+  adjustment with it), **A contributions file** (F3) and **A regression's coefficients** (both disabled until built).
+- **A folder chosen:** a table of its model groups, each with its parcels and sales, a tick, and a dropdown of its
+  usable models (the ensemble first and suggested). Models without contributions for their sales aren't listed; a
+  group with none says so. No notes under the choices. **Bring in and go on ›** takes a snapshot per ticked group
+  (below); choosing again replaces the set.
+- **The snapshot.** Bringing a model in copies into the project, per group, what grids need: its sales and
+  contributions, the model group's parcels with the model's values, its feature tables and what the cleaned files add (neighborhood,
   address). A grid argued over months says the same thing if the model is run again.
 
 ### F2. Parcels, from OAK box
@@ -141,7 +140,7 @@ Two parts under Model: **The contributions**, then **Each parcel's value**.
 After a contributions file (F3). Four parts, each a page of its own:
 - **The file:** one row per parcel, usually the CAMA system's parcel export. Its parcel ID is the column that finds
   the most of the model's sales' parcels, and says how many; its street address as in F2.
-- **Model group:** the column, then which group (one at a time, D12). Checked: the model's sales should all be in
+- **Model group:** the column, then which groups (D12). Checked: the model's sales should all be in
   it, and the page says how many are.
 - **Characteristics:** not chosen: the model already names them. Each is matched to a column by name, and says how
   full it is; any not found gets a dropdown, and Next waits for it. The model-value column is asked here only if F3
@@ -185,9 +184,11 @@ Asked, never estimated (D13). With OAK box it comes from the project: nothing to
 Mocked from a real grid (a parcel in the test county), then agreed. Every value is as the model has it (D15).
 
 ### G1. The Grid tab
-A project is two folder tabs, **Grid** and **Data**. It opens on Grid once there's a model, and on Data until then;
+A project is two folder tabs, **Grid** and **Data**. Which one it opens on is decided once, when the project's data
+is first in: Grid if there's a model, else Data. After that only the user changes tabs (bringing a model in doesn't);
 the tab open is kept for the session. Review's **Find a parcel ›** opens Grid. Without a model, Grid says so and
-leads to Data.
+leads to Data. With several model groups, a **Model group** dropdown above the grid picks the one worked in; each
+group keeps its own parcel open.
 
 ### G2. Find a parcel
 One box: *Type an address or parcel ID* (a parcel ID only when the project has no addresses). Matches show as it's
@@ -209,10 +210,11 @@ neighborhood and model value; the first 8 are listed and the page says how many 
 
 ### G4. How the rows are grouped
 Every field the model uses gets an adjustment, so every one is in the grid (47 in the test county). The user groups
-them in the Data wizard's **Grid rows** step; the app only suggests.
+them in the Data wizard's **Grid rows** step, per model group; the app only suggests.
 - **The suggestion,** from the fields' names: **House and lot** (one row each) and **Location and surroundings**
   (spatial lags, proximities, census, elevation, slope, coordinates, lot geometry: one row, summed). The page says
-  it's a suggestion.
+  it's a suggestion. Suggested names, field names and model names come from the wording catalog, so a saved group
+  whose name is still the suggested one keeps no name of its own and follows the catalog.
 - **A group** has a name, shows its fields **one row each** or as **one row, summed** (it opens to show each field,
   the largest adjustment first), and its fields. Each field has a **Move to** dropdown; **Add a group**; an empty
   group can be removed. Every change saves at once; **Back to the suggestion** undoes them all.

@@ -13,8 +13,8 @@ import { GridTab } from "./GridTab";
 
 type TabId = "grid" | "data";
 
-/** A project: its grids and its data, as two folder tabs (SPEC.md §6, G1). It opens on Grid once there's a model,
- * on Data until then; the tab open is kept for the session. */
+/** A project: its grids and its data, as two folder tabs (SPEC.md §6, G1). It opens on Grid if it has a model, on
+ * Data if not; after that the tab changes only when the user changes it, and is kept for the session. */
 export function ProjectScreen({ projectId }: { projectId: string }) {
   const project = useQuery({
     queryKey: ["project", projectId],
@@ -33,9 +33,11 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     setChosen(tab);
   };
 
-  if (!project.data) return <Loading q={project} qkey={["project", projectId]} doing={t.project.opening} />;
   const summary = data.data;
-  const selected: TabId = chosen ?? (summary?.model ? "grid" : "data");
+  // Decided once, when the project's data is first in: bringing a model in later doesn't move the user off Data.
+  if (chosen === null && summary) open(summary.groups.length ? "grid" : "data");
+  if (!project.data) return <Loading q={project} qkey={["project", projectId]} doing={t.project.opening} />;
+  const selected: TabId = chosen ?? "data";
   return (
     <div className="project">
       <h1 className="visually-hidden">{project.data.name}</h1>

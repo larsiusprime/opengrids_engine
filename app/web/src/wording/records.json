@@ -1,4 +1,6 @@
 [
  "wizard.steps",
- "wizard.numbers.decimals"
+ "wizard.numbers.decimals",
+ "fields.names",
+ "models.names"
 ]

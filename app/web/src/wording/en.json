@@ -210,7 +210,8 @@
   },
   "format": {
     "todayAt": "today at {time}",
-    "dayAt": "{date} at {time}"
+    "dayAt": "{date} at {time}",
+    "then": "{first} · {second}"
   },
   "settings": {
     "title": "Settings",
@@ -263,48 +264,40 @@
     },
     "overview": {
       "title": "Your data",
-      "lede": "A comp grid adjusts each sale to the subject using your valuation model. OAK Shield doesn’t build models or clean data: it reads what your model already used. You’ll need:",
+      "lede": "You’ll need:",
       "model": "Your model",
-      "modelWhy": "an OAK box project is easiest: it brings everything else with it",
       "parcels": "The parcel universe",
-      "parcelsWhy": "every parcel, with its address and characteristics",
       "sales": "The sales record",
-      "salesWhy": "the sales your model was fitted on",
       "time": "Time adjustment",
-      "timeWhy": "whether your sale prices are brought up to date",
-      "photos": "Photos",
-      "photosWhy": "optional",
+      "photos": "Photos (optional)",
       "start": "Start: Model ›"
     },
     "model": {
       "title": "Where is your model?",
-      "lede": "A grid’s adjustments come from it, so a grid explains the same value your model gives.",
       "kinds": "Kind of model",
       "oakbox": "An OAK box project or OpenAVMKit locality",
-      "oakboxWhat": "A folder whose models have been run. It brings the parcel universe, the sales record, addresses and time adjustment with it.",
       "contributions": "A contributions file",
-      "contributionsWhat": "From any model: one row per sale, the dollars each characteristic adds. Coming next.",
       "coefficients": "A regression’s coefficients",
-      "coefficientsWhat": "Coming soon.",
       "chooseFolder": "Choose the folder…",
       "inspecting": "Looking in {folder}",
-      "project": "🌳 OAK box project",
+      "project": "OAK box project",
+      "groups": "Model groups",
       "group": "Model group",
       "modelLabel": "Model",
-      "groupFacts": "{parcels, number} parcels · {sales, number} sales",
-      "notOffered": "Not offered: {models}",
-      "notOfferedOne": "{model} ({problem})",
-      "noneUsable": "None of this group’s models can be used for grids: each needs SHAP contributions for its sales and values for the parcel universe.",
-      "ensembleNote": "The ensemble is your value of record, so a grid explains the value each parcel has.",
-      "importing": "Bringing in {model} for {group} from {folder}",
+      "groupFacts": "{group} · {parcels, number} parcels · {sales, number} sales",
+      "bringGroup": "Bring in {group}",
+      "modelFor": "Model for {group}",
+      "noneUsable": "none can be used",
+      "importing": "Bringing in {groups} from {folder}",
       "bringIn": "Bring in and go on ›",
-      "facts": "{model} · {group} · brought in {date}",
-      "chooseFirst": "Choose your model to go on."
+      "brought": "{model} · brought in {date}",
+      "chooseFirst": "Choose your model to go on.",
+      "chooseGroup": "Choose at least one model group."
     },
     "parcels": {
       "title": "The parcel universe",
       "count": "Parcels",
-      "countValue": "{parcels, number} in {group}",
+      "countValue": "{parcels, number}",
       "address": "Street address",
       "location": "Location",
       "neighborhood": "Neighborhood",
@@ -314,13 +307,9 @@
       "some": "{have, number} of {all, number} parcels",
       "none": "none",
       "sample": "“{sample}”",
-      "locationWhy": "for distance and the map",
       "neighborhoods": "{n, number} neighborhoods",
-      "neighborhoodWhy": "comps are looked for here first",
-      "assessedWhy": "shown beside the grid’s value",
       "characteristicsValue": "the model’s {n, number}",
-      "noAddresses": "Your project has no street addresses, so a subject can be found only by its parcel ID, and grids show none.",
-      "noAddressesMore": "Your county’s parcel export usually has them. Only the address is taken from it: nothing else in the file is used or kept.",
+      "noAddresses": "No street addresses: a subject can be found by its parcel ID only.",
       "addFile": "Add addresses from a file…",
       "skip": "Skip: no addresses ›",
       "skipped": "You chose to go on without street addresses.",
@@ -342,7 +331,7 @@
     "sales": {
       "title": "The sales record",
       "count": "Sales",
-      "countValue": "{sales, number}, the ones your model was fitted on",
+      "countValue": "{sales, number}",
       "dates": "Sold",
       "datesValue": "{first} to {last}",
       "prices": "Prices",
@@ -358,8 +347,7 @@
     },
     "rows": {
       "title": "How should a grid group its rows?",
-      "lede": "Every field your model uses gets an adjustment in the grid. Put them in groups: a group shows its fields one row each, or as one row with their adjustments summed, which opens to show each.",
-      "suggested": "Suggested from the fields’ names. Change it as you like.",
+      "suggested": "Suggested from the fields’ names.",
       "yours": "Your grouping.",
       "reset": "Back to the suggestion",
       "name": "Group name",
@@ -370,11 +358,12 @@
       "addGroup": "Add a group",
       "newGroup": "New group {n}",
       "removeGroup": "Remove {name}",
-      "empty": "No fields yet: move some here."
+      "empty": "No fields yet: move some here.",
+      "group": "Model group"
     },
     "photos": {
       "title": "Street photos",
-      "lede": "Optional. A folder of photos, each named by its parcel ID (0030.jpg). They stay where they are.",
+      "lede": "A folder of photos named by parcel ID (0030.jpg).",
       "name": "📷 Photos",
       "importing": "Looking through {folder}",
       "facts": "{files, plural, one {# photo} other {# photos}}",
@@ -391,7 +380,7 @@
       "time": "Time adjustment",
       "rows": "Grid rows",
       "photos": "Photos",
-      "modelValue": "{model} · {group} · {name}",
+      "modelValue": "{model} · {name}",
       "parcelsValue": "{parcels, number} · {address}",
       "allAddresses": "all with an address",
       "someAddresses": "{have, number} with an address",
@@ -412,7 +401,6 @@
     "findHint": "Type an address or parcel ID",
     "findHintId": "Type a parcel ID",
     "matches": "{total, plural, one {# parcel matches} other {# parcels match}} “{q}”",
-    "first": "the first {n} are listed: type more to narrow them",
     "none": "No parcel’s address or ID holds “{q}”.",
     "address": "Address",
     "parcel": "Parcel ID",
@@ -420,7 +408,6 @@
     "neighborhood": "Neighborhood",
     "noAddress": "no address",
     "making": "Making the grid for {name}",
-    "inHood": "neighborhood {n}",
     "change": "Change parcel",
     "subject": "Subject",
     "comp": "Comp {n}",
@@ -443,6 +430,51 @@
     "needModel": "Grids are made from your model. Bring it in on the Data tab first.",
     "toData": "Go to Data ›",
     "rows": "Change how rows are grouped",
-    "missing": "—"
+    "missing": "—",
+    "groups": {
+      "house": "House and lot",
+      "location": "Location and surroundings",
+      "other": "Other"
+    },
+    "group": "Model group",
+    "id": "#{key}",
+    "idInHood": "#{key} · neighborhood {n}",
+    "matchesSome": "{total, plural, one {# parcel matches} other {# parcels match}} “{q}”: the first {n} are listed"
+  },
+  "fields": {
+    "names": {
+      "bldg_area_finished_sqft": "Living area (sq ft)",
+      "bldg_area_footprint_sqft": "Footprint (sq ft)",
+      "land_area_sqft": "Land area (sq ft)",
+      "bldg_age_years": "Age (years)",
+      "bldg_effective_age_years": "Effective age (years)",
+      "bldg_quality_num": "Quality",
+      "bldg_condition_num": "Condition",
+      "bldg_rooms_bath_full": "Full baths",
+      "bldg_rooms_bath_half": "Half baths",
+      "bldg_rooms_bed": "Bedrooms",
+      "bldg_stories": "Stories",
+      "bldg_type": "Building type",
+      "bldg_height_ft": "Height (ft)",
+      "land_class": "Land class",
+      "neighborhood": "Neighborhood",
+      "census_tract": "Census tract",
+      "census_block_group": "Census block group"
+    }
+  },
+  "models": {
+    "names": {
+      "ensemble": "Ensemble",
+      "lightgbm": "LightGBM",
+      "xgboost": "XGBoost",
+      "catboost": "CatBoost",
+      "mra": "MRA",
+      "multi_mra": "Multi-MRA",
+      "gwr": "GWR",
+      "kernel": "Kernel",
+      "local_area": "Local area",
+      "layered_comps": "Layered comps",
+      "assessor": "Assessor’s values"
+    }
   }
 }

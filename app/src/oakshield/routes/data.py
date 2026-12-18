@@ -15,7 +15,7 @@ from oakshield.routes.common import load_project
 
 router = APIRouter()
 T = TypeVar("T")
-Kind = Literal["model", "addresses", "photos"]
+Kind = Literal["addresses", "photos"]
 
 
 def _answer(work: Callable[[], T]) -> T:
@@ -53,10 +53,10 @@ def inspect_model(project_id: str, body: Folder) -> data.FolderInfo:
 
 
 @router.put("/api/projects/{project_id}/data/model")
-def set_model(project_id: str, body: data.ChooseModel) -> data.DataSummary:
-    """Bring in one model of one model group (a snapshot), replacing the one before."""
+def set_models(project_id: str, body: data.ChooseModels) -> data.DataSummary:
+    """Bring in one model for each chosen model group (a snapshot of each), replacing those before."""
     load_project(project_id)
-    _answer(lambda: data.import_model(project_id, body))
+    _answer(lambda: data.import_models(project_id, body))
     return data.summary(project_id)
 
 
@@ -117,7 +117,7 @@ def restore(project_id: str, kind: Kind) -> data.DataSummary:
 
 @router.post("/api/projects/{project_id}/data/stop")
 def stop(project_id: str) -> None:
-    """Stop bringing in a model; the one before stays."""
+    """Stop bringing in models; the ones before stay."""
     load_project(project_id)
     data.stop(project_id)
 

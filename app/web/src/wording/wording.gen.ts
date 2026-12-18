@@ -207,6 +207,7 @@ export type Wording = {
   format: {
     todayAt: (a: { time: string | number }) => string;
     dayAt: (a: { date: string | number; time: string | number }) => string;
+    then: (a: { first: string | number; second: string | number }) => string;
   };
   settings: {
     title: string;
@@ -261,46 +262,38 @@ export type Wording = {
       title: string;
       lede: string;
       model: string;
-      modelWhy: string;
       parcels: string;
-      parcelsWhy: string;
       sales: string;
-      salesWhy: string;
       time: string;
-      timeWhy: string;
       photos: string;
-      photosWhy: string;
       start: string;
     };
     model: {
       title: string;
-      lede: string;
       kinds: string;
       oakbox: string;
-      oakboxWhat: string;
       contributions: string;
-      contributionsWhat: string;
       coefficients: string;
-      coefficientsWhat: string;
       chooseFolder: string;
       inspecting: (a: { folder: string | number }) => string;
       project: string;
+      groups: string;
       group: string;
       modelLabel: string;
-      groupFacts: (a: { parcels: number; sales: number }) => string;
-      notOffered: (a: { models: string | number }) => string;
-      notOfferedOne: (a: { model: string | number; problem: string | number }) => string;
+      groupFacts: (a: { group: string | number; parcels: number; sales: number }) => string;
+      bringGroup: (a: { group: string | number }) => string;
+      modelFor: (a: { group: string | number }) => string;
       noneUsable: string;
-      ensembleNote: string;
-      importing: (a: { model: string | number; group: string | number; folder: string | number }) => string;
+      importing: (a: { groups: string | number; folder: string | number }) => string;
       bringIn: string;
-      facts: (a: { model: string | number; group: string | number; date: string | number }) => string;
+      brought: (a: { model: string | number; date: string | number }) => string;
       chooseFirst: string;
+      chooseGroup: string;
     };
     parcels: {
       title: string;
       count: string;
-      countValue: (a: { parcels: number; group: string | number }) => string;
+      countValue: (a: { parcels: number }) => string;
       address: string;
       location: string;
       neighborhood: string;
@@ -310,13 +303,9 @@ export type Wording = {
       some: (a: { have: number; all: number }) => string;
       none: string;
       sample: (a: { sample: string | number }) => string;
-      locationWhy: string;
       neighborhoods: (a: { n: number }) => string;
-      neighborhoodWhy: string;
-      assessedWhy: string;
       characteristicsValue: (a: { n: number }) => string;
       noAddresses: string;
-      noAddressesMore: string;
       addFile: string;
       skip: string;
       skipped: string;
@@ -354,7 +343,6 @@ export type Wording = {
     };
     rows: {
       title: string;
-      lede: string;
       suggested: string;
       yours: string;
       reset: string;
@@ -367,6 +355,7 @@ export type Wording = {
       newGroup: (a: { n: string | number }) => string;
       removeGroup: (a: { name: string | number }) => string;
       empty: string;
+      group: string;
     };
     photos: {
       title: string;
@@ -387,7 +376,7 @@ export type Wording = {
       time: string;
       rows: string;
       photos: string;
-      modelValue: (a: { model: string | number; group: string | number; name: string | number }) => string;
+      modelValue: (a: { model: string | number; name: string | number }) => string;
       parcelsValue: (a: { parcels: number; address: string | number }) => string;
       allAddresses: string;
       someAddresses: (a: { have: number }) => string;
@@ -408,7 +397,6 @@ export type Wording = {
     findHint: string;
     findHintId: string;
     matches: (a: { total: number; q: string | number }) => string;
-    first: (a: { n: string | number }) => string;
     none: (a: { q: string | number }) => string;
     address: string;
     parcel: string;
@@ -416,7 +404,6 @@ export type Wording = {
     neighborhood: string;
     noAddress: string;
     making: (a: { name: string | number }) => string;
-    inHood: (a: { n: string | number }) => string;
     change: string;
     subject: string;
     comp: (a: { n: string | number }) => string;
@@ -440,5 +427,20 @@ export type Wording = {
     toData: string;
     rows: string;
     missing: string;
+    groups: {
+      house: string;
+      location: string;
+      other: string;
+    };
+    group: string;
+    id: (a: { key: string | number }) => string;
+    idInHood: (a: { key: string | number; n: string | number }) => string;
+    matchesSome: (a: { total: number; q: string | number; n: string | number }) => string;
+  };
+  fields: {
+    names: Record<string, string>;
+  };
+  models: {
+    names: Record<string, string>;
   };
 };

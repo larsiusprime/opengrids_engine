@@ -8,6 +8,21 @@ export function num(v: number | null | undefined, digits = 0): string {
     : v.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+/** A whole number with its sign: "+4,448", "−232" (a true minus), "0". */
+export function signedWhole(v: number): string {
+  const r = Math.round(v);
+  if (r === 0) return num(0);
+  return `${r > 0 ? "+" : "−"}${num(Math.abs(r))}`;
+}
+
+/** A value as a model has it: a number to two places at most (whole from 100 up), text as it is, "—" for none. */
+export function fieldValue(v: unknown): string {
+  if (v === null || v === undefined || v === "") return num(null);
+  if (typeof v === "number")
+    return Math.abs(v) >= 100 ? num(v) : v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  return String(v);
+}
+
 /** A ratio, to three places. */
 export const ratioText = (v: number | null | undefined) => num(v, 3);
 
