@@ -29,6 +29,10 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
   location, neighborhood, assessed value, characteristics, sales, time adjustment), cached the same way. A parcel's
   street address comes from the address file if there is one, else from the project's own column
   (`ModelSource.address_column`, found at import). `match_key` matches parcel keys across files (`0030` = `30`).
+- `grids.py`, `routes/grids.py`: one parcel's grid (SPEC §6). `find()` searches the model group's parcels by ID and
+  address; `grid()` runs the engine's `CompGridEngine.grid` on the cached dataset and lays the result out in the row
+  groups, with each parcel's address and whether it has a photo. `setup()` is the row grouping: `data/grid.json` if
+  the user saved one (kept in step with the model's fields), else `suggest()`'s, by the fields' names.
 - `tables.py`: reading users' tables (CSV as its file is written: UTF-8, UTF-16 or cp1252; Parquet; Excel), keys as
   text, never geometry.
 - `appsettings.py`: the app's own settings, in the user's config folder (`oakshield/`).
@@ -41,10 +45,11 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
   (`openapi.json` to `src/api/schema.d.ts`), so the page and the server type-check together.
 - `src/lib/route.ts`: the address (`#/`, `#/new`, `#/projects/<id>`). `src/App.tsx` picks the screen;
   `src/AppMenus.tsx` answers the menu commands.
-- Screens: `HomeScreen` (projects), `NewProjectScreen`, `ProjectScreen` with `DataWizard` (SPEC §5: an overview,
+- Screens: `HomeScreen` (projects), `NewProjectScreen`, `ProjectScreen`: two folder tabs, `GridTab` (SPEC §6: find
+  a parcel, then its grid; `api/grids.ts`) and `DataWizard` (SPEC §5: an overview,
   then one step per page, in `components/Steps.tsx`'s frame, trimmed from OAK box's; in a browser, without the
   window's file dialog, a path is typed). The step open is kept per project for the session. `api/data.ts` holds its
-  calls.
+  calls. Its Grid rows step is `GridRows`.
 - `src/wording/en.json` holds every word; `wording.gen.ts` types it.
 - `styles.css` and `components/` come from OAK box (see `docs/style-guide.html`).
 

@@ -1,14 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { api, unwrap } from "../api/client";
 import { useData } from "../api/data";
 import { OakBand } from "../components/OakBand";
+import { TabStrip } from "../components/TabStrip";
 import { Loading } from "../components/Waiting";
 import { desktop } from "../desktop";
 import { t } from "../wording";
-import { DataWizard } from "./DataWizard";
+import { DataWizard, rememberStep } from "./DataWizard";
+import { GridTab } from "./GridTab";
 
-/** A project: its name and its data (SPEC.md, step 3). Its grids come next (step 4). */
+type TabId = "grid" | "data";
+
+/** A project: its grids and its data, as two folder tabs (SPEC.md §6, G1). It opens on Grid once there's a model,
+ * on Data until then; the tab open is kept for the session. */
 export function ProjectScreen({ projectId }: { projectId: string }) {
   const project = useQuery({
     queryKey: ["project", projectId],
@@ -20,26 +26,53 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   useEffect(() => {
     if (name) desktop.setContext(t.project.title({ name }), projectId);
   }, [name, projectId]);
+  const store = `oakshield.tab.${projectId}`;
+  const [chosen, setChosen] = useState<TabId | null>(() => sessionStorage.getItem(store) as TabId | null);
+  const open = (tab: TabId) => {
+    sessionStorage.setItem(store, tab);
+    setChosen(tab);
+  };
 
+  if (!project.data) return <Loading q={project} qkey={["project", projectId]} doing={t.project.opening} />;
+  const summary = data.data;
+  const selected: TabId = chosen ?? (summary?.model ? "grid" : "data");
   return (
-    <>
-      <OakBand page={{ kind: "project", id: projectId, name: name ?? "…" }} />
-      <div className="home">
-        {project.data ? (
-          <section className="panel" aria-labelledby="project-title">
-            <header className="panel-head">
-              <h1 id="project-title">{project.data.name}</h1>
-            </header>
-            {data.data ? (
-              <DataWizard projectId={projectId} summary={data.data} />
-            ) : (
-              <Loading q={data} qkey={["data", projectId]} doing={t.project.opening} sheet />
-            )}
-          </section>
-        ) : (
-          <Loading q={project} qkey={["project", projectId]} doing={t.project.opening} />
-        )}
-      </div>
-    </>
+    <div className="project">
+      <h1 className="visually-hidden">{project.data.name}</h1>
+      <OakBand page={{ kind: "project", id: projectId, name: project.data.name }} />
+      <Tabs className="folder-tabs" selectedKey={selected} onSelectionChange={(k) => open(k as TabId)}>
+        <TabStrip selected={selected}>
+          <TabList className="folder-tab-list" aria-label={project.data.name}>
+            <Tab id="grid" className="folder-tab">
+              {t.project.tabs.grid}
+            </Tab>
+            <Tab id="data" className="folder-tab">
+              {t.project.tabs.data}
+            </Tab>
+          </TabList>
+        </TabStrip>
+        <TabPanel id="grid" className="folder-panel">
+          {summary ? (
+            <GridTab
+              projectId={projectId}
+              summary={summary}
+              toData={(step) => {
+                if (step) rememberStep(projectId, step);
+                open("data");
+              }}
+            />
+          ) : (
+            <Loading q={data} qkey={["data", projectId]} doing={t.project.opening} sheet />
+          )}
+        </TabPanel>
+        <TabPanel id="data" className="folder-panel">
+          {summary ? (
+            <DataWizard projectId={projectId} summary={summary} onFind={() => open("grid")} />
+          ) : (
+            <Loading q={data} qkey={["data", projectId]} doing={t.project.opening} sheet />
+          )}
+        </TabPanel>
+      </Tabs>
+    </div>
   );
 }

@@ -173,6 +173,10 @@ export type Wording = {
     serverError: string;
     serverErrorRef: (a: { ref: string | number }) => string;
     opening: string;
+    tabs: {
+      grid: string;
+      data: string;
+    };
   };
   failure: {
     title: string;
@@ -249,6 +253,7 @@ export type Wording = {
       parcels: string;
       sales: string;
       time: string;
+      rows: string;
       photos: string;
       review: string;
     };
@@ -347,6 +352,22 @@ export type Wording = {
       olderLess: string;
       notAdjusted: string;
     };
+    rows: {
+      title: string;
+      lede: string;
+      suggested: string;
+      yours: string;
+      reset: string;
+      name: string;
+      each: string;
+      total: string;
+      fields: (a: { n: number }) => string;
+      moveTo: (a: { field: string | number }) => string;
+      addGroup: string;
+      newGroup: (a: { n: string | number }) => string;
+      removeGroup: (a: { name: string | number }) => string;
+      empty: string;
+    };
     photos: {
       title: string;
       lede: string;
@@ -364,6 +385,7 @@ export type Wording = {
       parcels: string;
       sales: string;
       time: string;
+      rows: string;
       photos: string;
       modelValue: (a: { model: string | number; group: string | number; name: string | number }) => string;
       parcelsValue: (a: { parcels: number; address: string | number }) => string;
@@ -378,7 +400,45 @@ export type Wording = {
       toKnow: string;
       fix: (a: { fix: string | number }) => string;
       findParcel: string;
-      findParcelSoon: string;
+      rowsValue: (a: { names: string | number }) => string;
     };
+  };
+  grid: {
+    find: string;
+    findHint: string;
+    findHintId: string;
+    matches: (a: { total: number; q: string | number }) => string;
+    first: (a: { n: string | number }) => string;
+    none: (a: { q: string | number }) => string;
+    address: string;
+    parcel: string;
+    value: string;
+    neighborhood: string;
+    noAddress: string;
+    making: (a: { name: string | number }) => string;
+    inHood: (a: { n: string | number }) => string;
+    change: string;
+    subject: string;
+    comp: (a: { n: string | number }) => string;
+    noPhoto: string;
+    distance: string;
+    miles: (a: { miles: string | number }) => string;
+    sold: string;
+    salePrice: string;
+    timeAdj: string;
+    timePrice: string;
+    asSold: string;
+    together: (a: { n: number }) => string;
+    net: string;
+    adjusted: string;
+    range: (a: { n: number }) => string;
+    rangeValue: (a: { low: string | number; high: string | number }) => string;
+    modelValue: string;
+    noModelValue: string;
+    noComps: string;
+    needModel: string;
+    toData: string;
+    rows: string;
+    missing: string;
   };
 };

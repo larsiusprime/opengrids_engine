@@ -176,7 +176,11 @@
     "loading": "Loading…",
     "serverError": "Something went wrong talking to OAK Shield.",
     "serverErrorRef": "Something went wrong talking to OAK Shield (error {ref}, in its log).",
-    "opening": "Opening the project"
+    "opening": "Opening the project",
+    "tabs": {
+      "grid": "Grid",
+      "data": "Data"
+    }
   },
   "failure": {
     "title": "Something went wrong in OAK Shield",
@@ -253,6 +257,7 @@
       "parcels": "🌐 Parcel Universe",
       "sales": "💰 Sales Record",
       "time": "Time adjustment",
+      "rows": "Grid rows",
       "photos": "Photos (optional)",
       "review": "Review"
     },
@@ -351,6 +356,22 @@
       "olderLess": "Older sales aren’t adjusted more than newer ones: check the time adjustment in OAK box.",
       "notAdjusted": "Your project’s sale prices aren’t adjusted for time. Grids use prices as sold, and each says so."
     },
+    "rows": {
+      "title": "How should a grid group its rows?",
+      "lede": "Every field your model uses gets an adjustment in the grid. Put them in groups: a group shows its fields one row each, or as one row with their adjustments summed, which opens to show each.",
+      "suggested": "Suggested from the fields’ names. Change it as you like.",
+      "yours": "Your grouping.",
+      "reset": "Back to the suggestion",
+      "name": "Group name",
+      "each": "One row each",
+      "total": "One row, summed",
+      "fields": "{n, plural, one {# field} other {# fields}}",
+      "moveTo": "Move {field} to",
+      "addGroup": "Add a group",
+      "newGroup": "New group {n}",
+      "removeGroup": "Remove {name}",
+      "empty": "No fields yet: move some here."
+    },
     "photos": {
       "title": "Street photos",
       "lede": "Optional. A folder of photos, each named by its parcel ID (0030.jpg). They stay where they are.",
@@ -368,6 +389,7 @@
       "parcels": "Parcel universe",
       "sales": "Sales record",
       "time": "Time adjustment",
+      "rows": "Grid rows",
       "photos": "Photos",
       "modelValue": "{model} · {group} · {name}",
       "parcelsValue": "{parcels, number} · {address}",
@@ -382,7 +404,45 @@
       "toKnow": "To know",
       "fix": "Fix: {fix}",
       "findParcel": "Find a parcel ›",
-      "findParcelSoon": "Finding a parcel and its grid is the next step being built."
+      "rowsValue": "{names}"
     }
+  },
+  "grid": {
+    "find": "Find a parcel",
+    "findHint": "Type an address or parcel ID",
+    "findHintId": "Type a parcel ID",
+    "matches": "{total, plural, one {# parcel matches} other {# parcels match}} “{q}”",
+    "first": "the first {n} are listed: type more to narrow them",
+    "none": "No parcel’s address or ID holds “{q}”.",
+    "address": "Address",
+    "parcel": "Parcel ID",
+    "value": "Model value",
+    "neighborhood": "Neighborhood",
+    "noAddress": "no address",
+    "making": "Making the grid for {name}",
+    "inHood": "neighborhood {n}",
+    "change": "Change parcel",
+    "subject": "Subject",
+    "comp": "Comp {n}",
+    "noPhoto": "No photo",
+    "distance": "Distance",
+    "miles": "{miles} mi",
+    "sold": "Sold",
+    "salePrice": "Sale price",
+    "timeAdj": "Time adjustment",
+    "timePrice": "Price, time-adjusted",
+    "asSold": "Sale prices are as sold: the model’s sales aren’t adjusted for time.",
+    "together": "{n, plural, one {# field} other {# fields}} together",
+    "net": "Net adjustment",
+    "adjusted": "Adjusted price",
+    "range": "The {n, plural, one {comp} other {# comps}}, adjusted",
+    "rangeValue": "{low} to {high}",
+    "modelValue": "Model value",
+    "noModelValue": "none in the model",
+    "noComps": "The engine found no comps for this parcel.",
+    "needModel": "Grids are made from your model. Bring it in on the Data tab first.",
+    "toData": "Go to Data ›",
+    "rows": "Change how rows are grouped",
+    "missing": "—"
   }
 }
