@@ -9560,3 +9560,127 @@ th.vt-map {
   border: 1px solid var(--frame);
   font-size: 0.85rem;
 }
+
+/* ---------- A project's data: the Data wizard (screens/DataWizard.tsx, SPEC §5) ---------- */
+
+.data {
+  padding: calc(0.3 * var(--sp)) var(--pad) var(--pad);
+}
+/* The kinds of model, one card each: its name, and what it brings under it. */
+.data-cards {
+  display: grid;
+  gap: max(calc(0.5 * var(--sp)), min(0.5rem, var(--gap-min)));
+  max-width: 40rem;
+  margin: calc(0.6 * var(--sp)) 0;
+}
+.data-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem max(calc(0.5 * var(--sp)), min(0.5rem, var(--gap-min)));
+  align-items: baseline;
+  padding: calc(0.5 * var(--sp)) calc(0.75 * var(--sp));
+  background: var(--panel);
+  border: 1px solid var(--frame);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.data-card[data-selected] {
+  background: var(--select);
+  border-color: var(--primary-edge);
+}
+.data-card[data-disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+.data-card[data-focus-visible] {
+  outline: 2px solid var(--focus);
+}
+.data-card[data-selected] .radio-dot {
+  border: 0.32rem solid var(--primary-bottom);
+}
+.data-card-name {
+  font-weight: 600;
+}
+.data-card-what {
+  grid-column: 2;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+/* What was chosen (a project, a file), on a line with its Change… */
+.data-picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: max(calc(0.5 * var(--sp)), min(0.5rem, var(--gap-min)));
+  align-items: center;
+  margin: calc(0.3 * var(--sp)) 0 calc(0.7 * var(--sp));
+}
+/* Where a page's facts came from (✓ From your OAK box project) and what it means. */
+.data-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: max(calc(0.4 * var(--sp)), min(0.4rem, var(--gap-min)));
+  align-items: baseline;
+  margin: 0 0 calc(0.6 * var(--sp));
+}
+/* A page's facts: a row each, its name, then what came in. */
+.data-facts {
+  width: auto;
+  max-width: 44rem;
+  margin-bottom: calc(0.5 * var(--sp));
+}
+.tbl .data-fact-name {
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 0.86rem;
+  border-bottom: 1px solid var(--cell-line);
+}
+.data-facts .data-why {
+  color: var(--muted);
+}
+.data-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  max-width: 44rem;
+}
+.data-chips .pill + .pill {
+  margin-left: 0;
+}
+.data-missing {
+  max-height: 12rem;
+  overflow: auto;
+  columns: 4 8rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  margin: calc(0.3 * var(--sp)) 0;
+}
+/* In a browser there's no file dialog: the path is typed instead. */
+.data-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: max(calc(0.4 * var(--sp)), min(0.4rem, var(--gap-min)));
+  align-items: center;
+}
+.data-path-input {
+  width: min(100%, 28rem);
+}
+.data-note {
+  font-size: 0.9rem;
+  max-width: 44rem;
+  margin: calc(0.4 * var(--sp)) 0;
+}
+.data-issues {
+  display: grid;
+  gap: max(calc(0.3 * var(--sp)), min(0.3rem, var(--gap-min)));
+  padding-left: 0;
+  list-style: none;
+  max-width: 44rem;
+}
+.data-fix {
+  font-size: 0.9rem;
+}
+.data-sub {
+  font-weight: 600;
+  margin: calc(0.8 * var(--sp)) 0 calc(0.2 * var(--sp));
+}

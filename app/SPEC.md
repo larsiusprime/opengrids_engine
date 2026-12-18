@@ -1,6 +1,7 @@
 # OAK Shield: comparable-sales grids for assessors
 
-**Status:** v0.1 draft. The shell (step 1) and its installers and bundles (step 2) are built; step 3 on is planned. How the code is built:
+**Status:** v0.1 draft. The shell (step 1) and its installers and bundles (step 2) are built. Step 3, the Data
+wizard, is being agreed feature by feature (§5); its OAK box path (F1, F2) is built. How the code is built:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## 1. Purpose
@@ -29,8 +30,9 @@ with photos, for the file.
 - **D4 · Licensing.** The app's own code is MIT; the engine is Apache-2.0. Every bundled dependency is free/open
   source.
 - **D5 · Data in.** First-class: OAK box projects and OpenAVMKit outputs (its cleaned sales, parcel universe,
-  predictions and SHAP contributions). Also generic CAMA extracts in standard formats (CSV, Parquet, Excel), mapped
-  to fields once. No vendor-specific connectors; a county's own exporter targets one of these formats.
+  predictions and SHAP contributions). Also the user's own files in standard formats (CSV, Parquet, Excel): a model's
+  contributions, parcels and sales, mapped to fields once (§5). No vendor-specific connectors; a county's own
+  exporter targets one of these formats.
 - **D6 · No OpenAVMKit at run time.** The app reads OpenAVMKit's files and never imports it, which keeps the bundle
   small and the licences apart.
 - **D7 · Offline, private.** Works offline. No parcel data leaves the machine. No telemetry.
@@ -42,6 +44,12 @@ with photos, for the file.
 - **D11 · Photos.** A comp or subject shows its photo when the project has one, with the photo's date. If there
   isn't one, it says so in a plain frame rather than leaving a gap.
 - **D12 · Model groups.** One model group at a time. The first is single family.
+- **D13 · Bring your own model.** OAK Shield doesn't model, clean, enrich or estimate anything: that is what OAK box
+  and OpenAVMKit are for. The user brings the model (its contributions, or later its coefficients) and says whether
+  sale prices are time-adjusted. OAK box / OpenAVMKit is the easiest source, never a requirement.
+- **D14 · Data, one question at a time.** The Data page is a guided wizard, like OAK box's Data tab: a step list,
+  one question per page, Back and Next. A page with nothing to decide says what came in and moves on. Its features
+  are agreed one at a time, mocked first, and written in §5 before any code.
 
 ## 3. The plan
 
@@ -50,7 +58,7 @@ with photos, for the file.
 | 0 | Groundwork: these documents, the repository layout, the engine's tests passing on pandas 3 | done |
 | 1 | The copied shell opens a window: projects, settings, menus, self-test | done |
 | 2 | Distribution: bundled Python, launcher, Windows installer, Linux bundle, CI smoke tests, releases | done |
-| 3 | Data in: an OAK box / OpenAVMKit project, then a generic extract; photos | next |
+| 3 | Data in: the Data wizard (§5), feature by feature. The OAK box path (F1, F2) is built; own files (F3 to F6) next | in part |
 | 4 | One parcel's grid: find the subject, run the engine, show the grid | |
 | 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | |
 | 6 | Map of the subject and comps | |
@@ -61,10 +69,109 @@ with photos, for the file.
 
 ## 4. Open items
 
-- **Addresses.** OpenAVMKit's outputs carry parcel keys, not street addresses. A county's parcel file has them (in
-  the test county, its parcel number is the key without leading zeros, and every single-family parcel has one): the
-  project brings it in beside the model's files and joins it by key (step 3).
-- **Choosing comps.** Ranking by smallest total adjustment can choose a comp priced far from the subject. Whether
+- **Choosing comps.** Ranking by smallest total adjustment (the fallback when there's no model value for the subject,
+  F3c) can choose a comp priced far from the subject. Whether
   the default ranking needs a price or similarity guard is an engine question (step 4).
-- **SHAP for the whole universe.** OpenAVMKit's final models are run without SHAP; the grid needs contributions for
-  the subject as well as the sales, or rates from the sales alone (step 3).
+- **Photo dates (D11).** Photos are matched by file name; their dates aren't read yet. A photo's date, from its file
+  or a list beside it, comes with the presentation view (step 5).
+- **Earlier sales.** A parcel file's last-sale columns (F5) lose a parcel's earlier sales. Whether to keep them, to
+  show a parcel's sale history later, is undecided.
+- **Which fields a grid adjusts.** Every field the model has is checked (47 in the test county); a grid shown to an
+  appellant needs a short list of them. The default list, and choosing it, are steps 4 and 8.
+
+## 5. Data in: the Data wizard, feature by feature
+
+Agreed one small feature at a time (D14). Mockups of each are kept with the pull request that builds it.
+
+**Steps:** ◆ Overview · 1 Model · 2 Parcels · 3 Sales · 4 Time adjustment · 5 Photos (optional) · 6 Review. With
+an OAK box project, Parcels, Sales and Time adjustment fill themselves: the user reads each and presses Next.
+
+**Later, not in these features:** a regression's coefficient table as a model (its own screen: each term's column,
+its transform, linear or log); a monthly time index from a file.
+
+### F1. Overview and Model
+- **Overview** (where a new project opens): no decisions. A grid adjusts each sale with your valuation model; OAK
+  Shield doesn't build models or clean data. What's needed: the model, parcels, sales, time adjustment, photos
+  (optional). **Start: Model ›**.
+- **Model** asks one question, *Where is your model?*, as three cards:
+  - **An OAK box project or OpenAVMKit locality**: a folder whose models have been run. It brings parcels, sales,
+    addresses and time adjustment with it.
+  - **A contributions file** (F3), from any model. Parcel and sales files follow.
+  - **A regression's coefficients**: shown, disabled, "Coming soon".
+- **A folder chosen:** only what the folder can't settle is asked: the model group (with its parcels and sales) and
+  the model (with when it was run). The ensemble, the value of record, is suggested. Models without contributions
+  for their sales aren't offered, and are named with why. **Bring in and go to Parcels ›** takes the snapshot
+  (below) and can be stopped.
+- **The snapshot.** Bringing a model in copies into the project what grids need: its sales and contributions, the
+  model group's parcels with the model's values, its feature tables and what the cleaned files add (neighborhood,
+  address). A grid argued over months says the same thing if the model is run again.
+
+### F2. Parcels, from OAK box
+- **Addresses in the project** (the usual case): nothing to decide. The page says what came in, each with a sample
+  or count: parcels, street address, location, neighborhood, assessed value, and the model's characteristics.
+- **No addresses** (e.g. the test county): the project is first searched for an address column under another name.
+  Failing that, a warning ("a subject can be found only by its parcel ID, and grids show none") and **Add addresses
+  from a file…**: a parcel file (CSV, Parquet, GeoParquet or Excel). Only the address is taken from it; nothing else
+  in it is used or kept. **Skip: no addresses** is allowed.
+- **An address file picked:** two columns, each guessed and shown with its evidence. The parcel ID is the column
+  that finds the most of the model's parcels (a number matches with or without leading zeros: `0030` = `30` =
+  `30.0`); the address is the column that reads like a street address, never a mailing address.
+- **Brought in:** how many parcels have an address; the rest can be found by parcel ID only, with **See which**.
+  Missing addresses never stop grids.
+
+### F3. A contributions file
+Two parts under Model: **The contributions**, then **Each parcel's value**.
+- **The contributions:** one row per sale, the dollars each characteristic adds. Its columns are guessed, each shown
+  with its evidence: parcel ID; sale ID (one row per sale); base value (the same on every row); model value (what
+  the rest add up to). Every other number column is a characteristic; columns that plainly aren't (`check_delta`,
+  a ratio) are left out, and the user can change that.
+- **The engine's check runs on it.** Contributions that don't add up to the model value are a **warning, never a
+  stop**: how many sales, by how much at most, and that each grid says so. Real errors (duplicate sale IDs, missing
+  values) block Next.
+- **Each parcel's value:** a subject isn't a sale, so the file has no model value for it, and comps are picked
+  closest in price to it. One question: **In a file of my model's values** (parcel ID and value) · **In my parcel
+  file** (the column is picked under Parcels) · **I don't have it** (allowed for now: comps are then picked by the
+  smallest total adjustment).
+
+### F4. Parcels, from a file
+After a contributions file (F3). Four parts, each a page of its own:
+- **The file:** one row per parcel, usually the CAMA system's parcel export. Its parcel ID is the column that finds
+  the most of the model's sales' parcels, and says how many; its street address as in F2.
+- **Model group:** the column, then which group (one at a time, D12). Checked: the model's sales should all be in
+  it, and the page says how many are.
+- **Characteristics:** not chosen: the model already names them. Each is matched to a column by name, and says how
+  full it is; any not found gets a dropdown, and Next waits for it. The model-value column is asked here only if F3
+  said it's in the parcel file.
+- **More (optional):** neighborhood (comps are looked for there first), location (distance and the map) and assessed
+  value (shown beside the grid's value). Each is guessed or none; none of them stops grids.
+
+### F5. Sales, from a file
+- **Where are your sales?** **In a sales file** or **In my parcel file** (each parcel's last sale: its date and price
+  columns). There is no "valid sale" question: the model's sales are the sales, and any others are ignored.
+- **A sales file:** sale ID (found by how many of the model's sales it finds), sale date and sale price, each with
+  its evidence.
+- **In the parcel file:** each parcel's last sale is matched to the model's sales by parcel ID. A parcel that sold
+  more than once loses its earlier sales, and the page says how many. (Keeping them for showing later is an open
+  item.)
+- **Characteristics at the time of sale** come from the parcel file unless the sales file has its own.
+
+### F6. Time adjustment
+Asked, never estimated (D13). With OAK box it comes from the project: nothing to do.
+- **Are your sale prices adjusted for time?** **Yes, in a column** (a time-adjusted price for each sale, from the
+  sales or the parcel file) or **No: use prices as sold**, which every grid then says.
+- **A column chosen** is checked for sense and the page says how: how far above the price it is, and that older sales
+  are adjusted more than newer ones. A column that fails is a warning, not a stop.
+
+### F7. Photos and Review
+- **Photos (optional):** a folder of photos named by parcel ID, as built: they stay where they are, and the page says
+  how many parcels and sales have one. Skipping is the default.
+- **Review:** everything on one page, each line with **Change** back to its step; warnings (contributions that don't
+  add up, parcels without an address) listed, never blocking. **Ready**: how many parcels grids can be made for, from
+  how many sales. The last button, **Find a parcel ›**, leads out of Data to step 4.
+
+### Built so far
+- **F1 and F2**, with an OAK box project: the wizard frame, Overview, Model (the contributions and coefficients cards
+  shown disabled until F3), the parcel universe with an address column found in the project or an address file, Skip,
+  and See which. The sales record and the time adjustment come from the project and say so. Photos (a folder named
+  by parcel key, left where it is) and Review are as in F7, without its warnings for contributions.
+- **Next:** F3 to F6, the user's own files.

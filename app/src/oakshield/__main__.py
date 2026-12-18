@@ -224,12 +224,12 @@ class _Picker:
         return str(result[0]) if result else None
 
     def pick_file(self) -> str | None:
-        """A data file: a table of sales, parcels or model contributions."""
+        """A data file: a table of parcels (their addresses), CSV, Parquet or Excel."""
         import webview
 
         if self._window is None:
             return None
-        types = ("Data files (*.csv;*.parquet;*.xlsx)", "All files (*.*)")
+        types = ("Data files (*.csv;*.parquet;*.geoparquet;*.xlsx)", "All files (*.*)")
         result = self._window.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=False, file_types=types)
         return str(result[0]) if result else None
 
