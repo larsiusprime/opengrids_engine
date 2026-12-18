@@ -1,7 +1,8 @@
 # OAK Shield: comparable-sales grids for assessors
 
 **Status:** v0.1 draft. The shell (step 1) and its installers and bundles (step 2) are built. Step 3, the Data
-wizard, is being agreed feature by feature (§5); its OAK box path (F1, F2) is built. How the code is built:
+wizard, is being agreed feature by feature (§5); its OAK box path (F1, F2) is built. Step 4, one parcel's grid (§6),
+is built. How the code is built:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## 1. Purpose
@@ -50,6 +51,9 @@ with photos, for the file.
 - **D14 · Data, one question at a time.** The Data page is a guided wizard, like OAK box's Data tab: a step list,
   one question per page, Back and Next. A page with nothing to decide says what came in and moves on. Its features
   are agreed one at a time, mocked first, and written in §5 before any code.
+- **D15 · Trust the inputs.** No magic: the app shows every value as the model has it and adjusts every field the
+  model uses. A 0 that means "unknown" in the county's files is shown as 0. Cleaning the data and presenting a sound
+  model are the assessor's job (D13).
 
 ## 3. The plan
 
@@ -59,7 +63,7 @@ with photos, for the file.
 | 1 | The copied shell opens a window: projects, settings, menus, self-test | done |
 | 2 | Distribution: bundled Python, launcher, Windows installer, Linux bundle, CI smoke tests, releases | done |
 | 3 | Data in: the Data wizard (§5), feature by feature. The OAK box path (F1, F2) is built; own files (F3 to F6) next | in part |
-| 4 | One parcel's grid: find the subject, run the engine, show the grid | |
+| 4 | One parcel's grid (§6): find the subject, run the engine, show the grid; group its rows | done |
 | 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | |
 | 6 | Map of the subject and comps | |
 | 7 | Save a case; print or PDF the grid with photos | |
@@ -76,14 +80,14 @@ with photos, for the file.
   or a list beside it, comes with the presentation view (step 5).
 - **Earlier sales.** A parcel file's last-sale columns (F5) lose a parcel's earlier sales. Whether to keep them, to
   show a parcel's sale history later, is undecided.
-- **Which fields a grid adjusts.** Every field the model has is checked (47 in the test county); a grid shown to an
-  appellant needs a short list of them. The default list, and choosing it, are steps 4 and 8.
+- **Currency.** Grids show dollars; a project has no currency of its own yet.
 
 ## 5. Data in: the Data wizard, feature by feature
 
 Agreed one small feature at a time (D14). Mockups of each are kept with the pull request that builds it.
 
-**Steps:** ◆ Overview · 1 Model · 2 Parcels · 3 Sales · 4 Time adjustment · 5 Photos (optional) · 6 Review. With
+**Steps:** ◆ Overview · 1 Model · 2 Parcels · 3 Sales · 4 Time adjustment · 5 Grid rows (G4, §6) · 6 Photos
+(optional) · 7 Review. With
 an OAK box project, Parcels, Sales and Time adjustment fill themselves: the user reads each and presses Next.
 
 **Later, not in these features:** a regression's coefficient table as a model (its own screen: each term's column,
@@ -175,3 +179,47 @@ Asked, never estimated (D13). With OAK box it comes from the project: nothing to
   and See which. The sales record and the time adjustment come from the project and say so. Photos (a folder named
   by parcel key, left where it is) and Review are as in F7, without its warnings for contributions.
 - **Next:** F3 to F6, the user's own files.
+
+## 6. One parcel's grid
+
+Mocked from a real grid (a parcel in the test county), then agreed. Every value is as the model has it (D15).
+
+### G1. The Grid tab
+A project is two folder tabs, **Grid** and **Data**. It opens on Grid once there's a model, and on Data until then;
+the tab open is kept for the session. Review's **Find a parcel ›** opens Grid. Without a model, Grid says so and
+leads to Data.
+
+### G2. Find a parcel
+One box: *Type an address or parcel ID* (a parcel ID only when the project has no addresses). Matches show as it's
+typed, the likeliest first: a parcel ID that is what's typed (with or without leading zeros), IDs that start with
+it, addresses that start with it, then addresses holding every word typed. Each shows its address, parcel ID,
+neighborhood and model value; the first 8 are listed and the page says how many match. Enter opens the first.
+
+### G3. The grid
+- **Its title:** the subject's address, parcel ID and neighborhood; **Change how rows are grouped** (to G4) and
+  **Change parcel**.
+- **Columns:** the subject, then the engine's comps (4 by default), newest sale first. Each with its photo (or a plain
+  "No photo" frame, D11), address and parcel ID.
+- **Rows:** distance; sale date; sale price; then, when the project's prices are adjusted for time, the time
+  adjustment and the time-adjusted price (when they aren't, a line under the grid says so). Then each group of fields
+  (G4): a field row shows the subject's value, and each comp's value with its dollar adjustment. Then the net
+  adjustment and the adjusted price.
+- **Under it:** the comps' adjusted range (lowest to highest) beside the subject's model value. The app doesn't pick
+  one value from them.
+
+### G4. How the rows are grouped
+Every field the model uses gets an adjustment, so every one is in the grid (47 in the test county). The user groups
+them in the Data wizard's **Grid rows** step; the app only suggests.
+- **The suggestion,** from the fields' names: **House and lot** (one row each) and **Location and surroundings**
+  (spatial lags, proximities, census, elevation, slope, coordinates, lot geometry: one row, summed). The page says
+  it's a suggestion.
+- **A group** has a name, shows its fields **one row each** or as **one row, summed** (it opens to show each field,
+  the largest adjustment first), and its fields. Each field has a **Move to** dropdown; **Add a group**; an empty
+  group can be removed. Every change saves at once; **Back to the suggestion** undoes them all.
+- **Kept in step with the model:** a field the model no longer has is dropped; a new one goes where the suggestion
+  puts it. No field is ever left out of the grid.
+
+### Later
+Swapping or pinning comps, overrides, and a walk-through are the presentation view (step 5); the map is step 6;
+printing step 7; the engine's settings (how many comps, filters, ranking) are the Advanced panel (step 8).
+

@@ -1049,6 +1049,230 @@
      }
     }
    }
+  },
+  "/api/projects/{project_id}/grid/find": {
+   "get": {
+    "summary": "Find",
+    "description": "The parcels whose ID or street address holds what's typed, the likeliest first.",
+    "operationId": "find_api_projects__project_id__grid_find_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Q"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Matches"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/grid/setup": {
+   "get": {
+    "summary": "Get Setup",
+    "description": "How the grid's rows are grouped: the user's, or the suggestion.",
+    "operationId": "get_setup_api_projects__project_id__grid_setup_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GridSetupView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Put Setup",
+    "operationId": "put_setup_api_projects__project_id__grid_setup_put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Groups"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GridSetupView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Reset Setup",
+    "description": "Back to the suggested grouping.",
+    "operationId": "reset_setup_api_projects__project_id__grid_setup_delete",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GridSetupView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/grid/{key}": {
+   "get": {
+    "summary": "Get Grid",
+    "description": "The parcel's grid: its comps, each adjustment, and the model's value beside them.",
+    "operationId": "get_grid_api_projects__project_id__grid__key__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Grid"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -1222,6 +1446,94 @@
     ],
     "title": "ClickRequest",
     "description": "One request a slow click made: when it went out (seconds after the click) and how long its answer took."
+   },
+   "Comp": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "photo": {
+      "type": "boolean",
+      "title": "Photo"
+     },
+     "sale_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sale Date"
+     },
+     "sale_price": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sale Price"
+     },
+     "sale_price_time_adj": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sale Price Time Adj"
+     },
+     "distance_miles": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance Miles"
+     },
+     "total_adjustment": {
+      "type": "number",
+      "title": "Total Adjustment"
+     },
+     "adjusted_price": {
+      "type": "number",
+      "title": "Adjusted Price"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "address",
+     "photo",
+     "sale_date",
+     "sale_price",
+     "sale_price_time_adj",
+     "distance_miles",
+     "total_adjustment",
+     "adjusted_price"
+    ],
+    "title": "Comp"
    },
    "Coverage": {
     "properties": {
@@ -1424,6 +1736,50 @@
     "title": "Display",
     "description": "How the app looks (SPEC D43, View menu)."
    },
+   "FieldGroup": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "each": {
+      "type": "boolean",
+      "title": "Each"
+     },
+     "fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fields"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "each",
+     "fields"
+    ],
+    "title": "FieldGroup"
+   },
+   "FieldInfo": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "label"
+    ],
+    "title": "FieldInfo"
+   },
    "File": {
     "properties": {
      "path": {
@@ -1475,6 +1831,155 @@
      "groups"
     ],
     "title": "FolderInfo"
+   },
+   "Grid": {
+    "properties": {
+     "subject": {
+      "$ref": "#/components/schemas/Parcel"
+     },
+     "model_value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Value"
+     },
+     "neighborhood": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Neighborhood"
+     },
+     "comps": {
+      "items": {
+       "$ref": "#/components/schemas/Comp"
+      },
+      "type": "array",
+      "title": "Comps"
+     },
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/Group"
+      },
+      "type": "array",
+      "title": "Groups"
+     },
+     "time_adjusted": {
+      "type": "boolean",
+      "title": "Time Adjusted"
+     },
+     "lowest": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lowest"
+     },
+     "highest": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Highest"
+     },
+     "took": {
+      "type": "number",
+      "title": "Took"
+     }
+    },
+    "type": "object",
+    "required": [
+     "subject",
+     "model_value",
+     "neighborhood",
+     "comps",
+     "groups",
+     "time_adjusted",
+     "lowest",
+     "highest",
+     "took"
+    ],
+    "title": "Grid"
+   },
+   "GridSetupView": {
+    "properties": {
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/FieldGroup"
+      },
+      "type": "array",
+      "title": "Groups"
+     },
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/FieldInfo"
+      },
+      "type": "array",
+      "title": "Fields"
+     },
+     "saved": {
+      "type": "boolean",
+      "title": "Saved"
+     }
+    },
+    "type": "object",
+    "required": [
+     "groups",
+     "fields",
+     "saved"
+    ],
+    "title": "GridSetupView"
+   },
+   "Group": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "each": {
+      "type": "boolean",
+      "title": "Each"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/Row"
+      },
+      "type": "array",
+      "title": "Rows"
+     },
+     "totals": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Totals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "each",
+     "rows",
+     "totals"
+    ],
+    "title": "Group"
    },
    "GroupChoice": {
     "properties": {
@@ -1537,6 +2042,22 @@
      "suggested"
     ],
     "title": "GroupChoice"
+   },
+   "Groups": {
+    "properties": {
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/FieldGroup"
+      },
+      "type": "array",
+      "title": "Groups"
+     }
+    },
+    "type": "object",
+    "required": [
+     "groups"
+    ],
+    "title": "Groups"
    },
    "HTTPValidationError": {
     "properties": {
@@ -1610,6 +2131,76 @@
      "file"
     ],
     "title": "LogInfo"
+   },
+   "Match": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     },
+     "neighborhood": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Neighborhood"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "address",
+     "value",
+     "neighborhood"
+    ],
+    "title": "Match"
+   },
+   "Matches": {
+    "properties": {
+     "matches": {
+      "items": {
+       "$ref": "#/components/schemas/Match"
+      },
+      "type": "array",
+      "title": "Matches"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "matches",
+     "total"
+    ],
+    "title": "Matches"
    },
    "Missing": {
     "properties": {
@@ -1908,6 +2499,36 @@
     ],
     "title": "NewProject"
    },
+   "Parcel": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "photo": {
+      "type": "boolean",
+      "title": "Photo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "address",
+     "photo"
+    ],
+    "title": "Parcel"
+   },
    "PhotoSource": {
     "properties": {
      "folder": {
@@ -2016,6 +2637,42 @@
      "name"
     ],
     "title": "Rename"
+   },
+   "Row": {
+    "properties": {
+     "field": {
+      "type": "string",
+      "title": "Field"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "subject": {
+      "title": "Subject"
+     },
+     "values": {
+      "items": {},
+      "type": "array",
+      "title": "Values"
+     },
+     "adjustments": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Adjustments"
+     }
+    },
+    "type": "object",
+    "required": [
+     "field",
+     "label",
+     "subject",
+     "values",
+     "adjustments"
+    ],
+    "title": "Row"
    },
    "Skip": {
     "properties": {

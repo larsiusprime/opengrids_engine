@@ -23,7 +23,7 @@ from pydantic import Field
 from oakshield import __version__, applog, profiler
 from oakshield.errors import NotFound, NotReady
 from oakshield.models import BaseModel
-from oakshield.routes import app_settings, data, projects
+from oakshield.routes import app_settings, data, grids, projects
 
 WEB_DIST = Path(__file__).parent / "web"
 
@@ -200,6 +200,7 @@ def create_app() -> FastAPI:
     app.include_router(app_settings.router)
     app.include_router(projects.router)
     app.include_router(data.router)
+    app.include_router(grids.router)
 
     if WEB_DIST.exists():
         app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")

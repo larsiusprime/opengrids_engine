@@ -27,7 +27,11 @@ function useChange<A>(projectId: string, call: (a: A) => Promise<DataSummary>) {
   return useMutation({
     mutationFn: call,
     meta: { quiet: true },
-    onSuccess: (summary) => qc.setQueryData(key(projectId), summary),
+    onSuccess: (summary) => {
+      qc.setQueryData(key(projectId), summary);
+      // Another model, addresses or photos: every grid, search and grouping is made again.
+      void qc.invalidateQueries({ queryKey: ["grid", projectId] });
+    },
   });
 }
 

@@ -2,54 +2,14 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pandas as pd
 import pytest
-from opengrids.demo import make_demo
 
 from oakshield import data
 
 NEW = {"name": "Riverside appeals"}
-
-
-@pytest.fixture(scope="module")
-def demo():
-    dataset, universe = make_demo(n_parcels=600)
-    return dataset.sales, dataset.contributions, universe
-
-
-@pytest.fixture
-def locality(tmp_path, demo) -> Path:
-    """An OpenAVMKit locality, as its runs leave it: out/look's cleaned tables and out/models/<group>/main/<model>.
-
-    One model group, `single_family`; another, `condos`, isn't in the universe. LightGBM has its own feature tables;
-    the ensemble has none (it borrows LightGBM's); the assessor's values have no SHAP contributions.
-    """
-    sales, contributions, universe = demo
-    root = tmp_path / "Riverside County"
-    look = root / "out" / "look"
-    look.mkdir(parents=True)
-    (root / "in").mkdir()
-    (root / "in" / "settings.json").write_text(
-        json.dumps({"modeling": {"model_groups": {"single_family": {"name": "Single-family homes"}}}}),
-        encoding="utf-8",
-    )
-    hydrated = sales.assign(model_group="single_family", valid_sale=True)
-    hydrated.to_parquet(look / "2-clean-sales-hydrated.parquet")
-    universe.assign(model_group="single_family").to_parquet(look / "2-clean-universe.parquet")
-    main = root / "out" / "models" / "single_family" / "main"
-    for model in ("lightgbm", "ensemble", "assessor"):
-        (main / model).mkdir(parents=True)
-        universe[["key", "prediction"]].to_parquet(main / model / "pred_universe.parquet")
-    for model in ("lightgbm", "ensemble"):
-        contributions.to_csv(main / model / "contributions_sales.csv", index=False)
-    # The model's own tables: every feature, but no neighborhood (it comes from out/look).
-    sales.drop(columns=["neighborhood"]).to_csv(main / "lightgbm" / "sales.csv", index=False)
-    universe.drop(columns=["neighborhood", "prediction"]).to_csv(main / "lightgbm" / "universe.csv", index=False)
-    (root / "out" / "models" / "condos" / "main" / "lightgbm").mkdir(parents=True)
-    return root
 
 
 def _project(client) -> str:

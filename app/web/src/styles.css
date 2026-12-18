@@ -9684,3 +9684,212 @@ th.vt-map {
   font-weight: 600;
   margin: calc(0.8 * var(--sp)) 0 calc(0.2 * var(--sp));
 }
+
+/* ---------- The Grid tab (screens/GridTab.tsx, SPEC §6) ---------- */
+
+.grid-tab {
+  background: var(--panel);
+  border: 1px solid var(--frame);
+  border-radius: var(--radius);
+  padding: var(--pad);
+}
+.grid-muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+.grid-find {
+  max-width: 48rem;
+}
+.grid-search input {
+  width: 28rem;
+  max-width: 100%;
+}
+.grid-matches {
+  width: 100%;
+}
+.grid-pick {
+  all: unset;
+  color: var(--link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.grid-pick[data-focus-visible] {
+  outline: 2px solid var(--focus);
+}
+.grid-title {
+  display: flex;
+  align-items: center;
+  gap: max(calc(0.5 * var(--sp)), min(0.5rem, var(--gap-min)));
+  margin-bottom: calc(0.6 * var(--sp));
+}
+.grid-title h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.grid-scroll {
+  overflow-x: auto;
+}
+table.grid {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid th {
+  padding: 0.22rem 0.55rem;
+  border-bottom: 1px solid var(--cell-line);
+  white-space: nowrap;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid td {
+  padding: 0.22rem 0.55rem;
+  border-bottom: 1px solid var(--cell-line);
+  white-space: nowrap;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tbody th {
+  text-align: left;
+  font-weight: 600;
+  width: 1%;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tfoot th {
+  text-align: left;
+  font-weight: 600;
+  width: 1%;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid td {
+  text-align: right;
+}
+table.grid .grid-subj {
+  background: #eef3fa;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid .grid-photos td {
+  text-align: center;
+  font-weight: 400;
+  line-height: 1.3;
+  border-bottom: 0;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid .grid-who th {
+  text-align: center;
+  font-weight: 400;
+  line-height: 1.3;
+  border-bottom: 0;
+}
+.grid-photos img,
+.grid-nophoto {
+  display: inline-block;
+  width: 9.5rem;
+  height: 6.6rem;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.grid-nophoto {
+  border: 1px dashed var(--frame);
+  color: var(--muted);
+  line-height: 6.6rem;
+  font-size: 0.85rem;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid .grid-sec th {
+  padding-top: calc(0.7 * var(--sp));
+  border-bottom: 2px solid var(--frame);
+  font-size: 0.95rem;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid .grid-inner th {
+  font-weight: 400;
+  padding-left: 1.6rem;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid .grid-inner td {
+  color: var(--muted);
+}
+.grid-val {
+  margin-right: 0.35rem;
+}
+.grid-open {
+  all: unset;
+  color: var(--link);
+  cursor: pointer;
+}
+.grid-open[data-focus-visible] {
+  outline: 2px solid var(--focus);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid .grid-net th {
+  border-top: 2px solid var(--frame);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid .grid-net td {
+  border-top: 2px solid var(--frame);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid .grid-adjusted td {
+  background: var(--select);
+  font-size: 0.95rem;
+}
+.adj-up {
+  color: var(--ok);
+}
+.adj-down {
+  color: var(--bad);
+}
+.adj-zero {
+  color: var(--muted);
+}
+.grid-sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(2 * var(--sp));
+  margin-top: calc(0.8 * var(--sp));
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--frame);
+  border-radius: var(--radius);
+  background: #fffbe8;
+}
+.grid-sum-item {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The Data wizard's Grid rows step (screens/GridRows.tsx). */
+.rows-group {
+  border: 1px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: calc(0.5 * var(--sp)) calc(0.8 * var(--sp));
+  margin: calc(0.6 * var(--sp)) 0;
+  max-width: 44rem;
+}
+.rows-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: max(calc(0.6 * var(--sp)), min(0.6rem, var(--gap-min)));
+}
+.rows-count {
+  color: var(--muted);
+  margin-left: auto;
+  font-size: 0.9rem;
+}
+.rows-fields {
+  list-style: none;
+  padding: 0;
+  margin: calc(0.4 * var(--sp)) 0 0;
+}
+.rows-fields li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.1rem 0;
+  border-bottom: 1px solid var(--cell-line);
+}
+.rows-fields .field {
+  width: 17rem;
+  flex: none;
+}

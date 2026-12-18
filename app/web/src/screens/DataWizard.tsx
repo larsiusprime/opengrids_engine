@@ -1,6 +1,6 @@
 /** A project's data, one question at a time (SPEC §5, D14): an overview, then the model, the parcel universe, the
- * sales record, the time adjustment, photos and a review. With an OAK box project, the steps after the model fill
- * themselves: each says what came in, and Next moves on. */
+ * sales record, the time adjustment, how a grid groups its rows, photos and a review. With an OAK box project, the
+ * steps after the model fill themselves: each says what came in, and Next moves on. */
 import { useState } from "react";
 import { Button, Radio, RadioGroup } from "react-aria-components";
 import {
@@ -17,6 +17,7 @@ import {
   useSetPhotos,
   useSkipAddresses,
 } from "../api/data";
+import { useGridSetup } from "../api/grids";
 import { AddButton } from "../components/AddButton";
 import { SmallButton } from "../components/Buttons";
 import { Callout } from "../components/Callout";
@@ -30,14 +31,22 @@ import { Waiting } from "../components/Waiting";
 import { desktop, useCanPickFile } from "../desktop";
 import { day } from "../lib/format";
 import { t } from "../wording";
+import { GridRows } from "./GridRows";
 
 const d = t.data;
-const ORDER = ["overview", "model", "parcels", "sales", "time", "photos", "review"] as const;
-type Key = (typeof ORDER)[number];
+const ORDER = ["overview", "model", "parcels", "sales", "time", "rows", "photos", "review"] as const;
+export type Key = (typeof ORDER)[number];
+
+const stepStore = (projectId: string) => `oakshield.data.step.${projectId}`;
+
+/** Open the wizard at this step next time it shows (from the Grid tab: "Change how rows are grouped"). */
+export function rememberStep(projectId: string, key: Key) {
+  sessionStorage.setItem(stepStore(projectId), key);
+}
 
 /** Where the wizard was, kept for the session per project, so a reload opens the same step. */
 function useStep(projectId: string, start: Key): [Key, (k: Key) => void] {
-  const store = `oakshield.data.step.${projectId}`;
+  const store = stepStore(projectId);
   const [step, setStep] = useState<Key>(() => {
     const saved = sessionStorage.getItem(store);
     return ORDER.includes(saved as Key) ? (saved as Key) : start;
@@ -62,7 +71,16 @@ function statusOf(key: Key, s: DataSummary): StepStatus {
   return "done";
 }
 
-export function DataWizard({ projectId, summary }: { projectId: string; summary: DataSummary }) {
+export function DataWizard({
+  projectId,
+  summary,
+  onFind,
+}: {
+  projectId: string;
+  summary: DataSummary;
+  /** Out of Data, to find a parcel and its grid (step 4). */
+  onFind: () => void;
+}) {
   const [current, go] = useStep(projectId, summary.model ? "review" : "overview");
   const steps: Step[] = ORDER.map((key) => ({
     key,
@@ -84,8 +102,9 @@ export function DataWizard({ projectId, summary }: { projectId: string; summary:
     parcels: <ParcelsStep projectId={projectId} summary={summary} nav={nav} />,
     sales: <SalesStep summary={summary} nav={nav} />,
     time: <TimeStep summary={summary} nav={nav} />,
+    rows: <RowsStep projectId={projectId} nav={nav} />,
     photos: <PhotosStep projectId={projectId} summary={summary} nav={nav} />,
-    review: <Review summary={summary} nav={nav} />,
+    review: <Review projectId={projectId} summary={summary} nav={nav} onFind={onFind} />,
   }[current];
   return (
     <section className="data" aria-label={d.steps}>
@@ -684,7 +703,20 @@ function TimeStep({ summary, nav }: { summary: DataSummary; nav: Nav }) {
   );
 }
 
-// ---------- 5. Photos ----------
+// ---------- 5. Grid rows ----------
+
+function RowsStep({ projectId, nav }: { projectId: string; nav: Nav }) {
+  return (
+    <>
+      <StepPage title={d.rows.title} lede={d.rows.lede}>
+        <GridRows projectId={projectId} />
+      </StepPage>
+      <StepFoot back={nav.back} next={nav.next} />
+    </>
+  );
+}
+
+// ---------- 6. Photos ----------
 
 function PhotosStep({ projectId, summary, nav }: { projectId: string; summary: DataSummary; nav: Nav }) {
   const [changing, setChanging] = useState(false);
@@ -742,10 +774,21 @@ function PhotosStep({ projectId, summary, nav }: { projectId: string; summary: D
   );
 }
 
-// ---------- 6. Review ----------
+// ---------- 7. Review ----------
 
-function Review({ summary, nav }: { summary: DataSummary; nav: Nav }) {
+function Review({
+  projectId,
+  summary,
+  nav,
+  onFind,
+}: {
+  projectId: string;
+  summary: DataSummary;
+  nav: Nav;
+  onFind: () => void;
+}) {
   const r = d.review;
+  const setup = useGridSetup(projectId, summary.model !== null && summary.model !== undefined);
   const m = summary.model;
   const f = summary.facts;
   const ready = summary.readiness;
@@ -778,6 +821,12 @@ function Review({ summary, nav }: { summary: DataSummary; nav: Nav }) {
     ],
     [r.sales, r.salesValue({ sales: f.sales })],
     [r.time, f.time_adjusted ? r.timeYes : r.timeNo],
+    [
+      r.rows,
+      <>
+        {r.rowsValue({ names: setup.data?.groups.map((g) => g.name).join(" · ") ?? "…" })} {change("rows")}
+      </>,
+    ],
     [
       r.photos,
       <>
@@ -829,8 +878,7 @@ function Review({ summary, nav }: { summary: DataSummary; nav: Nav }) {
       </StepPage>
       <StepFoot
         back={nav.back}
-        next={{ label: r.findParcel, onPress: () => {}, disabled: true }}
-        note={r.findParcelSoon}
+        next={{ label: r.findParcel, onPress: onFind, disabled: ready.errors > 0, primary: true }}
       />
     </>
   );
