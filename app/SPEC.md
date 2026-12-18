@@ -74,6 +74,8 @@ with photos, for the file.
   the default ranking needs a price or similarity guard is an engine question (step 4).
 - **Photo dates (D11).** Photos are matched by file name; their dates aren't read yet. A photo's date, from its file
   or a list beside it, comes with the presentation view (step 5).
+- **Earlier sales.** A parcel file's last-sale columns (F5) lose a parcel's earlier sales. Whether to keep them, to
+  show a parcel's sale history later, is undecided.
 - **Which fields a grid adjusts.** Every field the model has is checked (47 in the test county); a grid shown to an
   appellant needs a short list of them. The default list, and choosing it, are steps 4 and 8.
 
@@ -130,6 +132,42 @@ Two parts under Model: **The contributions**, then **Each parcel's value**.
   closest in price to it. One question: **In a file of my model's values** (parcel ID and value) · **In my parcel
   file** (the column is picked under Parcels) · **I don't have it** (allowed for now: comps are then picked by the
   smallest total adjustment).
+
+### F4. Parcels, from a file
+After a contributions file (F3). Four parts, each a page of its own:
+- **The file:** one row per parcel, usually the CAMA system's parcel export. Its parcel ID is the column that finds
+  the most of the model's sales' parcels, and says how many; its street address as in F2.
+- **Model group:** the column, then which group (one at a time, D12). Checked: the model's sales should all be in
+  it, and the page says how many are.
+- **Characteristics:** not chosen: the model already names them. Each is matched to a column by name, and says how
+  full it is; any not found gets a dropdown, and Next waits for it. The model-value column is asked here only if F3
+  said it's in the parcel file.
+- **More (optional):** neighborhood (comps are looked for there first), location (distance and the map) and assessed
+  value (shown beside the grid's value). Each is guessed or none; none of them stops grids.
+
+### F5. Sales, from a file
+- **Where are your sales?** **In a sales file** or **In my parcel file** (each parcel's last sale: its date and price
+  columns). There is no "valid sale" question: the model's sales are the sales, and any others are ignored.
+- **A sales file:** sale ID (found by how many of the model's sales it finds), sale date and sale price, each with
+  its evidence.
+- **In the parcel file:** each parcel's last sale is matched to the model's sales by parcel ID. A parcel that sold
+  more than once loses its earlier sales, and the page says how many. (Keeping them for showing later is an open
+  item.)
+- **Characteristics at the time of sale** come from the parcel file unless the sales file has its own.
+
+### F6. Time adjustment
+Asked, never estimated (D13). With OAK box it comes from the project: nothing to do.
+- **Are your sale prices adjusted for time?** **Yes, in a column** (a time-adjusted price for each sale, from the
+  sales or the parcel file) or **No: use prices as sold**, which every grid then says.
+- **A column chosen** is checked for sense and the page says how: how far above the price it is, and that older sales
+  are adjusted more than newer ones. A column that fails is a warning, not a stop.
+
+### F7. Photos and Review
+- **Photos (optional):** a folder of photos named by parcel ID, as built: they stay where they are, and the page says
+  how many parcels and sales have one. Skipping is the default.
+- **Review:** everything on one page, each line with **Change** back to its step; warnings (contributions that don't
+  add up, parcels without an address) listed, never blocking. **Ready**: how many parcels grids can be made for, from
+  how many sales. The last button, **Find a parcel ›**, leads out of Data to step 4.
 
 ### Built so far (a first, flat version)
 Before the wizard was agreed, step 3 built a flat Data page (`data.py`, `ProjectData.tsx`): an OAK box / OpenAVMKit
