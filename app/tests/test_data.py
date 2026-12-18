@@ -229,3 +229,76 @@ def test_match_key():
     assert data.match_key("0030") == data.match_key(30) == data.match_key("30.0") == data.match_key(" 30 ")
     assert data.match_key("0") == "0"
     assert data.match_key("15-2-4a") == "15-2-4A"
+
+
+# ---------- The Data wizard (SPEC §5, F2) ----------
+
+
+def _bring_in(client, locality) -> str:
+    pid = _project(client)
+    body = {"folder": str(locality), "model_group": "single_family", "model": "ensemble"}
+    r = client.put(f"/api/projects/{pid}/data/model", json=body)
+    assert r.status_code == 200, r.text
+    return pid
+
+
+def _without_addresses(locality: Path) -> None:
+    """The locality's parcels without a street address: neither the cleaned universe nor the model's own has one."""
+    look = locality / "out" / "look" / "2-clean-universe.parquet"
+    pd.read_parquet(look).drop(columns=["address"]).to_parquet(look)
+    own = locality / "out" / "models" / "single_family" / "main" / "lightgbm" / "universe.csv"
+    pd.read_csv(own, dtype={"key": str}).drop(columns=["address"]).to_csv(own, index=False)
+
+
+def test_facts_say_what_came_in(client, locality, demo):
+    sales, contributions, universe = demo
+    pid = _bring_in(client, locality)
+    summary = client.get(f"/api/projects/{pid}/data").json()
+    facts = summary["facts"]
+    assert facts["parcels"] == len(universe)
+    assert facts["sales"] == len(sales)
+    assert facts["location"] == len(universe)
+    assert facts["neighborhoods"] == universe["neighborhood"].nunique()
+    assert facts["assessed"] is None  # the demo county has no assessed values
+    features = [c for c in contributions.columns if c not in data.BOOKKEEPING]
+    assert [c["name"] for c in facts["characteristics"]] == features
+    assert all(c["filled"] == len(universe) for c in facts["characteristics"])
+    assert facts["first_sale"] <= facts["last_sale"]
+    assert facts["time_adjusted"] is True
+    # The project's own addresses: every parcel has one, and none is missing.
+    assert summary["model"]["address_column"] == "address"
+    assert summary["with_address"]["parcels"] == len(universe)
+    assert facts["address_sample"]
+    assert client.get(f"/api/projects/{pid}/data/addresses/missing").json() == {"count": 0, "keys": []}
+
+
+def test_no_addresses_in_the_project(client, locality, demo, tmp_path):
+    _sales, _contributions, universe = demo
+    _without_addresses(locality)
+    pid = _bring_in(client, locality)
+    summary = client.get(f"/api/projects/{pid}/data").json()
+    assert summary["model"]["address_column"] is None
+    assert summary["with_address"] is None
+    assert summary["facts"]["address_sample"] is None
+    # Going on without them is remembered, and can be taken back.
+    r = client.put(f"/api/projects/{pid}/data/addresses/skip", json={"skip": True})
+    assert r.json()["addresses_skipped"] is True
+    r = client.put(f"/api/projects/{pid}/data/addresses/skip", json={"skip": False})
+    assert r.json()["addresses_skipped"] is False
+    # A parcel file then fills them in, all but the ones it hasn't got.
+    parcels = universe[["key", "address"]].iloc[10:].rename(columns={"key": "PIN", "address": "SITUS_ADDR"})
+    path = tmp_path / "parcels.csv"
+    parcels.to_csv(path, index=False)
+    body = {"path": str(path), "key_column": "PIN", "address_column": "SITUS_ADDR"}
+    assert client.put(f"/api/projects/{pid}/data/addresses", json=body).status_code == 200
+    missing = client.get(f"/api/projects/{pid}/data/addresses/missing").json()
+    assert missing["count"] == 10
+    assert sorted(missing["keys"]) == sorted(universe["key"].astype(str).iloc[:10])
+
+
+def test_project_address_found_by_another_name(locality, demo):
+    _sales, _contributions, universe = demo
+    frame = universe.rename(columns={"address": "situs_address"})
+    assert data._project_address(frame) == "situs_address"
+    # A column named like an address whose values aren't addresses isn't taken.
+    assert data._project_address(universe.drop(columns=["address"]).assign(prop_loc="R")) is None

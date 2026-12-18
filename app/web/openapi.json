@@ -725,6 +725,96 @@
     }
    }
   },
+  "/api/projects/{project_id}/data/addresses/skip": {
+   "put": {
+    "summary": "Skip Addresses",
+    "description": "Go on without street addresses (or take that back): subjects are then found by parcel ID only.",
+    "operationId": "skip_addresses_api_projects__project_id__data_addresses_skip_put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Skip"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DataSummary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/data/addresses/missing": {
+   "get": {
+    "summary": "Missing Addresses",
+    "description": "The model's parcels with no street address: how many, and the first of them.",
+    "operationId": "missing_addresses_api_projects__project_id__data_addresses_missing_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Missing"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/projects/{project_id}/data/photos": {
    "put": {
     "summary": "Set Photos",
@@ -1030,6 +1120,29 @@
     ],
     "title": "AppSettingsView"
    },
+   "Characteristic": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "filled": {
+      "type": "integer",
+      "title": "Filled"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "label",
+     "filled"
+    ],
+    "title": "Characteristic"
+   },
    "ChooseAddresses": {
     "properties": {
      "path": {
@@ -1130,6 +1243,20 @@
    },
    "DataSummary": {
     "properties": {
+     "addresses_skipped": {
+      "type": "boolean",
+      "title": "Addresses Skipped"
+     },
+     "facts": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ModelFacts"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "model": {
       "anyOf": [
        {
@@ -1200,6 +1327,8 @@
     },
     "type": "object",
     "required": [
+     "addresses_skipped",
+     "facts",
      "model",
      "addresses",
      "photos",
@@ -1482,6 +1611,27 @@
     ],
     "title": "LogInfo"
    },
+   "Missing": {
+    "properties": {
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "keys": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Keys"
+     }
+    },
+    "type": "object",
+    "required": [
+     "count",
+     "keys"
+    ],
+    "title": "Missing"
+   },
    "ModelChoice": {
     "properties": {
      "id": {
@@ -1511,6 +1661,172 @@
      "problem"
     ],
     "title": "ModelChoice"
+   },
+   "ModelFacts": {
+    "properties": {
+     "parcels": {
+      "type": "integer",
+      "title": "Parcels"
+     },
+     "address_sample": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address Sample"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "neighborhoods": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Neighborhoods"
+     },
+     "neighborhood": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Neighborhood"
+     },
+     "assessed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assessed"
+     },
+     "characteristics": {
+      "items": {
+       "$ref": "#/components/schemas/Characteristic"
+      },
+      "type": "array",
+      "title": "Characteristics"
+     },
+     "sales": {
+      "type": "integer",
+      "title": "Sales"
+     },
+     "first_sale": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Sale"
+     },
+     "last_sale": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Sale"
+     },
+     "lowest_price": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lowest Price"
+     },
+     "highest_price": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Highest Price"
+     },
+     "time_adjusted": {
+      "type": "boolean",
+      "title": "Time Adjusted"
+     },
+     "time_median_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Time Median Pct"
+     },
+     "older_more": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Older More"
+     }
+    },
+    "type": "object",
+    "required": [
+     "parcels",
+     "address_sample",
+     "location",
+     "neighborhoods",
+     "neighborhood",
+     "assessed",
+     "characteristics",
+     "sales",
+     "first_sale",
+     "last_sale",
+     "lowest_price",
+     "highest_price",
+     "time_adjusted",
+     "time_median_pct",
+     "older_more"
+    ],
+    "title": "ModelFacts",
+    "description": "What the model brought, step by step, as the Data wizard says it (F2, and the OAK box sales and time)."
    },
    "ModelSource": {
     "properties": {
@@ -1550,6 +1866,17 @@
       "type": "string",
       "format": "date-time",
       "title": "Imported At"
+     },
+     "address_column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address Column"
      }
     },
     "type": "object",
@@ -1562,7 +1889,8 @@
      "model_label",
      "sales",
      "parcels",
-     "imported_at"
+     "imported_at",
+     "address_column"
     ],
     "title": "ModelSource"
    },
@@ -1688,6 +2016,19 @@
      "name"
     ],
     "title": "Rename"
+   },
+   "Skip": {
+    "properties": {
+     "skip": {
+      "type": "boolean",
+      "title": "Skip"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skip"
+    ],
+    "title": "Skip"
    },
    "SlowClick": {
     "properties": {

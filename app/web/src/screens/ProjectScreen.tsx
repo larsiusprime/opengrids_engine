@@ -6,7 +6,7 @@ import { OakBand } from "../components/OakBand";
 import { Loading } from "../components/Waiting";
 import { desktop } from "../desktop";
 import { t } from "../wording";
-import { ProjectData } from "./ProjectData";
+import { DataWizard } from "./DataWizard";
 
 /** A project: its name and its data (SPEC.md, step 3). Its grids come next (step 4). */
 export function ProjectScreen({ projectId }: { projectId: string }) {
@@ -31,7 +31,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
               <h1 id="project-title">{project.data.name}</h1>
             </header>
             {data.data ? (
-              <ProjectData projectId={projectId} summary={data.data} />
+              <DataWizard projectId={projectId} summary={data.data} />
             ) : (
               <Loading q={data} qkey={["data", projectId]} doing={t.project.opening} sheet />
             )}

@@ -103,3 +103,25 @@ export async function stopBringingIn(projectId: string): Promise<void> {
 /** The address of a parcel's photo. */
 export const photoUrl = (projectId: string, parcelKey: string) =>
   `/api/projects/${encodeURIComponent(projectId)}/photos/${encodeURIComponent(parcelKey)}`;
+
+export type ModelFacts = components["schemas"]["ModelFacts"];
+export type Missing = components["schemas"]["Missing"];
+
+/** Go on without street addresses (F2), or take that back. */
+export function useSkipAddresses(projectId: string) {
+  return useChange(projectId, async (skip: boolean) =>
+    unwrap(
+      await api.PUT("/api/projects/{project_id}/data/addresses/skip", { ...path(projectId), body: { skip } }),
+    ),
+  );
+}
+
+/** The model's parcels with no street address, asked for when the user wants to see which. */
+export function useMissingAddresses(projectId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["data", projectId, "missing"],
+    queryFn: async () =>
+      unwrap(await api.GET("/api/projects/{project_id}/data/addresses/missing", path(projectId))),
+    enabled,
+  });
+}

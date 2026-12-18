@@ -71,6 +71,8 @@ class ModelSource(BaseModel):
     sales: int
     parcels: int
     imported_at: dt.datetime
+    # The project's own street-address column (OpenAVMKit's `address`, or one named like it), if it has one.
+    address_column: str | None = None
 
 
 class AddressSource(BaseModel):
@@ -96,6 +98,8 @@ class ProjectData(BaseModel):
     removed_model: ModelSource | None = None
     removed_addresses: AddressSource | None = None
     removed_photos: PhotoSource | None = None
+    # The user chose to go on without street addresses (F2): subjects are then found by parcel ID only.
+    addresses_skipped: bool = False
 
 
 def load(project_id: str) -> ProjectData:
@@ -374,6 +378,7 @@ def import_model(project_id: str, choice: ChooseModel) -> ModelSource:
     staging.replace(target)
 
     source = ModelSource(
+        address_column=_project_address(universe),
         folder=str(root),
         name=root.name,
         model_group=choice.model_group,
@@ -500,6 +505,62 @@ def _address(value: object) -> str:
     return " ".join(str(value).split())
 
 
+def _project_address(universe: pd.DataFrame) -> str | None:
+    """The project's own street-address column: OpenAVMKit's `address`, else the column named most like one whose
+    values read like a street address (a number and a name), filled for at least half the parcels."""
+    names = (["address"] if "address" in universe.columns else []) + sorted(
+        (c for c in universe.columns if c != "address" and _address_score(str(c)) > 0),
+        key=lambda c: -_address_score(str(c)),
+    )
+    for name in names:
+        values = universe[name].dropna().astype(str).str.strip()
+        values = values[values != ""]
+        if len(values) < 0.5 * max(len(universe), 1):
+            continue
+        sample = values.head(500)
+        if sample.str.contains(r"\d", regex=True).mean() > 0.5 and sample.str.contains(r"[A-Za-z]{2}").mean() > 0.5:
+            return str(name)
+    return None
+
+
+def _addresses(project_id: str) -> dict[str, str] | None:
+    """Every parcel's street address by its matching key: from the address file if there is one, else from the
+    project's own column; None if neither."""
+    data = load(project_id)
+    if data.addresses is not None:
+        frame = pd.read_parquet(_dir(project_id, "addresses") / "addresses.parquet")
+        return dict(zip(frame["match"], frame["address"], strict=True))
+    column = data.model.address_column if data.model else None
+    if column is None:
+        return None
+    universe = pd.read_parquet(_dir(project_id, "model") / "universe.parquet", columns=["key", column])
+    universe = universe.dropna()
+    return {match_key(k): _address(v) for k, v in zip(universe["key"], universe[column], strict=True) if str(v).strip()}
+
+
+def skip_addresses(project_id: str, skip: bool) -> None:
+    with projects.lock(project_id):
+        data = load(project_id)
+        data.addresses_skipped = skip
+        _save(project_id, data)
+
+
+class Missing(BaseModel):
+    count: int
+    keys: list[str]
+
+
+def missing_addresses(project_id: str, limit: int = 500) -> Missing:
+    """The model's parcels with no street address: how many, and the first of them by key."""
+    found = _addresses(project_id) or {}
+    path = _dir(project_id, "model") / "universe.parquet"
+    if not path.is_file():
+        return Missing(count=0, keys=[])
+    keys = pd.read_parquet(path, columns=["key"])["key"].astype(str)
+    missing = sorted(k for k in keys if match_key(k) not in found)
+    return Missing(count=len(missing), keys=missing[:limit])
+
+
 # ---------- Photos: a folder of <key>.jpg ----------
 
 
@@ -601,6 +662,8 @@ class Readiness(BaseModel):
 
 
 class DataSummary(BaseModel):
+    addresses_skipped: bool
+    facts: ModelFacts | None
     model: ModelSource | None
     addresses: AddressSource | None
     photos: PhotoSource | None
@@ -608,6 +671,97 @@ class DataSummary(BaseModel):
     with_photo: Coverage | None
     removed: list[str]
     readiness: Readiness | None
+
+
+class Characteristic(BaseModel):
+    name: str
+    label: str
+    filled: int
+
+
+class ModelFacts(BaseModel):
+    """What the model brought, step by step, as the Data wizard says it (F2, and the OAK box sales and time)."""
+
+    parcels: int
+    address_sample: str | None
+    location: int | None
+    neighborhoods: int | None
+    neighborhood: int | None
+    assessed: int | None
+    characteristics: list[Characteristic]
+    sales: int
+    first_sale: dt.date | None
+    last_sale: dt.date | None
+    lowest_price: float | None
+    highest_price: float | None
+    time_adjusted: bool
+    time_median_pct: float | None
+    older_more: bool | None
+
+
+def facts(project_id: str) -> ModelFacts:
+    folder = _dir(project_id, "model")
+    stamp = (folder / "sales.parquet").stat().st_mtime_ns
+    found = _addresses(project_id)
+    sample = next(iter(found.values()), None) if found else None
+    return _facts(str(folder), stamp).model_copy(update={"address_sample": sample})
+
+
+def _series(frame: pd.DataFrame, column: str, dates: bool = False) -> pd.Series | None:
+    """A column as numbers (or dates), unreadable values blank; None if the frame hasn't got it."""
+    if column not in frame.columns:
+        return None
+    values = cast(pd.Series, frame[column])
+    return cast(pd.Series, pd.to_datetime(values, errors="coerce") if dates else pd.to_numeric(values, errors="coerce"))
+
+
+def _count(frame: pd.DataFrame, *columns: str) -> int | None:
+    if not all(c in frame.columns for c in columns):
+        return None
+    filled = cast(pd.Series, frame[list(columns)].notna().all(axis=1))
+    return int(filled.sum())
+
+
+@lru_cache(maxsize=4)
+def _facts(folder: str, _stamp: int) -> ModelFacts:
+    path = Path(folder)
+    universe = pd.read_parquet(path / "universe.parquet")
+    sales = pd.read_parquet(path / "sales.parquet")
+    contributions = pd.read_parquet(path / "contributions.parquet")
+    features = [c for c in contributions.columns if c not in BOOKKEEPING]
+    characteristics = [Characteristic(name=f, label=field_label(f), filled=_count(universe, f) or 0) for f in features]
+    hoods = cast(pd.Series, universe["neighborhood"]) if "neighborhood" in universe.columns else None
+    neighborhoods = int(hoods.nunique()) if hoods is not None else None
+    dates = _series(sales, "sale_date", dates=True)
+    prices = _series(sales, "sale_price")
+    adjusted_prices = _series(sales, "sale_price_time_adj")
+    median_pct = older_more = None
+    if adjusted_prices is not None and prices is not None:
+        ratio = cast(pd.Series, adjusted_prices / prices.where(prices > 0))
+        if ratio.notna().any():
+            median_pct = round(float((float(ratio.median()) - 1) * 100), 1)
+        if dates is not None and int(ratio.notna().sum()) > 2:
+            days = cast(pd.Series, (dates - dates.min()).dt.days.astype(float))
+            older_more = bool(float(ratio.corr(days)) < 0)
+    have_dates = dates is not None and bool(dates.notna().any())
+    have_prices = prices is not None and bool(prices.notna().any())
+    return ModelFacts(
+        parcels=len(universe),
+        address_sample=None,
+        location=_count(universe, "latitude", "longitude"),
+        neighborhoods=neighborhoods,
+        neighborhood=_count(universe, "neighborhood"),
+        assessed=_count(universe, "assr_market_value"),
+        characteristics=characteristics,
+        sales=len(sales),
+        first_sale=cast(pd.Timestamp, dates.min()).date() if have_dates and dates is not None else None,
+        last_sale=cast(pd.Timestamp, dates.max()).date() if have_dates and dates is not None else None,
+        lowest_price=float(prices.min()) if have_prices and prices is not None else None,
+        highest_price=float(prices.max()) if have_prices and prices is not None else None,
+        time_adjusted=adjusted_prices is not None,
+        time_median_pct=median_pct,
+        older_more=older_more,
+    )
 
 
 def _keys(project_id: str) -> tuple[pd.Series, pd.Series] | None:
@@ -623,13 +777,16 @@ def summary(project_id: str) -> DataSummary:
     data = load(project_id)
     keys = _keys(project_id) if data.model else None
     with_address = with_photo = None
-    if keys is not None and data.addresses is not None:
-        have = set(pd.read_parquet(_dir(project_id, "addresses") / "addresses.parquet", columns=["match"])["match"])
+    found = _addresses(project_id) if keys is not None else None
+    if keys is not None and found is not None:
+        have = set(found)
         with_address = Coverage(parcels=int(keys[0].isin(have).sum()), sales=int(keys[1].isin(have).sum()))
     if keys is not None and data.photos is not None:
         have = set(_photo_index(project_id))
         with_photo = Coverage(parcels=int(keys[0].isin(have).sum()), sales=int(keys[1].isin(have).sum()))
     return DataSummary(
+        addresses_skipped=data.addresses_skipped,
+        facts=facts(project_id) if data.model else None,
         model=data.model,
         addresses=data.addresses,
         photos=data.photos,

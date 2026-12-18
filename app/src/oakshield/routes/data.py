@@ -74,6 +74,25 @@ def set_addresses(project_id: str, body: data.ChooseAddresses) -> data.DataSumma
     return data.summary(project_id)
 
 
+class Skip(BaseModel):
+    skip: bool
+
+
+@router.put("/api/projects/{project_id}/data/addresses/skip")
+def skip_addresses(project_id: str, body: Skip) -> data.DataSummary:
+    """Go on without street addresses (or take that back): subjects are then found by parcel ID only."""
+    load_project(project_id)
+    data.skip_addresses(project_id, body.skip)
+    return data.summary(project_id)
+
+
+@router.get("/api/projects/{project_id}/data/addresses/missing")
+def missing_addresses(project_id: str) -> data.Missing:
+    """The model's parcels with no street address: how many, and the first of them."""
+    load_project(project_id)
+    return data.missing_addresses(project_id)
+
+
 @router.put("/api/projects/{project_id}/data/photos")
 def set_photos(project_id: str, body: Folder) -> data.DataSummary:
     load_project(project_id)

@@ -326,6 +326,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/data/addresses/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Skip Addresses
+         * @description Go on without street addresses (or take that back): subjects are then found by parcel ID only.
+         */
+        put: operations["skip_addresses_api_projects__project_id__data_addresses_skip_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/data/addresses/missing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Missing Addresses
+         * @description The model's parcels with no street address: how many, and the first of them.
+         */
+        get: operations["missing_addresses_api_projects__project_id__data_addresses_missing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/data/photos": {
         parameters: {
             query?: never;
@@ -452,6 +492,15 @@ export interface components {
              */
             map_style: string;
         };
+        /** Characteristic */
+        Characteristic: {
+            /** Name */
+            name: string;
+            /** Label */
+            label: string;
+            /** Filled */
+            filled: number;
+        };
         /** ChooseAddresses */
         ChooseAddresses: {
             /** Path */
@@ -495,6 +544,9 @@ export interface components {
         };
         /** DataSummary */
         DataSummary: {
+            /** Addresses Skipped */
+            addresses_skipped: boolean;
+            facts: components["schemas"]["ModelFacts"] | null;
             model: components["schemas"]["ModelSource"] | null;
             addresses: components["schemas"]["AddressSource"] | null;
             photos: components["schemas"]["PhotoSource"] | null;
@@ -604,6 +656,13 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Missing */
+        Missing: {
+            /** Count */
+            count: number;
+            /** Keys */
+            keys: string[];
+        };
         /** ModelChoice */
         ModelChoice: {
             /** Id */
@@ -612,6 +671,42 @@ export interface components {
             label: string;
             /** Problem */
             problem: string | null;
+        };
+        /**
+         * ModelFacts
+         * @description What the model brought, step by step, as the Data wizard says it (F2, and the OAK box sales and time).
+         */
+        ModelFacts: {
+            /** Parcels */
+            parcels: number;
+            /** Address Sample */
+            address_sample: string | null;
+            /** Location */
+            location: number | null;
+            /** Neighborhoods */
+            neighborhoods: number | null;
+            /** Neighborhood */
+            neighborhood: number | null;
+            /** Assessed */
+            assessed: number | null;
+            /** Characteristics */
+            characteristics: components["schemas"]["Characteristic"][];
+            /** Sales */
+            sales: number;
+            /** First Sale */
+            first_sale: string | null;
+            /** Last Sale */
+            last_sale: string | null;
+            /** Lowest Price */
+            lowest_price: number | null;
+            /** Highest Price */
+            highest_price: number | null;
+            /** Time Adjusted */
+            time_adjusted: boolean;
+            /** Time Median Pct */
+            time_median_pct: number | null;
+            /** Older More */
+            older_more: boolean | null;
         };
         /** ModelSource */
         ModelSource: {
@@ -636,6 +731,8 @@ export interface components {
              * Format: date-time
              */
             imported_at: string;
+            /** Address Column */
+            address_column: string | null;
         };
         /** NewProject */
         NewProject: {
@@ -694,6 +791,11 @@ export interface components {
         Rename: {
             /** Name */
             name: string;
+        };
+        /** Skip */
+        Skip: {
+            /** Skip */
+            skip: boolean;
         };
         /**
          * SlowClick
@@ -1368,6 +1470,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DataSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    skip_addresses_api_projects__project_id__data_addresses_skip_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Skip"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    missing_addresses_api_projects__project_id__data_addresses_missing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Missing"];
                 };
             };
             /** @description Validation Error */

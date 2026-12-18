@@ -1,7 +1,7 @@
 # OAK Shield: comparable-sales grids for assessors
 
 **Status:** v0.1 draft. The shell (step 1) and its installers and bundles (step 2) are built. Step 3, the Data
-wizard, is being agreed feature by feature (§5); a first, flat version of it is built. How the code is built:
+wizard, is being agreed feature by feature (§5); its OAK box path (F1, F2) is built. How the code is built:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## 1. Purpose
@@ -58,7 +58,7 @@ with photos, for the file.
 | 0 | Groundwork: these documents, the repository layout, the engine's tests passing on pandas 3 | done |
 | 1 | The copied shell opens a window: projects, settings, menus, self-test | done |
 | 2 | Distribution: bundled Python, launcher, Windows installer, Linux bundle, CI smoke tests, releases | done |
-| 3 | Data in: the Data wizard (§5), feature by feature. A first, flat version is built (OAK box, addresses, photos) | in part |
+| 3 | Data in: the Data wizard (§5), feature by feature. The OAK box path (F1, F2) is built; own files (F3 to F6) next | in part |
 | 4 | One parcel's grid: find the subject, run the engine, show the grid | |
 | 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | |
 | 6 | Map of the subject and comps | |
@@ -169,8 +169,9 @@ Asked, never estimated (D13). With OAK box it comes from the project: nothing to
   add up, parcels without an address) listed, never blocking. **Ready**: how many parcels grids can be made for, from
   how many sales. The last button, **Find a parcel ›**, leads out of Data to step 4.
 
-### Built so far (a first, flat version)
-Before the wizard was agreed, step 3 built a flat Data page (`data.py`, `ProjectData.tsx`): an OAK box / OpenAVMKit
-model brought in as a snapshot, an address file joined by key, and a photo folder (named by parcel key; the photos
-stay where they are, only their index is kept). Taking one off can be undone. The wizard reuses its reading,
-snapshot and checks.
+### Built so far
+- **F1 and F2**, with an OAK box project: the wizard frame, Overview, Model (the contributions and coefficients cards
+  shown disabled until F3), the parcel universe with an address column found in the project or an address file, Skip,
+  and See which. The sales record and the time adjustment come from the project and say so. Photos (a folder named
+  by parcel key, left where it is) and Review are as in F7, without its warnings for contributions.
+- **Next:** F3 to F6, the user's own files.
