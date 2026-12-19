@@ -16,7 +16,16 @@
     "save": "Save",
     "cancel": "Cancel",
     "folderLabel": "Folder",
-    "created": "Created {date}"
+    "created": "Created {date}",
+    "newTitle": "New project",
+    "create": "Create",
+    "loadTitle": "Import existing",
+    "load": "Load…",
+    "filter": "Find a project",
+    "noMatch": "No project’s name holds “{q}”.",
+    "counts": "{lists, plural, =0 {No protest lists yet} one {# protest list} other {# protest lists}}{lists, plural, =0 {} other { · {accounts, number} {accounts, plural, one {account} other {accounts}}}}",
+    "opened": "Opened {date}",
+    "more": "More for {name}"
   },
   "newProject": {
     "title": "New project",
@@ -161,26 +170,21 @@
   },
   "nav": {
     "label": "Where you are",
-    "projects": "Projects",
     "newProject": "New project",
-    "here": "here",
-    "allProjects": "All projects",
-    "projectsHere": "switch project",
-    "projectsSettings": "settings",
-    "whereKept": "Where projects are kept…",
     "settings": "Settings",
-    "map": "Map"
+    "map": "Map",
+    "home": "All projects",
+    "sub": "· {name}",
+    "setup": "Setup",
+    "present": "Present",
+    "presentNone": "Open a parcel's grid first"
   },
   "project": {
     "title": "{name} – OAK Shield",
     "loading": "Loading…",
     "serverError": "Something went wrong talking to OAK Shield.",
     "serverErrorRef": "Something went wrong talking to OAK Shield (error {ref}, in its log).",
-    "opening": "Opening the project",
-    "tabs": {
-      "grid": "Grid",
-      "data": "Data"
-    }
+    "opening": "Opening the project"
   },
   "failure": {
     "title": "Something went wrong in OAK Shield",
@@ -253,24 +257,12 @@
     "fromProject": "From your OAK box project",
     "nothingToDo": "Nothing to do here.",
     "step": {
-      "overview": "Overview",
       "model": "Model",
-      "parcels": "🌐 Parcel Universe",
-      "sales": "💰 Sales Record",
+      "parcels": "Parcels",
+      "sales": "Sales",
       "time": "Time adjustment",
       "rows": "Grid rows",
-      "photos": "Photos (optional)",
-      "review": "Review"
-    },
-    "overview": {
-      "title": "Your data",
-      "lede": "You’ll need:",
-      "model": "Your model",
-      "parcels": "The parcel universe",
-      "sales": "The sales record",
-      "time": "Time adjustment",
-      "photos": "Photos (optional)",
-      "start": "Start: Model ›"
+      "photos": "Photos"
     },
     "model": {
       "title": "Where is your model?",
@@ -427,9 +419,9 @@
     "modelValue": "Model value",
     "noModelValue": "none in the model",
     "noComps": "The engine found no comps for this parcel.",
-    "needModel": "Grids are made from your model. Bring it in on the Data tab first.",
-    "toData": "Go to Data ›",
-    "rows": "Change how rows are grouped",
+    "needModel": "Grids are made from your model. Set the model up first.",
+    "toData": "Setup ›",
+    "rows": "Rows…",
     "missing": "—",
     "groups": {
       "house": "House and lot",
@@ -476,5 +468,73 @@
       "layered_comps": "Layered comps",
       "assessor": "Assessor’s values"
     }
+  },
+  "setup": {
+    "first": "Set up this project",
+    "title": "Setup",
+    "firstLede": "One thing at a time. Each opens on its own and comes back here.",
+    "lede": "Everything the grids use. Change any part; the grids follow.",
+    "setUp": "Set up ›",
+    "change": "Change…",
+    "look": "Look…",
+    "locked": "After the model",
+    "optional": "Optional",
+    "notYet": "Not yet",
+    "of": "{n} of {all}",
+    "close": "Close",
+    "done": "Done",
+    "findParcel": "Find a parcel ›",
+    "groups": "{n, plural, one {# model group} other {# model groups}}: {names}",
+    "parcels": "{parcels, number} parcels · {address}",
+    "sales": "{sales, number} sales",
+    "rowsMany": "Set for each model group",
+    "photos": "{parcels, number} parcels, {sales, number} sales have a photo",
+    "toKnow": "To know: {group}"
+  },
+  "lists": {
+    "title": "Protest lists",
+    "list": "List",
+    "accounts": "Accounts",
+    "added": "Added",
+    "open": "Open ›",
+    "add": "Add a protest list…",
+    "about": "A list is a file of account IDs (CSV or Excel), from an agent’s filing or the county’s protest system. An account can be in several lists.",
+    "findAny": "Find any parcel",
+    "rename": "Rename…",
+    "remove": "Remove",
+    "removed": "Removed {name}.",
+    "more": "More for {name}",
+    "addTitle": "Add a protest list",
+    "file": "List file",
+    "chooseFile": "Choose a file…",
+    "reading": "Reading {name}",
+    "name": "Name",
+    "column": "Account ID column",
+    "rows": "{rows, number} rows",
+    "matches": "{matches, number} of its IDs are parcels in this project.",
+    "noMatches": "None of the IDs in {column} are parcels in this project.",
+    "bringIn": "Add the list",
+    "cancel": "Cancel",
+    "renameTitle": "Rename {name}",
+    "save": "Save",
+    "missing": "{n, plural, one {# ID in the file isn’t a parcel in this project} other {# IDs in the file aren’t parcels in this project}}: {ids}",
+    "filter": "Filter accounts",
+    "noneMatch": "No account matches.",
+    "pick": "Choose an account on the left.",
+    "back": "‹ Lists",
+    "count": "{n, plural, one {# account} other {# accounts}}"
+  },
+  "find": {
+    "title": "Which parcel?",
+    "recent": "Recently opened",
+    "clear": "Clear",
+    "any": "Any parcel",
+    "anyHint": "Address or parcel ID",
+    "home": "‹ Back"
+  },
+  "present": {
+    "leave": "Esc to leave",
+    "close": "Leave Present",
+    "label": "Present: {name}"
   }
 }

@@ -27,7 +27,7 @@ export function App() {
       <main className="content">
         {route.name === "home" && <HomeScreen />}
         {route.name === "new" && <NewProjectScreen />}
-        {route.name === "project" && <ProjectScreen projectId={route.id} />}
+        {route.name === "project" && <ProjectScreen projectId={route.id} view={route.view} />}
       </main>
       <SettingsDialog section={settings} onSection={setSettings} onClose={() => setSettings(null)} />
       <UndoToast />

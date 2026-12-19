@@ -45,13 +45,16 @@ with photos, for the file.
 - **D11 · Photos.** A comp or subject shows its photo when the project has one, with the photo's date. If there
   isn't one, it says so in a plain frame rather than leaving a gap.
 - **D12 · Model groups.** A project brings in one or more model groups, each with its own model and its own grid
-  rows. The Grid tab works in one group at a time and says which.
+  rows. Finding a parcel works in one group at a time and says which; a protest list's accounts can be in any.
 - **D13 · Bring your own model.** OAK Shield doesn't model, clean, enrich or estimate anything: that is what OAK box
   and OpenAVMKit are for. The user brings the model (its contributions, or later its coefficients) and says whether
   sale prices are time-adjusted. OAK box / OpenAVMKit is the easiest source, never a requirement.
-- **D14 · Data, one question at a time.** The Data page is a guided wizard, like OAK box's Data tab: a step list,
-  one question per page, Back and Next. A page with nothing to decide says what came in and moves on. Its features
-  are agreed one at a time, mocked first, and written in §5 before any code.
+- **D14 · Setup, one thing at a time.** A project's **Setup** is a checklist (model, parcels, sales, time
+  adjustment, grid rows, photos), each item with what it holds and a button that opens it in a dialog: one question,
+  Back and Next. The model comes first; the rest open once it's in. With everything in, the same page is the
+  project's settings. Its features are agreed one at a time, mocked first, and written in §5 before any code.
+- **D16 · Buttons look like buttons.** As OAK box's style guide: raised, bevelled, Windows 2000 buttons. Nothing is
+  a flat card that's clickable only by guessing.
 - **D15 · Trust the inputs.** No magic: the app shows every value as the model has it and adjusts every field the
   model uses. A 0 that means "unknown" in the county's files is shown as 0. Cleaning the data and presenting a sound
   model are the assessor's job (D13).
@@ -83,21 +86,22 @@ with photos, for the file.
   show a parcel's sale history later, is undecided.
 - **Currency.** Grids show dollars; a project has no currency of its own yet.
 
-## 5. Data in: the Data wizard, feature by feature
+## 5. Data in: Setup, feature by feature
 
 Agreed one small feature at a time (D14). Mockups of each are kept with the pull request that builds it.
 
-**Steps:** ◆ Overview · 1 Model · 2 Parcels · 3 Sales · 4 Time adjustment · 5 Grid rows (G4, §6) · 6 Photos
-(optional) · 7 Review. With
-an OAK box project, Parcels, Sales and Time adjustment fill themselves: the user reads each and presses Next.
+**Items:** 1 Model · 2 Parcels · 3 Sales · 4 Time adjustment · 5 Grid rows (G4, §6) · 6 Photos (optional). Each row
+of the checklist has its mark (✓ done, ! to look at, its number if not yet), its name, what it holds in a line, and a
+button: **Set up ›** (the next to do, in blue), **Change…**, or **Look…** for what comes from the project. Each item's
+dialog has Back and **Next: …** to the next item; the last says **Done**. With an OAK box project, Parcels, Sales and
+Time adjustment fill themselves: the user reads each and presses Next. (Until 2026-12 this was a wizard with an
+Overview and a Review page; the checklist replaced both.)
 
 **Later, not in these features:** a regression's coefficient table as a model (its own screen: each term's column,
 its transform, linear or log); a monthly time index from a file.
 
-### F1. Overview and Model
-- **Overview** (where a new project opens): no decisions. A grid adjusts each sale with your valuation model; OAK
-  Shield doesn't build models or clean data. What's needed: the model, parcels, sales, time adjustment, photos
-  (optional). **Start: Model ›**.
+### F1. Model
+- A new project opens on Setup, its title *Set up this project*, Model's **Set up ›** first.
 - **Model** asks one question, *Where is your model?*, as three choices, each its name only: **An OAK box project or
   OpenAVMKit locality** (a folder whose models have been run; it brings parcels, sales, addresses and time
   adjustment with it), **A contributions file** (F3) and **A regression's coefficients** (both disabled until built).
@@ -165,30 +169,42 @@ Asked, never estimated (D13). With OAK box it comes from the project: nothing to
 - **A column chosen** is checked for sense and the page says how: how far above the price it is, and that older sales
   are adjusted more than newer ones. A column that fails is a warning, not a stop.
 
-### F7. Photos and Review
+### F7. Photos, and what to know
 - **Photos (optional):** a folder of photos named by parcel ID, as built: they stay where they are, and the page says
   how many parcels and sales have one. Skipping is the default.
-- **Review:** everything on one page, each line with **Change** back to its step; warnings (contributions that don't
-  add up, parcels without an address) listed, never blocking. **Ready**: how many parcels grids can be made for, from
-  how many sales. The last button, **Find a parcel ›**, leads out of Data to step 4.
+- **Under the checklist:** the engine's warnings (contributions that don't add up, parcels without an address),
+  never blocking, per model group. **Find a parcel ›** leads to the project's home; it's off only while the engine
+  finds a problem that stops grids.
 
 ### Built so far
-- **F1 and F2**, with an OAK box project: the wizard frame, Overview, Model (the contributions and coefficients cards
+- **F1 and F2**, with an OAK box project: Model (the contributions and coefficients cards
   shown disabled until F3), the parcel universe with an address column found in the project or an address file, Skip,
   and See which. The sales record and the time adjustment come from the project and say so. Photos (a folder named
-  by parcel key, left where it is) and Review are as in F7, without its warnings for contributions.
+  by parcel key, left where it is) and the notes under the checklist are as in F7, without warnings for
+  contributions.
 - **Next:** F3 to F6, the user's own files.
 
 ## 6. One parcel's grid
 
 Mocked from a real grid (a parcel in the test county), then agreed. Every value is as the model has it (D15).
 
-### G1. The Grid tab
-A project is two folder tabs, **Grid** and **Data**. Which one it opens on is decided once, when the project's data
-is first in: Grid if there's a model, else Data. After that only the user changes tabs (bringing a model in doesn't);
-the tab open is kept for the session. Review's **Find a parcel ›** opens Grid. Without a model, Grid says so and
-leads to Data. With several model groups, a **Model group** dropdown above the grid picks the one worked in; each
-group keeps its own parcel open.
+### G0. The projects page
+Two oak boards at the top, each holding a white card: **New project** with a blue **Create**, and **Import existing**
+with **Load…** (a project folder from elsewhere, say a colleague's on a shared drive, opened where it is). Under them,
+on oak, the **Projects**: each its name, *N protest lists · M accounts* (or *No protest lists yet*), the day it was
+last opened (or made) and **Open**; a **⋯** button holds Show in folder and Delete. The most recently opened first.
+With more than ten, a box filters them by name.
+
+### G1. In a project
+The lid says where you are: ⌂ (all projects) and ⚙ at its left, the plate with the project's name (and the protest
+list open), and **Setup** and **Present** at its right. No tabs. Each view has its own address, so Back works:
+- **Home.** With protest lists, the lists (§7). Without, the big question **Which parcel?** (G2), with a **Model
+  group** dropdown when there are several, the parcels opened lately on this computer (with **Clear**), and **Add a
+  protest list…**. Lists are optional.
+- **A parcel's grid** (G3), with an **Any parcel** box over it to open another.
+- **Setup** (D14, §5). A project without a model opens there.
+- **Present:** the grid open, alone across the window in larger type, parcel IDs shown, the comps' adjusted range and
+  the model value pinned along the bottom. **Esc** (or its button) leaves. Off until a parcel's grid is open.
 
 ### G2. Find a parcel
 One box: *Type an address or parcel ID* (a parcel ID only when the project has no addresses). Matches show as it's
@@ -197,8 +213,8 @@ it, addresses that start with it, then addresses holding every word typed. Each 
 neighborhood and model value; the first 8 are listed and the page says how many match. Enter opens the first.
 
 ### G3. The grid
-- **Its title:** the subject's address, parcel ID and neighborhood; **Change how rows are grouped** (to G4) and
-  **Change parcel**.
+- **Its title:** the subject's address, parcel ID and neighborhood (*101 Drake Ct #1018 · neighborhood 1001*); the
+  **Any parcel** box and **Rows…** (Setup's Grid rows, G4).
 - **Columns:** the subject, then the engine's comps (4 by default), newest sale first. Each with its photo (or a plain
   "No photo" frame, D11), address and parcel ID.
 - **Rows:** distance; sale date; sale price; then, when the project's prices are adjusted for time, the time
@@ -210,7 +226,7 @@ neighborhood and model value; the first 8 are listed and the page says how many 
 
 ### G4. How the rows are grouped
 Every field the model uses gets an adjustment, so every one is in the grid (47 in the test county). The user groups
-them in the Data wizard's **Grid rows** step, per model group; the app only suggests.
+them in Setup's **Grid rows** item, per model group; the app only suggests.
 - **The suggestion,** from the fields' names: **House and lot** (one row each) and **Location and surroundings**
   (spatial lags, proximities, census, elevation, slope, coordinates, lot geometry: one row, summed). The page says
   it's a suggestion. Suggested names, field names and model names come from the wording catalog, so a saved group
@@ -221,7 +237,21 @@ them in the Data wizard's **Grid rows** step, per model group; the app only sugg
 - **Kept in step with the model:** a field the model no longer has is dropped; a new one goes where the suggestion
   puts it. No field is ever left out of the grid.
 
+## 7. Protest lists
+
+In Texas an agent can protest hundreds or thousands of accounts at once; a list keeps them together. A list is a file
+of account IDs (CSV or Excel) from the agent's filing or the county's protest system. There is no status to track
+(heard, settled…) yet: we wait for feedback.
+- **Adding one:** **Add a protest list…**, choose the file. The column whose IDs match the most parcels (in any model
+  group, `0030` matching `30`) is chosen; the user can pick another. It says how many match, and the list's name
+  starts as the file's. The file's order is kept, repeats dropped; IDs that aren't parcels are kept aside and shown.
+- **The lists:** each its name, its file, how many accounts, the day added and **Open ›**; **⋯** holds Rename… and
+  Remove (undone from the toast). An account can be in several lists. **Any parcel** finds one outside them.
+- **A list open:** its accounts down the left (address and ID), filtered by what's typed; the chosen account's grid
+  on the right with **Any parcel** and **Rows…**. Each account's grid is in its own model group.
+
 ### Later
-Swapping or pinning comps, overrides, and a walk-through are the presentation view (step 5); the map is step 6;
+"New project from this one" (its setup copied), and copying photos into the project so its folder works on another
+computer, were offered with the redesign and are still to do. Swapping or pinning comps, overrides, and a walk-through are the presentation view (step 5); the map is step 6;
 printing step 7; the engine's settings (how many comps, filters, ranking) are the Advanced panel (step 8).
 

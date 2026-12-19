@@ -242,7 +242,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/Project"
+          "$ref": "#/components/schemas/ProjectEntry"
          },
          "type": "array",
          "title": "Response List Projects Api Projects Get"
@@ -260,6 +260,45 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/NewProject"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Project"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/load": {
+   "post": {
+    "summary": "Load Existing",
+    "description": "A project folder from elsewhere, added to the list and opened where it is.",
+    "operationId": "load_existing_api_projects_load_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Folder"
        }
       }
      },
@@ -378,6 +417,44 @@
    "delete": {
     "summary": "Delete Project",
     "operationId": "delete_project_api_projects__project_id__delete",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/opened": {
+   "post": {
+    "summary": "Opened",
+    "description": "The project was opened: the list of projects puts it first.",
+    "operationId": "opened_api_projects__project_id__opened_post",
     "parameters": [
      {
       "name": "project_id",
@@ -1316,10 +1393,399 @@
      }
     }
    }
+  },
+  "/api/projects/{project_id}/lists": {
+   "get": {
+    "summary": "Get Lists",
+    "operationId": "get_lists_api_projects__project_id__lists_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ListEntry"
+         },
+         "title": "Response Get Lists Api Projects  Project Id  Lists Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Add List",
+    "operationId": "add_list_api_projects__project_id__lists_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddList"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ListEntry"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/lists/inspect": {
+   "post": {
+    "summary": "Inspect List",
+    "description": "A table's columns, and the one that most likely holds the account IDs.",
+    "operationId": "inspect_list_api_projects__project_id__lists_inspect_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/File"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ListFile"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/lists/{list_id}": {
+   "get": {
+    "summary": "Get List",
+    "operationId": "get_list_api_projects__project_id__lists__list_id__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "List Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ListView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "summary": "Rename List",
+    "operationId": "rename_list_api_projects__project_id__lists__list_id__patch",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "List Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Name"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ListEntry"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Remove List",
+    "operationId": "remove_list_api_projects__project_id__lists__list_id__delete",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "List Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/lists/{list_id}/restore": {
+   "post": {
+    "summary": "Restore List",
+    "operationId": "restore_list_api_projects__project_id__lists__list_id__restore_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "List Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ListEntry"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
   "schemas": {
+   "Account": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "group": {
+      "type": "string",
+      "title": "Group"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "group",
+     "address"
+    ],
+    "title": "Account"
+   },
+   "AddList": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "key_column": {
+      "type": "string",
+      "title": "Key Column"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "name",
+     "key_column"
+    ],
+    "title": "AddList"
+   },
    "AddressSource": {
     "properties": {
      "path": {
@@ -2242,6 +2708,122 @@
     ],
     "title": "Issue"
    },
+   "ListEntry": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "added": {
+      "type": "string",
+      "format": "date",
+      "title": "Added"
+     },
+     "accounts": {
+      "type": "integer",
+      "title": "Accounts"
+     },
+     "missing": {
+      "type": "integer",
+      "title": "Missing"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "filename",
+     "added",
+     "accounts",
+     "missing"
+    ],
+    "title": "ListEntry"
+   },
+   "ListFile": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "columns": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Columns"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     },
+     "key_column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Key Column"
+     },
+     "matches": {
+      "type": "integer",
+      "title": "Matches"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "filename",
+     "columns",
+     "rows",
+     "key_column",
+     "matches"
+    ],
+    "title": "ListFile",
+    "description": "A table of account IDs, before it's brought in: its columns, and the one most of whose values are parcels."
+   },
+   "ListView": {
+    "properties": {
+     "list": {
+      "$ref": "#/components/schemas/ListEntry"
+     },
+     "accounts": {
+      "items": {
+       "$ref": "#/components/schemas/Account"
+      },
+      "type": "array",
+      "title": "Accounts"
+     },
+     "missing": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Missing"
+     }
+    },
+    "type": "object",
+    "required": [
+     "list",
+     "accounts",
+     "missing"
+    ],
+    "title": "ListView"
+   },
    "LogInfo": {
     "properties": {
      "folder": {
@@ -2603,6 +3185,19 @@
     ],
     "title": "ModelSource"
    },
+   "Name": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "Name"
+   },
    "NewProject": {
     "properties": {
      "name": {
@@ -2706,6 +3301,64 @@
      "created_at"
     ],
     "title": "Project"
+   },
+   "ProjectEntry": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "revision": {
+      "type": "integer",
+      "title": "Revision",
+      "description": "Counts saved changes: a newer answer has a higher one.",
+      "default": 0
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "opened": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Opened",
+      "description": "When it was last opened on this computer; None: never."
+     },
+     "lists": {
+      "type": "integer",
+      "title": "Lists",
+      "description": "How many protest lists it has."
+     },
+     "accounts": {
+      "type": "integer",
+      "title": "Accounts",
+      "description": "How many parcels are in one or more of its lists."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "revision",
+     "created_at",
+     "opened",
+     "lists",
+     "accounts"
+    ],
+    "title": "ProjectEntry",
+    "description": "A project as the list of projects shows it."
    },
    "Readiness": {
     "properties": {

@@ -1,226 +1,238 @@
-/** The Grid tab (SPEC §6): in one of the project's model groups (D12), find a parcel by its address or ID, then its
- * grid: the subject and its comps, each adjustment in the rows the user grouped (G4), and the comps' adjusted range
- * beside the model's value. Values are shown as the model has them (D15). */
-import { useState } from "react";
-import { Button, Input, Label, SearchField } from "react-aria-components";
-import type { DataSummary } from "../api/data";
+/** A parcel's grid (SPEC §6): find a parcel in a model group by its address or ID (D12), then its grid: the subject
+ * and its comps, each adjustment in the rows the user grouped (G4), and the comps' adjusted range beside the model's
+ * value. Present shows the same grid across the window, in larger type. Values are shown as the model has them (D15). */
+import { useEffect, useState } from "react";
+import {
+  Button,
+  Dialog,
+  Heading,
+  Input,
+  Label,
+  Modal,
+  ModalOverlay,
+  SearchField,
+} from "react-aria-components";
 import { type Grid, type GridGroup, type GridRow, useFind, useFindNow, useGrid } from "../api/grids";
 import { SmallButton } from "../components/Buttons";
-import { Choice } from "../components/Form";
 import { Waiting } from "../components/Waiting";
 import { fieldValue, money, num, signedWhole } from "../lib/format";
-import { useModelGroup } from "../lib/groups";
+import { rememberParcel } from "../lib/recent";
 import { say, t } from "../wording";
-import type { Key as StepKey } from "./DataWizard";
 
 const g = t.grid;
 const CURRENCY = "USD";
 
-export function GridTab({
-  projectId,
-  summary,
-  toData,
-}: {
-  projectId: string;
-  summary: DataSummary;
-  toData: (step?: StepKey) => void;
-}) {
-  const [group, setGroup] = useModelGroup(projectId, summary);
-  const current = summary.groups.find((x) => x.model.model_group === group);
-  if (!group || !current)
-    return (
-      <div className="grid-tab">
-        <p>{g.needModel}</p>
-        <Button className="button button-primary" onPress={() => toData()}>
-          {g.toData}
-        </Button>
-      </div>
-    );
-  return (
-    <div className="grid-tab">
-      {summary.groups.length > 1 && (
-        <div className="grid-group">
-          <Choice
-            label={g.group}
-            value={group}
-            options={summary.groups.map((x) => [x.model.model_group, x.model.group_label] as const)}
-            onChange={setGroup}
-          />
-        </div>
-      )}
-      <InGroup
-        key={group}
-        projectId={projectId}
-        group={group}
-        byIdOnly={!current.with_address?.parcels}
-        onRows={() => toData("rows")}
-      />
-    </div>
-  );
-}
-
-/** One model group's search and grid. The parcel open is kept for the session, per group. */
-function InGroup({
-  projectId,
-  group,
-  byIdOnly,
-  onRows,
-}: {
-  projectId: string;
-  group: string;
-  byIdOnly: boolean;
-  onRows: () => void;
-}) {
-  const store = `oakshield.grid.parcel.${projectId}.${group}`;
-  const [parcel, setParcel] = useState<string | null>(() => sessionStorage.getItem(store));
-  const choose = (key: string | null) => {
-    if (key) sessionStorage.setItem(store, key);
-    else sessionStorage.removeItem(store);
-    setParcel(key);
-  };
-  return parcel === null ? (
-    <FindParcel projectId={projectId} group={group} byIdOnly={byIdOnly} onChoose={choose} />
-  ) : (
-    <ParcelGrid
-      projectId={projectId}
-      group={group}
-      parcel={parcel}
-      onChange={() => choose(null)}
-      onRows={onRows}
-    />
-  );
-}
-
 // ---------- G2. Find a parcel ----------
 
-function FindParcel({
+/** A search for a parcel: "big", the project's home question, its matches in a table under it; "bar", a small box
+ * over a grid, its matches dropped down under it. Enter opens the first match. */
+export function FindParcel({
   projectId,
   group,
   byIdOnly,
   onChoose,
+  size = "big",
 }: {
   projectId: string;
   group: string;
   byIdOnly: boolean;
   onChoose: (key: string) => void;
+  size?: "big" | "bar";
 }) {
   const [q, setQ] = useState("");
   const found = useFind(projectId, group, q);
   const list = q.trim() ? found.data : undefined;
   const findNow = useFindNow(projectId, group);
+  const choose = (key: string) => {
+    setQ("");
+    onChoose(key);
+  };
+  const big = size === "big";
   return (
-    <div className="grid-find">
+    <div className={big ? "grid-find" : "find-bar"}>
       <SearchField
-        className="field grid-search"
+        className={big ? "field grid-search" : "field find-bar-field"}
         value={q}
         onChange={setQ}
         onSubmit={async () => {
           // Enter opens the first match, as soon as the matches for what's typed are in.
           if (!q.trim()) return;
           const first = (await findNow(q)).matches[0];
-          if (first) onChoose(first.key);
+          if (first) choose(first.key);
         }}
-        autoFocus
+        autoFocus={big}
       >
-        <Label className="field-label">{g.find}</Label>
-        <Input placeholder={byIdOnly ? g.findHintId : g.findHint} />
+        <Label className={big ? "field-label" : "visually-hidden"}>{big ? g.find : t.find.any}</Label>
+        <Input placeholder={big ? (byIdOnly ? g.findHintId : g.findHint) : t.find.any} />
       </SearchField>
       {found.error && <p className="error">{found.error.message}</p>}
-      {list &&
-        (list.total === 0 ? (
-          <p className="data-note">{g.none({ q: q.trim() })}</p>
-        ) : (
-          <>
-            <p className="data-note" aria-live="polite">
-              {list.total > list.matches.length
-                ? g.matchesSome({ total: list.total, q: q.trim(), n: list.matches.length })
-                : g.matches({ total: list.total, q: q.trim() })}
-            </p>
-            <table className="tbl grid-matches">
-              <thead>
-                <tr>
-                  <th>{g.address}</th>
-                  <th>{g.parcel}</th>
-                  <th>{g.neighborhood}</th>
-                  <th className="num">{g.value}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.matches.map((m) => (
-                  <tr key={m.key}>
-                    <td>
-                      <Button className="grid-pick" onPress={() => onChoose(m.key)}>
-                        {m.address ?? <span className="grid-muted">{g.noAddress}</span>}
-                      </Button>
-                    </td>
-                    <td>{m.key}</td>
-                    <td>{m.neighborhood ?? g.missing}</td>
-                    <td className="num">{money(m.value, CURRENCY)}</td>
+      {list && (
+        <div className={big ? "find-matches" : "find-drop"}>
+          {list.total === 0 ? (
+            <p className="data-note">{g.none({ q: q.trim() })}</p>
+          ) : (
+            <>
+              <p className="data-note" aria-live="polite">
+                {list.total > list.matches.length
+                  ? g.matchesSome({ total: list.total, q: q.trim(), n: list.matches.length })
+                  : g.matches({ total: list.total, q: q.trim() })}
+              </p>
+              <table className="tbl grid-matches">
+                <thead>
+                  <tr>
+                    <th>{g.address}</th>
+                    <th>{g.parcel}</th>
+                    <th>{g.neighborhood}</th>
+                    <th className="num">{g.value}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </>
-        ))}
+                </thead>
+                <tbody>
+                  {(big ? list.matches : list.matches.slice(0, 8)).map((m) => (
+                    <tr key={m.key}>
+                      <td>
+                        <Button className="grid-pick" onPress={() => choose(m.key)}>
+                          {m.address ?? <span className="grid-muted">{g.noAddress}</span>}
+                        </Button>
+                      </td>
+                      <td>{m.key}</td>
+                      <td>{m.neighborhood ?? g.missing}</td>
+                      <td className="num">{money(m.value, CURRENCY)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 // ---------- G3. The grid ----------
 
-function ParcelGrid({
+/** "101 Drake Ct #1018 · neighborhood 1001" */
+function Title({ grid }: { grid: Grid }) {
+  return (
+    <>
+      {grid.subject.address ?? grid.subject.key}{" "}
+      <span className="grid-muted">
+        {grid.neighborhood
+          ? g.idInHood({ key: grid.subject.key, n: grid.neighborhood })
+          : g.id({ key: grid.subject.key })}
+      </span>
+    </>
+  );
+}
+
+/** The comps' adjusted range and the model's value. */
+function Sum({ grid }: { grid: Grid }) {
+  return (
+    <div className="grid-sum">
+      {grid.lowest !== null && grid.highest !== null && (
+        <div className="grid-sum-item">
+          <span className="grid-muted">{g.range({ n: grid.comps.length })}</span>
+          <b>{g.rangeValue({ low: money(grid.lowest, CURRENCY), high: money(grid.highest, CURRENCY) })}</b>
+        </div>
+      )}
+      <div className="grid-sum-item">
+        <span className="grid-muted">{g.modelValue}</span>
+        <b>{grid.model_value === null ? g.noModelValue : money(grid.model_value, CURRENCY)}</b>
+      </div>
+    </div>
+  );
+}
+
+export function ParcelGrid({
   projectId,
   group,
   parcel,
-  onChange,
   onRows,
+  tools,
 }: {
   projectId: string;
   group: string;
   parcel: string;
-  onChange: () => void;
   onRows: () => void;
+  /** More in the title bar, before Rows… (an Any parcel search). */
+  tools?: React.ReactNode;
 }) {
   const grid = useGrid(projectId, group, parcel);
-  if (grid.isPending) return <Waiting doing={g.making({ name: parcel })} />;
-  if (grid.error || !grid.data)
-    return (
-      <div className="grid-find">
-        <p className="error">{grid.error?.message}</p>
-        <SmallButton onPress={onChange}>{g.change}</SmallButton>
-      </div>
-    );
   const d = grid.data;
+  useEffect(() => {
+    if (d)
+      rememberParcel(projectId, {
+        group,
+        key: d.subject.key,
+        address: d.subject.address,
+        neighborhood: d.neighborhood,
+        value: d.model_value,
+      });
+  }, [d, projectId, group]);
   return (
     <div className="grid-view">
       <header className="grid-title">
-        <h2>
-          {d.subject.address ?? d.subject.key}{" "}
-          <span className="grid-muted">
-            {d.neighborhood
-              ? g.idInHood({ key: d.subject.key, n: d.neighborhood })
-              : g.id({ key: d.subject.key })}
-          </span>
-        </h2>
+        <h2>{d ? <Title grid={d} /> : parcel}</h2>
         <span className="wiz-grow" />
+        {tools}
         <SmallButton onPress={onRows}>{g.rows}</SmallButton>
-        <SmallButton onPress={onChange}>{g.change}</SmallButton>
       </header>
-      {d.comps.length === 0 ? <p>{g.noComps}</p> : <GridTable projectId={projectId} grid={d} />}
-      {!d.time_adjusted && <p className="data-note">{g.asSold}</p>}
-      <div className="grid-sum">
-        {d.lowest !== null && d.highest !== null && (
-          <div className="grid-sum-item">
-            <span className="grid-muted">{g.range({ n: d.comps.length })}</span>
-            <b>{g.rangeValue({ low: money(d.lowest, CURRENCY), high: money(d.highest, CURRENCY) })}</b>
-          </div>
-        )}
-        <div className="grid-sum-item">
-          <span className="grid-muted">{g.modelValue}</span>
-          <b>{d.model_value === null ? g.noModelValue : money(d.model_value, CURRENCY)}</b>
-        </div>
-      </div>
+      {grid.isPending ? (
+        <Waiting doing={g.making({ name: parcel })} />
+      ) : !d ? (
+        <p className="error">{grid.error?.message}</p>
+      ) : (
+        <>
+          {d.comps.length === 0 ? <p>{g.noComps}</p> : <GridTable projectId={projectId} grid={d} />}
+          {!d.time_adjusted && <p className="data-note">{g.asSold}</p>}
+          <Sum grid={d} />
+        </>
+      )}
     </div>
+  );
+}
+
+/** Present: the grid alone across the window, for the homeowner and the board; Esc leaves. */
+export function Present({
+  projectId,
+  group,
+  parcel,
+  onClose,
+}: {
+  projectId: string;
+  group: string;
+  parcel: string;
+  onClose: () => void;
+}) {
+  const grid = useGrid(projectId, group, parcel);
+  const d = grid.data;
+  return (
+    <ModalOverlay className="present-overlay" isOpen isDismissable onOpenChange={(o) => !o && onClose()}>
+      <Modal className="present">
+        <Dialog className="present-body" aria-label={t.present.label({ name: d?.subject.address ?? parcel })}>
+          <header className="present-title">
+            <Heading slot="title">{d ? <Title grid={d} /> : parcel}</Heading>
+            <span className="wiz-grow" />
+            <Button className="button button-small" onPress={onClose}>
+              {t.present.leave}
+            </Button>
+          </header>
+          {grid.isPending ? (
+            <Waiting doing={g.making({ name: parcel })} />
+          ) : !d ? (
+            <p className="error">{grid.error?.message}</p>
+          ) : (
+            <>
+              {d.comps.length === 0 ? <p>{g.noComps}</p> : <GridTable projectId={projectId} grid={d} />}
+              {!d.time_adjusted && <p className="data-note">{g.asSold}</p>}
+              <div className="present-sum">
+                <Sum grid={d} />
+              </div>
+            </>
+          )}
+        </Dialog>
+      </Modal>
+    </ModalOverlay>
   );
 }
 
