@@ -74,6 +74,7 @@ Other entry points:
 
 ```python
 engine.grid(subject, user_comp="10295521")        # pin a hand-picked comp
+engine.grid(subject, comps=["10295521", "10297718"])  # exactly these comps, in order (say, from g.bench)
 engine.grid(subject, config={"ranking": {...}})   # per-call config, merged over the engine's
 engine.candidates(subject)                        # just the peeled pool + trace
 engine.adjustments(subject, comp_keys)            # rates over a pool you choose

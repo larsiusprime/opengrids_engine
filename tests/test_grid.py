@@ -152,6 +152,31 @@ def test_pinned_comp(engine, sold_subject, ds):
         assert len(pinned) == 1 and pinned[0]["key"] == far
 
 
+def test_bench_holds_the_grid(engine, sold_subject):
+    g = engine.grid(sold_subject)
+    keys = [b["key"] for b in g.bench]
+    assert len(keys) == len(set(keys)) > len(g.comps)
+    assert {c["key"] for c in g.comps} <= set(keys)
+    for b in g.bench:
+        assert b["final_price"] == pytest.approx(b["sale_price_time_adj"] + b["total_adj"])
+
+
+def test_hand_picked_comps(engine, sold_subject, ds):
+    g = engine.grid(sold_subject)
+    spare = [b["key"] for b in g.bench if b["key"] not in {c["key"] for c in g.comps}]
+    far = ds.sales[ds.sales["district"] != g.subject["district"]]["key"].iloc[0]
+    picked = [spare[0], g.comps[0]["key"], far, "no such parcel"]
+    h = engine.grid(sold_subject, comps=picked)
+    assert [c["key"] for c in h.comps] == picked[:3]
+    # the same rates, the same bench: only which comps are shown changed
+    assert h.unit_adjs == g.unit_adjs
+    assert [b["key"] for b in h.bench] == [b["key"] for b in g.bench]
+    same = next(c for c in h.comps if c["key"] == g.comps[0]["key"])
+    assert same["final_price"] == pytest.approx(g.comps[0]["final_price"])
+    assert h.comps[2]["distance_miles"] is not None and h.comps[2]["distance_miles"] > 0
+    assert engine.grid(sold_subject, comps=[]).comps == []
+
+
 def test_size_config(engine, sold_subject):
     g = engine.grid(sold_subject, config={"grid": {"size": 6}})
     assert len(g.comps) == 6
