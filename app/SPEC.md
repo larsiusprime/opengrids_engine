@@ -62,6 +62,11 @@ with photos, for the file.
   bar and the buttons at its foot stay in view, and only the sheet between them scrolls.
 - **D18 · No extra icons.** Words only, on buttons and in menus, unless an icon is asked for. An icon stands alone
   only where there's no room for words (⌂, ⚙, ⋯).
+- **D20 · Labels, not paragraphs.** Short, plain labels and headers. Anything longer goes in a tooltip on hover
+  (`Tip`, `TipOn`), not in text on the page.
+- **D21 · Who changes what.** The analyst sets the rules in Setup, for each model group (comp rules, field
+  directions, fixed rates). The defender picks only which comps to show: swap from the reserve list, add the owner's
+  comp, reorder, remove. A grid changed by hand says so. Setup is the analyst's by convention; no enforced roles.
 - **D15 · Trust the inputs.** No magic: the app shows every value as the model has it and adjusts every field the
   model uses. A 0 that means "unknown" in the county's files is shown as 0. Cleaning the data and presenting a sound
   model are the assessor's job (D13).
@@ -83,6 +88,13 @@ with photos, for the file.
 | 10 | Batch grids | |
 
 ## 4. Open items
+
+- **Defense workflow (D21), mocked, not built.** Setup gets a **Comp rules** item per model group (search and
+  widening limits, comps shown, ranking, net adjustment cap, Advanced closed). Grid rows gains Direction and Fixed
+  rate per field. The grid gains **Owner's comp…** (a core feature: owners and agents bring their own sales all the
+  time), a ⋯ menu per comp (Swap…, Move left, Move right, Remove), and a "by hand" mark with Reset.
+- **Saving prep.** Whether a prepared grid is saved per account and reopens that way at the hearing: worth trying.
+- **Cost of sale.** Tabled.
 
 - **Choosing comps.** Ranking by smallest total adjustment (the fallback when there's no model value for the subject,
   F3c) can choose a comp priced far from the subject. Whether

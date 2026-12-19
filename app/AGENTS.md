@@ -51,6 +51,8 @@ OpenAVMKit's and OAK box's output files.
   `.tbl` tables, `.pill`, `Callout`, `Tip`, `Val`, `MultiPick` and `Seg`. Take colours from the `:root` tokens or
   `lib/colours.ts`, never as hex in a rule. Tables use the width they're given; everything else is as wide as its
   content; no widget runs past its box.
+- **Labels, not paragraphs (SPEC D20).** Short labels and headers; explanations go in a hover tooltip, not text on
+  the page.
 - **A box of choices saves when it closes**, once, and only if something changed.
 - **Values from the user's files can be any length:** show them through `Val` or `short()`, never let one size a
   table or a dialog.
