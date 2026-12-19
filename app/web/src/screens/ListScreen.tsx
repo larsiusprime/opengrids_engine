@@ -73,6 +73,7 @@ export function ListScreen({
               >
                 <span className="list-addr">{a.address ?? a.key}</span>
                 <span className="grid-muted">{t.grid.id({ key: a.key })}</span>
+                {a.edited && <span className="grid-tag list-edited">{t.lists.edited}</span>}
               </ListBoxItem>
             ))}
           </ListBox>

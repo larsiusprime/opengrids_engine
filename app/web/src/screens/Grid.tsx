@@ -13,11 +13,13 @@ import {
   SearchField,
 } from "react-aria-components";
 import { type Grid, type GridGroup, type GridRow, useFind, useFindNow, useGrid } from "../api/grids";
-import { SmallButton } from "../components/Buttons";
+import { MoreMenu, SmallButton } from "../components/Buttons";
+import { TipOn } from "../components/Tip";
 import { Waiting } from "../components/Waiting";
 import { fieldValue, money, num, signedWhole } from "../lib/format";
 import { rememberParcel } from "../lib/recent";
 import { say, t } from "../wording";
+import { type Action, Edited, searchTip, useEdit } from "./Defend";
 
 const g = t.grid;
 const CURRENCY = "USD";
@@ -111,16 +113,21 @@ export function FindParcel({
 
 // ---------- G3. The grid ----------
 
-/** "101 Drake Ct #1018 · neighborhood 1001" */
-function Title({ grid }: { grid: Grid }) {
+/** "101 Drake Ct #1018 · neighborhood 1001"; with `search`, how the comps were found on hover. */
+function Title({ grid, search = false }: { grid: Grid; search?: boolean }) {
+  const where = grid.neighborhood
+    ? g.idInHood({ key: grid.subject.key, n: grid.neighborhood })
+    : g.id({ key: grid.subject.key });
   return (
     <>
       {grid.subject.address ?? grid.subject.key}{" "}
-      <span className="grid-muted">
-        {grid.neighborhood
-          ? g.idInHood({ key: grid.subject.key, n: grid.neighborhood })
-          : g.id({ key: grid.subject.key })}
-      </span>
+      {search ? (
+        <TipOn text={searchTip(grid.search)} className="tip-target grid-muted">
+          <span className="rules-hint">{where}</span>
+        </TipOn>
+      ) : (
+        <span className="grid-muted">{where}</span>
+      )}
     </>
   );
 }
@@ -169,25 +176,60 @@ export function ParcelGrid({
         value: d.model_value,
       });
   }, [d, projectId, group]);
+  if (d) return <Ready projectId={projectId} group={group} grid={d} onRows={onRows} tools={tools} />;
   return (
     <div className="grid-view">
       <header className="grid-title">
-        <h2>{d ? <Title grid={d} /> : parcel}</h2>
+        <h2>{parcel}</h2>
         <span className="wiz-grow" />
         {tools}
         <SmallButton onPress={onRows}>{g.rows}</SmallButton>
       </header>
       {grid.isPending ? (
         <Waiting doing={g.making({ name: parcel })} />
-      ) : !d ? (
-        <p className="error">{grid.error?.message}</p>
       ) : (
-        <>
-          {d.comps.length === 0 ? <p>{g.noComps}</p> : <GridTable projectId={projectId} grid={d} />}
-          {!d.time_adjusted && <p className="data-note">{g.asSold}</p>}
-          <Sum grid={d} />
-        </>
+        <p className="error">{grid.error?.message}</p>
       )}
+    </div>
+  );
+}
+
+/** A grid to prepare: its comps can be swapped, moved, removed, and the owner's added (D21). */
+function Ready({
+  projectId,
+  group,
+  grid,
+  onRows,
+  tools,
+}: {
+  projectId: string;
+  group: string;
+  grid: Grid;
+  onRows: () => void;
+  tools?: React.ReactNode;
+}) {
+  const edit = useEdit(projectId, group, grid);
+  return (
+    <div className="grid-view">
+      <header className="grid-title">
+        <h2>
+          <Title grid={grid} search />
+        </h2>
+        <span className="wiz-grow" />
+        {tools}
+        <SmallButton onPress={edit.openOwner}>{t.defend.ownerComp}</SmallButton>
+        <SmallButton onPress={onRows}>{g.rows}</SmallButton>
+      </header>
+      {grid.edited && <Edited grid={grid} onReset={edit.reset} />}
+      {edit.error && <p className="error">{edit.error.message}</p>}
+      {grid.comps.length === 0 ? (
+        <p>{g.noComps}</p>
+      ) : (
+        <GridTable projectId={projectId} grid={grid} onAct={edit.act} />
+      )}
+      {!grid.time_adjusted && <p className="data-note">{g.asSold}</p>}
+      <Sum grid={grid} />
+      {edit.dialogs}
     </div>
   );
 }
@@ -242,8 +284,24 @@ function adjustment(v: number) {
   return <span className={r === 0 ? "adj-zero" : r > 0 ? "adj-up" : "adj-down"}>{signedWhole(r)}</span>;
 }
 
-function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
+function GridTable({
+  projectId,
+  grid,
+  onAct,
+}: {
+  projectId: string;
+  grid: Grid;
+  /** A comp's ⋯ menu: swap, move, remove. None in Present. */
+  onAct?: (i: number, a: Action) => void;
+}) {
   const comps = grid.comps;
+  const e = t.defend;
+  const menu = (i: number): (readonly [Action, string])[] => [
+    ["swap", e.swap],
+    ...(i > 0 ? [["left", e.left] as const] : []),
+    ...(i < comps.length - 1 ? [["right", e.right] as const] : []),
+    ["remove", e.remove],
+  ];
   const photo = (key: string, has: boolean) =>
     has ? (
       <img src={`/api/projects/${projectId}/photos/${encodeURIComponent(key)}`} alt="" />
@@ -256,7 +314,9 @@ function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
       <td className="grid-subj" />
       {cells.map((c, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
-        <td key={i}>{c}</td>
+        <td key={i} className={comps[i]?.by === "owner" ? "grid-owner" : undefined}>
+          {c}
+        </td>
       ))}
     </tr>
   );
@@ -268,7 +328,9 @@ function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
             <td />
             <td className="grid-subj">{photo(grid.subject.key, grid.subject.photo)}</td>
             {comps.map((c) => (
-              <td key={c.key}>{photo(c.key, c.photo)}</td>
+              <td key={c.key} className={c.by === "owner" ? "grid-owner" : undefined}>
+                {photo(c.key, c.photo)}
+              </td>
             ))}
           </tr>
           <tr className="grid-who">
@@ -281,12 +343,32 @@ function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
               <span className="grid-muted">{g.id({ key: grid.subject.key })}</span>
             </th>
             {comps.map((c, i) => (
-              <th scope="col" key={c.key}>
-                <b>{g.comp({ n: i + 1 })}</b>
-                <br />
-                {c.address ?? g.noAddress}
-                <br />
-                <span className="grid-muted">{g.id({ key: c.key })}</span>
+              <th scope="col" key={c.key} className={c.by === "owner" ? "grid-owner" : undefined}>
+                <div className="grid-comp-head">
+                  <span>
+                    <b>{c.by === "owner" ? e.owner : g.comp({ n: i + 1 })}</b>
+                    {c.by === "hand" && (
+                      <>
+                        {" "}
+                        <TipOn text={e.handTip}>
+                          <span className="grid-tag">{e.hand}</span>
+                        </TipOn>
+                      </>
+                    )}
+                    <br />
+                    {c.address ?? g.noAddress}
+                    <br />
+                    <span className="grid-muted">{g.id({ key: c.key })}</span>
+                  </span>
+                  {onAct && (
+                    <MoreMenu
+                      small
+                      label={e.more({ comp: g.comp({ n: i + 1 }) })}
+                      items={menu(i)}
+                      onAction={(a) => onAct(i, a as Action)}
+                    />
+                  )}
+                </div>
               </th>
             ))}
           </tr>
@@ -323,7 +405,7 @@ function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
             )}
         </tbody>
         {grid.groups.map((group) => (
-          <GroupRows key={say.grid.groups(group)} group={group} />
+          <GroupRows key={say.grid.groups(group)} group={group} owners={comps.map((c) => c.by === "owner")} />
         ))}
         <tfoot>
           {line(
@@ -342,14 +424,28 @@ function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
   );
 }
 
-function FieldRow({ row, className }: { row: GridRow; className?: string }) {
+/** A field's rate and where it came from, on hover over its name. */
+function rateTip(row: GridRow): string {
+  const source = t.defend.source[row.source];
+  return row.rate === null || row.rate === undefined
+    ? t.defend.rateKinds({ source })
+    : t.defend.rate({ rate: money(row.rate, CURRENCY), source });
+}
+
+function FieldRow({ row, className, owners }: { row: GridRow; className?: string; owners: boolean[] }) {
   return (
     <tr className={className}>
-      <th scope="row">{say.fields.names(row.field)}</th>
+      <th scope="row">
+        <TipOn text={rateTip(row)}>
+          <span className={row.source === "model" ? undefined : "grid-ruled"}>
+            {say.fields.names(row.field)}
+          </span>
+        </TipOn>
+      </th>
       <td className="grid-subj">{fieldValue(row.subject)}</td>
       {row.values.map((v, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
-        <td key={i}>
+        <td key={i} className={owners[i] ? "grid-owner" : undefined}>
           <span className="grid-val">{fieldValue(v)}</span> {adjustment(row.adjustments[i] ?? 0)}
         </td>
       ))}
@@ -359,7 +455,7 @@ function FieldRow({ row, className }: { row: GridRow; className?: string }) {
 
 /** A group: its fields one row each, or one row of their summed adjustments that opens to show each, the largest
  * first. */
-function GroupRows({ group }: { group: GridGroup }) {
+function GroupRows({ group, owners }: { group: GridGroup; owners: boolean[] }) {
   const [open, setOpen] = useState(false);
   const biggest = (r: GridRow) => Math.max(...r.adjustments.map(Math.abs));
   const rows = group.each ? group.rows : [...group.rows].sort((a, b) => biggest(b) - biggest(a));
@@ -371,7 +467,7 @@ function GroupRows({ group }: { group: GridGroup }) {
         </th>
       </tr>
       {group.each ? (
-        rows.map((r) => <FieldRow key={r.field} row={r} />)
+        rows.map((r) => <FieldRow key={r.field} row={r} owners={owners} />)
       ) : (
         <>
           <tr className="grid-together">
@@ -383,10 +479,12 @@ function GroupRows({ group }: { group: GridGroup }) {
             <td className="grid-subj" />
             {group.totals.map((v, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
-              <td key={i}>{adjustment(v)}</td>
+              <td key={i} className={owners[i] ? "grid-owner" : undefined}>
+                {adjustment(v)}
+              </td>
             ))}
           </tr>
-          {open && rows.map((r) => <FieldRow key={r.field} row={r} className="grid-inner" />)}
+          {open && rows.map((r) => <FieldRow key={r.field} row={r} className="grid-inner" owners={owners} />)}
         </>
       )}
     </tbody>

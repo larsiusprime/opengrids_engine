@@ -20,6 +20,7 @@ import {
   useSkipAddresses,
 } from "../api/data";
 import { useGridSetup } from "../api/grids";
+import { useRules } from "../api/rules";
 import { SmallButton } from "../components/Buttons";
 import { Disclose } from "../components/Disclose";
 import { FileEntry, FileName } from "../components/FileEntry";
@@ -32,11 +33,12 @@ import { Waiting } from "../components/Waiting";
 import { day } from "../lib/format";
 import { useModelGroup } from "../lib/groups";
 import { say, t } from "../wording";
+import { CompRules, rulesSummary } from "./CompRules";
 import { GridRows } from "./GridRows";
 
 const d = t.data;
 const u = t.setup;
-export const ORDER = ["model", "parcels", "sales", "time", "rows", "photos"] as const;
+export const ORDER = ["model", "parcels", "sales", "time", "rows", "rules", "photos"] as const;
 export type Key = (typeof ORDER)[number];
 
 export function isKey(k: string | undefined): k is Key {
@@ -190,6 +192,7 @@ function Item({
     sales: <SalesStep summary={summary} nav={nav} />,
     time: <TimeStep summary={summary} nav={nav} />,
     rows: <RowsStep projectId={projectId} summary={summary} nav={nav} />,
+    rules: <RulesStep projectId={projectId} summary={summary} nav={nav} />,
     photos: <PhotosStep projectId={projectId} summary={summary} nav={nav} />,
   }[step];
 }
@@ -233,6 +236,8 @@ function ItemValue({ projectId, summary, k }: { projectId: string; summary: Data
   if (k === "time") return <>{gs.some((g) => g.facts.time_adjusted) ? r.timeYes : r.timeNo}</>;
   if (k === "rows")
     return one ? <RowsValue projectId={projectId} group={one.model.model_group} /> : u.rowsMany;
+  if (k === "rules")
+    return one ? <RulesValue projectId={projectId} group={one.model.model_group} /> : u.rulesMany;
   if (!summary.photos) return <>{u.optional}</>;
   return (
     <>
@@ -247,6 +252,11 @@ function ItemValue({ projectId, summary, k }: { projectId: string; summary: Data
 function RowsValue({ projectId, group }: { projectId: string; group: string }) {
   const setup = useGridSetup(projectId, group);
   return <>{setup.data ? say.grid.groupList(setup.data.groups) : "…"}</>;
+}
+
+function RulesValue({ projectId, group }: { projectId: string; group: string }) {
+  const rules = useRules(projectId, group);
+  return <>{rules.data ? rulesSummary(rules.data.rules) : "…"}</>;
 }
 
 // ---------- Shared pieces ----------
@@ -830,7 +840,30 @@ function RowsStep({ projectId, summary, nav }: { projectId: string; summary: Dat
   );
 }
 
-// ---------- 6. Photos ----------
+// ---------- 6. Comp rules ----------
+
+function RulesStep({ projectId, summary, nav }: { projectId: string; summary: DataSummary; nav: Nav }) {
+  const [group, setGroup] = useModelGroup(projectId, summary);
+  const label = summary.groups.find((g) => g.model.model_group === group)?.model.group_label;
+  return (
+    <>
+      <StepPage title={label ? `${d.step.rules} · ${label}` : d.step.rules}>
+        {summary.groups.length > 1 && (
+          <Choice
+            label={t.rules.group}
+            value={group}
+            options={summary.groups.map((g) => [g.model.model_group, g.model.group_label] as const)}
+            onChange={setGroup}
+          />
+        )}
+        {group && <CompRules key={group} projectId={projectId} group={group} />}
+      </StepPage>
+      <StepFoot back={nav.back} backLabel={nav.backLabel} next={nav.next} />
+    </>
+  );
+}
+
+// ---------- 7. Photos ----------
 
 function PhotosStep({ projectId, summary, nav }: { projectId: string; summary: DataSummary; nav: Nav }) {
   const [changing, setChanging] = useState(false);

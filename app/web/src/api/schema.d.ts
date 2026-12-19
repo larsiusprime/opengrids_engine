@@ -562,6 +562,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/grid/{group}/parcel/{key}/comps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Comps
+         * @description The comps the defender chose for this grid, in order: kept, so it reopens the same way.
+         */
+        put: operations["put_comps_api_projects__project_id__grid__group__parcel__key__comps_put"];
+        post?: never;
+        /**
+         * Reset Comps
+         * @description Back to the rules' comps.
+         */
+        delete: operations["reset_comps_api_projects__project_id__grid__group__parcel__key__comps_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/grid/{group}/parcel/{key}/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find Sale
+         * @description Sales that could be the owner's comp for this parcel, and where each falls outside the comp rules.
+         */
+        get: operations["find_sale_api_projects__project_id__grid__group__parcel__key__sales_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/lists": {
         parameters: {
             query?: never;
@@ -636,6 +680,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/rules/{group}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Rules
+         * @description The group's comp rules: the user's, or the defaults.
+         */
+        get: operations["get_rules_api_projects__project_id__rules__group__get"];
+        /** Put Rules */
+        put: operations["put_rules_api_projects__project_id__rules__group__put"];
+        post?: never;
+        /**
+         * Reset Rules
+         * @description Back to the defaults.
+         */
+        delete: operations["reset_rules_api_projects__project_id__rules__group__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/rules/{group}/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Field Rules */
+        get: operations["get_field_rules_api_projects__project_id__rules__group__fields_get"];
+        /** Put Field Rules */
+        put: operations["put_field_rules_api_projects__project_id__rules__group__fields_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -648,6 +735,11 @@ export interface components {
             group: string;
             /** Address */
             address: string | null;
+            /**
+             * Edited
+             * @default false
+             */
+            edited: boolean;
         };
         /** AddList */
         AddList: {
@@ -676,6 +768,52 @@ export interface components {
              */
             imported_at: string;
         };
+        /** Advanced */
+        "Advanced-Input": {
+            /**
+             * Reserve
+             * @default 25
+             */
+            reserve: number;
+            /**
+             * Bracketed
+             * @default false
+             */
+            bracketed: boolean;
+            /**
+             * Per Field
+             * @default 2
+             */
+            per_field: number;
+            /**
+             * Shrink
+             * @default true
+             */
+            shrink: boolean;
+        };
+        /** Advanced */
+        "Advanced-Output": {
+            /**
+             * Reserve
+             * @default 25
+             */
+            reserve: number;
+            /**
+             * Bracketed
+             * @default false
+             */
+            bracketed: boolean;
+            /**
+             * Per Field
+             * @default 2
+             */
+            per_field: number;
+            /**
+             * Shrink
+             * @default true
+             */
+            shrink: boolean;
+        };
         /** AppSettingsView */
         AppSettingsView: {
             /** Storage Location */
@@ -688,6 +826,85 @@ export interface components {
              * @description The street map's MapLibre style address (appsettings.map_style).
              */
             map_style: string;
+        };
+        /** Area */
+        Area: {
+            /** Start */
+            start: string | null;
+            /** Widen */
+            widen: string | null;
+        };
+        /**
+         * Band
+         * @description A rule on one field: a comp's value within `start` of the subject's (a percent, or in the field's units), or
+         *     the same as the subject's.
+         */
+        "Band-Input": {
+            /** Field */
+            field: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "pct" | "units" | "same";
+            /**
+             * Start
+             * @default 0
+             */
+            start: number;
+            /**
+             * Widen
+             * @default 0
+             */
+            widen: number;
+        };
+        /**
+         * Band
+         * @description A rule on one field: a comp's value within `start` of the subject's (a percent, or in the field's units), or
+         *     the same as the subject's.
+         */
+        "Band-Output": {
+            /** Field */
+            field: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "pct" | "units" | "same";
+            /**
+             * Start
+             * @default 0
+             */
+            start: number;
+            /**
+             * Widen
+             * @default 0
+             */
+            widen: number;
+        };
+        /**
+         * Bench
+         * @description A sale on the reserve list behind the grid, best first: what a comp can be swapped for.
+         */
+        Bench: {
+            /** Key */
+            key: string;
+            /** Address */
+            address: string | null;
+            /** Photo */
+            photo: boolean;
+            /** Sale Date */
+            sale_date: string | null;
+            /** Sale Price Time Adj */
+            sale_price_time_adj: number | null;
+            /** Distance Miles */
+            distance_miles: number | null;
+            /** Total Adjustment */
+            total_adjustment: number;
+            /** Adjusted Price */
+            adjusted_price: number;
+            /** Passes */
+            passes: boolean;
         };
         /** Characteristic */
         Characteristic: {
@@ -748,6 +965,85 @@ export interface components {
             total_adjustment: number;
             /** Adjusted Price */
             adjusted_price: number;
+            /**
+             * By
+             * @default rules
+             * @enum {string}
+             */
+            by: "rules" | "hand" | "owner";
+        };
+        /** CompRules */
+        "CompRules-Input": {
+            area: components["schemas"]["Area"];
+            distance: components["schemas"]["Band-Input"] | null;
+            /** Bands */
+            bands: components["schemas"]["Band-Input"][];
+            /**
+             * Widen Below
+             * @default 10
+             */
+            widen_below: number;
+            /**
+             * Comps
+             * @default 4
+             */
+            comps: number;
+            /**
+             * Rank
+             * @default smallest_adj
+             * @enum {string}
+             */
+            rank: "smallest_adj" | "closest_price";
+            /** Cap */
+            cap?: number | null;
+            /**
+             * @default {
+             *       "reserve": 25,
+             *       "bracketed": false,
+             *       "per_field": 2,
+             *       "shrink": true
+             *     }
+             */
+            advanced: components["schemas"]["Advanced-Input"];
+        };
+        /** CompRules */
+        "CompRules-Output": {
+            area: components["schemas"]["Area"];
+            distance: components["schemas"]["Band-Output"] | null;
+            /** Bands */
+            bands: components["schemas"]["Band-Output"][];
+            /**
+             * Widen Below
+             * @default 10
+             */
+            widen_below: number;
+            /**
+             * Comps
+             * @default 4
+             */
+            comps: number;
+            /**
+             * Rank
+             * @default smallest_adj
+             * @enum {string}
+             */
+            rank: "smallest_adj" | "closest_price";
+            /** Cap */
+            cap: number | null;
+            /**
+             * @default {
+             *       "reserve": 25,
+             *       "bracketed": false,
+             *       "per_field": 2,
+             *       "shrink": true
+             *     }
+             */
+            advanced: components["schemas"]["Advanced-Output"];
+        };
+        /** Comps */
+        Comps: {
+            /** Comps */
+            comps: components["schemas"]["Pick"][];
         };
         /** Coverage */
         Coverage: {
@@ -832,6 +1128,36 @@ export interface components {
             /** Fields */
             fields: string[];
         };
+        /** FieldRule */
+        "FieldRule-Input": {
+            /** Direction */
+            direction?: ("up" | "down") | null;
+            /** Rate */
+            rate?: number | null;
+        };
+        /** FieldRule */
+        "FieldRule-Output": {
+            /** Direction */
+            direction: ("up" | "down") | null;
+            /** Rate */
+            rate: number | null;
+        };
+        /** FieldRules */
+        FieldRules: {
+            /** Fields */
+            fields: {
+                [key: string]: components["schemas"]["FieldRule-Input"];
+            };
+        };
+        /** FieldRulesView */
+        FieldRulesView: {
+            /** Fields */
+            fields: {
+                [key: string]: components["schemas"]["FieldRule-Output"];
+            };
+            /** Numeric */
+            numeric: string[];
+        };
         /** File */
         File: {
             /** Path */
@@ -862,6 +1188,11 @@ export interface components {
             comps: components["schemas"]["Comp"][];
             /** Groups */
             groups: components["schemas"]["Group"][];
+            /** Bench */
+            bench: components["schemas"]["Bench"][];
+            search: components["schemas"]["Search"];
+            /** Edited */
+            edited: boolean;
             /** Time Adjusted */
             time_adjusted: boolean;
             /** Lowest */
@@ -1103,6 +1434,21 @@ export interface components {
              */
             name: string;
         };
+        /**
+         * Outside
+         * @description One way a sale falls outside the comp rules at their widest.
+         */
+        Outside: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "area" | "distance" | "pct" | "units" | "same";
+            /** Field */
+            field: string | null;
+            /** By */
+            by: number | null;
+        };
         /** Parcel */
         Parcel: {
             /** Key */
@@ -1125,6 +1471,16 @@ export interface components {
              * Format: date-time
              */
             imported_at: string;
+        };
+        /** Pick */
+        Pick: {
+            /** Key */
+            key: string;
+            /**
+             * Owner
+             * @default false
+             */
+            owner: boolean;
         };
         /** Project */
         Project: {
@@ -1208,6 +1564,57 @@ export interface components {
             values: unknown[];
             /** Adjustments */
             adjustments: number[];
+            /** Rate */
+            rate: number | null;
+            /**
+             * Source
+             * @default model
+             * @enum {string}
+             */
+            source: "model" | "fixed" | "zero";
+        };
+        /** RulesView */
+        RulesView: {
+            rules: components["schemas"]["CompRules-Output"];
+            /** Saved */
+            saved: boolean;
+            /** Levels */
+            levels: string[];
+            /** Fields */
+            fields: string[];
+            /** Numeric */
+            numeric: string[];
+        };
+        /**
+         * SaleMatch
+         * @description A sale that could be the owner's comp, and where it falls outside the comp rules.
+         */
+        SaleMatch: {
+            /** Key */
+            key: string;
+            /** Address */
+            address: string | null;
+            /** Sale Date */
+            sale_date: string | null;
+            /** Sale Price */
+            sale_price: number | null;
+            /** Distance Miles */
+            distance_miles: number | null;
+            /** Outside */
+            outside: components["schemas"]["Outside"][];
+        };
+        /**
+         * Search
+         * @description How the comps were found: the sales that passed the rules, how many the search wanted (the larger of "widen
+         *     below" and so many per field the model adjusts), and how far each rule widened to reach them.
+         */
+        Search: {
+            /** Sales */
+            sales: number;
+            /** Needed */
+            needed: number;
+            /** Widened */
+            widened: components["schemas"]["Widened"][];
         };
         /** Skip */
         Skip: {
@@ -1286,6 +1693,25 @@ export interface components {
              * @description The opengrids engine's version.
              */
             engine: string;
+        };
+        /**
+         * Widened
+         * @description One step the search widened by, the first first.
+         */
+        Widened: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "ladder" | "relax" | "drop";
+            /** Kind */
+            kind: string | null;
+            /** Field */
+            field: string | null;
+            /** To */
+            to: string | number | null;
+            /** Unit */
+            unit: string | null;
         };
         /** ZoomStep */
         ZoomStep: {
@@ -2357,6 +2783,111 @@ export interface operations {
             };
         };
     };
+    put_comps_api_projects__project_id__grid__group__parcel__key__comps_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                group: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Comps"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Grid"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_comps_api_projects__project_id__grid__group__parcel__key__comps_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                group: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Grid"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_sale_api_projects__project_id__grid__group__parcel__key__sales_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                group: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleMatch"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_lists_api_projects__project_id__lists_get: {
         parameters: {
             query?: never;
@@ -2577,6 +3108,174 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rules_api_projects__project_id__rules__group__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                group: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_rules_api_projects__project_id__rules__group__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                group: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompRules-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_rules_api_projects__project_id__rules__group__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                group: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_field_rules_api_projects__project_id__rules__group__fields_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                group: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldRulesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_field_rules_api_projects__project_id__rules__group__fields_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                group: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldRules"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldRulesView"];
                 };
             };
             /** @description Validation Error */

@@ -49,6 +49,8 @@ class Account(BaseModel):
     key: str
     group: str
     address: str | None
+    # Its grid's comps were changed by hand (prep.py).
+    edited: bool = False
 
 
 class ListView(BaseModel):
@@ -200,11 +202,17 @@ def view(project_id: str, list_id: str) -> ListView:
     p = _read(path)
     parcels = _parcels(project_id)
     addresses = data._addresses(project_id) or {}
+    from oakshield import prep
+
+    edited: dict[str, set[str]] = {}
     accounts = []
     for key in p.keys:
         match = data.match_key(key)
         if match in parcels:
-            accounts.append(Account(key=key, group=parcels[match][1], address=addresses.get(match)))
+            group = parcels[match][1]
+            if group not in edited:
+                edited[group] = {data.match_key(k) for k in prep.prepared(project_id, group)}
+            accounts.append(Account(key=key, group=group, address=addresses.get(match), edited=match in edited[group]))
     return ListView(list=_entry(p), accounts=accounts, missing=p.missing)
 
 

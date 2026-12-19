@@ -4,6 +4,7 @@
  * renamed is named by the catalog (`say.grid.groups`). */
 import { useState } from "react";
 import { type FieldGroup, useGridSetup, useResetGridSetup, useSaveGridSetup } from "../api/grids";
+import { type FieldRule, useFieldRules, useSaveFieldRules } from "../api/rules";
 import { AddButton } from "../components/AddButton";
 import { SmallButton } from "../components/Buttons";
 import { Choice, Field } from "../components/Form";
@@ -11,13 +12,17 @@ import { RemoveButton } from "../components/RemoveButton";
 import { Seg } from "../components/Seg";
 import { Loading } from "../components/Waiting";
 import { say, t } from "../wording";
+import { Hint, Num } from "./CompRules";
 
 const r = t.data.rows;
 
 export function GridRows({ projectId, group }: { projectId: string; group: string }) {
   const setup = useGridSetup(projectId, group);
+  const ways = useFieldRules(projectId, group);
   if (!setup.data)
     return <Loading q={setup} qkey={["grid", projectId, group, "setup"]} doing={t.project.loading} />;
+  if (!ways.data)
+    return <Loading q={ways} qkey={["rules", projectId, group, "fields"]} doing={t.project.loading} />;
   // Keyed on what's saved, so a reset (or a change made elsewhere) starts the page afresh.
   return (
     <Groups
@@ -26,6 +31,8 @@ export function GridRows({ projectId, group }: { projectId: string; group: strin
       group={group}
       saved={setup.data.saved}
       start={setup.data.groups}
+      rules={ways.data.fields}
+      numeric={ways.data.numeric}
     />
   );
 }
@@ -35,14 +42,26 @@ function Groups({
   group,
   saved,
   start,
+  rules: startRules,
+  numeric,
 }: {
   projectId: string;
   group: string;
   saved: boolean;
   start: FieldGroup[];
+  rules: Record<string, FieldRule>;
+  numeric: string[];
 }) {
   // Shown at once; saved behind it (AGENTS.md).
   const [groups, setGroups] = useState(start);
+  const [rules, setRules] = useState(startRules);
+  const saveRules = useSaveFieldRules(projectId, group);
+  const setRule = (field: string, rule: FieldRule) => {
+    const next = { ...rules, [field]: rule };
+    setRules(next);
+    saveRules.mutate(next);
+  };
+  const counted = new Set(numeric);
   const save = useSaveGridSetup(projectId, group);
   const reset = useResetGridSetup(projectId, group);
   const change = (next: FieldGroup[]) => {
@@ -67,6 +86,7 @@ function Groups({
         {saved && <SmallButton onPress={() => reset.mutate(undefined)}>{r.reset}</SmallButton>}
       </p>
       {save.error && <p className="data-why">{save.error.message}</p>}
+      {saveRules.error && <p className="data-why">{saveRules.error.message}</p>}
       {groups.map((g, i) => (
         <section className="rows-group" key={say.grid.groups(g)} aria-label={say.grid.groups(g)}>
           <div className="rows-head">
@@ -94,19 +114,57 @@ function Groups({
           {g.fields.length === 0 ? (
             <p className="data-note">{r.empty}</p>
           ) : (
-            <ul className="rows-fields">
-              {g.fields.map((f) => (
-                <li key={f}>
-                  <span className="rows-label">{say.fields.names(f)}</span>
-                  <Choice
-                    label={r.moveTo({ field: say.fields.names(f) })}
-                    hideLabel
-                    value={String(i)}
-                    options={options}
-                    onChange={(v) => move(f, Number(v))}
-                  />
-                </li>
-              ))}
+            <ul className="rows-fields rows-ruled">
+              <li className="rows-fields-head">
+                <span>{t.rules.field}</span>
+                <span>{t.rules.inGroup}</span>
+                <Hint text={t.rules.directionTip}>{t.rules.direction}</Hint>
+                <Hint text={t.rules.rateTip}>{t.rules.rate}</Hint>
+              </li>
+              {g.fields.map((f) => {
+                const name = say.fields.names(f);
+                const rule: FieldRule = rules[f] ?? { direction: null, rate: null };
+                return (
+                  <li key={f}>
+                    <span className="rows-label">{name}</span>
+                    <Choice
+                      label={r.moveTo({ field: name })}
+                      hideLabel
+                      value={String(i)}
+                      options={options}
+                      onChange={(v) => move(f, Number(v))}
+                    />
+                    {counted.has(f) ? (
+                      <>
+                        <Choice
+                          label={`${name} · ${t.rules.direction}`}
+                          hideLabel
+                          value={rule.direction ?? "either"}
+                          options={[
+                            ["either", t.rules.either],
+                            ["up", t.rules.up],
+                            ["down", t.rules.down],
+                          ]}
+                          onChange={(v) =>
+                            setRule(f, { rate: rule.rate ?? null, direction: v === "either" ? null : v })
+                          }
+                        />
+                        <Num
+                          label={`${name} · ${t.rules.rate}`}
+                          value={rule.rate ?? null}
+                          blank
+                          onSave={(rate) => setRule(f, { direction: rule.direction ?? null, rate })}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <span className="rows-none">—</span>
+                        <span className="rows-none">—</span>
+                      </>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

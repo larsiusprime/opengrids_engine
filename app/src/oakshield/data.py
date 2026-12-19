@@ -924,13 +924,37 @@ def field_label(name: str) -> str:
 
 
 def dataset(project_id: str, group: str):  # -> opengrids.Dataset
-    """The engine's dataset for a model group's model, kept while its files don't change."""
+    """The engine's dataset for a model group's model, with the fields' directions from its rules (rules.py), kept
+    while neither changes."""
+    from oakshield import rules
+
     source_of(project_id, group)
     folder = group_dir(project_id, group)
     sales = folder / "sales.parquet"
     if not sales.is_file():
         raise Problem("Bring in a model first.")
-    return _dataset(str(folder), sales.stat().st_mtime_ns)
+    stamp = sales.stat().st_mtime_ns
+    ways = rules.directions(project_id, group)
+    if not ways:
+        return _dataset(str(folder), stamp)
+    return _directed(str(folder), stamp, tuple(sorted(ways.items())))
+
+
+@lru_cache(maxsize=16)
+def _directed(folder: str, stamp: int, ways: tuple[tuple[str, str], ...]):
+    """The dataset with each field's direction (rules.FieldRule) as the engine's expected impact: an adjustment going
+    the other way is shown as $0."""
+    import dataclasses
+
+    from opengrids import Dataset
+
+    base = _dataset(folder, stamp)
+    impact = {"up": "positive", "down": "negative"}
+    fields = dict(base.fields)
+    for name, way in ways:
+        if name in fields:
+            fields[name] = dataclasses.replace(fields[name], impact=impact[way])
+    return Dataset(base.sales, base.contributions, base._universe, fields=fields, spatial_ladder=base.spatial_ladder)
 
 
 @lru_cache(maxsize=16)

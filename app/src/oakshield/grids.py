@@ -19,7 +19,7 @@ from typing import Any, Literal, cast
 
 import pandas as pd
 
-from oakshield import atomic, data
+from oakshield import atomic, data, prep, rules
 from oakshield.models import BaseModel
 
 Suggested = Literal["house", "location", "other"]
@@ -232,6 +232,41 @@ class Comp(Parcel):
     distance_miles: float | None
     total_adjustment: float
     adjusted_price: float
+    # Who chose it: the rules, the defender by hand, or the owner (their own comp).
+    by: Literal["rules", "hand", "owner"] = "rules"
+
+
+class Bench(Parcel):
+    """A sale on the reserve list behind the grid, best first: what a comp can be swapped for."""
+
+    sale_date: str | None
+    sale_price_time_adj: float | None
+    distance_miles: float | None
+    total_adjustment: float
+    adjusted_price: float
+    # Clears the comp rules' checks (no net adjustment past the cap, no adjusted price below 0).
+    passes: bool
+
+
+class Widened(BaseModel):
+    """One step the search widened by, the first first."""
+
+    # ladder: the area went up a level; relax: a rule loosened; drop: a rule let go.
+    action: Literal["ladder", "relax", "drop"]
+    kind: str | None
+    field: str | None
+    # The level or limit it widened to (none for drop), and in what (mi, %, units).
+    to: str | float | None = None
+    unit: str | None = None
+
+
+class Search(BaseModel):
+    """How the comps were found: the sales that passed the rules, how many the search wanted (the larger of "widen
+    below" and so many per field the model adjusts), and how far each rule widened to reach them."""
+
+    sales: int
+    needed: int
+    widened: list[Widened]
 
 
 class Row(BaseModel):
@@ -240,6 +275,10 @@ class Row(BaseModel):
     # One per comp, in the grid's order.
     values: list[Any]
     adjustments: list[float]
+    # The rate per unit applied (none for a field with kinds, whose rate is per kind), and where it came from: the
+    # model, a fixed rate (the field's rules), or the model's rate set to $0 for going against the field's direction.
+    rate: float | None = None
+    source: Literal["model", "fixed", "zero"] = "model"
 
 
 class Group(BaseModel):
@@ -257,6 +296,10 @@ class Grid(BaseModel):
     neighborhood: str | None
     comps: list[Comp]
     groups: list[Group]
+    bench: list[Bench]
+    search: Search
+    # The comps were changed by hand (prep.py): Reset gives the rules' comps back.
+    edited: bool
     # Sale prices adjusted for time (the project says so): the grid shows the adjustment and the adjusted price.
     time_adjusted: bool
     lowest: float | None
@@ -298,12 +341,41 @@ def _day(v: object) -> str | None:
         return str(v)
 
 
+def _search(audit: list[dict[str, Any]]) -> Search:
+    """Each rule's last step only: "year built to 10", not each step on the way."""
+    steps: dict[tuple[str | None, str | None], Widened] = {}
+    for entry in audit:
+        change = entry.get("change") or {}
+        action = change.get("action")
+        if action not in ("ladder", "relax", "drop"):
+            continue
+        to = change.get("to")
+        place = (change.get("kind"), change.get("field"))
+        steps.pop(place, None)
+        steps[place] = Widened(
+            action=action,
+            kind=change.get("kind"),
+            field=change.get("field"),
+            to=to if isinstance(to, (str, int, float)) else None,
+            unit=change.get("unit"),
+        )
+    last = audit[-1] if audit else {}
+    return Search(sales=int(last.get("comps", 0)), needed=int(last.get("needed", 0)), widened=list(steps.values()))
+
+
 def grid(project_id: str, group: str, key: str) -> Grid:
+    """The parcel's grid by the group's rules, or with the comps prepared for it by hand (prep.py)."""
     from opengrids import CompGridEngine
 
     t0 = time.perf_counter()
     ds = data.dataset(project_id, group)
-    result = CompGridEngine(ds).grid(key)
+    cfg = rules.config(project_id, group)
+    engine = CompGridEngine(ds, cfg)
+    by_rules = engine.grid(key)
+    mine = prep.read(project_id, group, key)
+    result = by_rules if mine is None else engine.grid(key, comps=[p.key for p in mine.comps])
+    picked_by_rules = {str(c.get(ds.key)) for c in by_rules.comps}
+    owners = {p.key for p in mine.comps if p.owner} if mine else set()
     out = result.to_dict()
     addresses = data._addresses(project_id) or {}
     photos = set(data._photo_index(project_id))
@@ -327,17 +399,39 @@ def grid(project_id: str, group: str, key: str) -> Grid:
                 distance_miles=_num(c.get("distance_miles")),
                 total_adjustment=_num(c.get("total_adjustment")) or 0.0,
                 adjusted_price=_num(c.get("adjusted_price")) or 0.0,
+                by="owner" if k in owners else "rules" if k in picked_by_rules else "hand",
             )
         )
+    bench = []
+    for b in result.bench:
+        k, address, photo = parcel(b["key"])
+        bench.append(
+            Bench(
+                key=k,
+                address=address,
+                photo=photo,
+                sale_date=_day(b.get("sale_date")),
+                sale_price_time_adj=_num(b.get("sale_price_time_adj")),
+                distance_miles=_num(b.get("distance_miles")),
+                total_adjustment=_num(b.get("total_adj")) or 0.0,
+                adjusted_price=_num(b.get("final_price")) or 0.0,
+                passes=bool(b.get("passes")),
+            )
+        )
+    fixed = set(cfg.get("adjustment_overrides") or {})
+    zeroed = {c["name"] for c in result.clamped_fields}
     adjusted = [n["name"] for n in out["adjustment_features"]]
     subject_features = out["subject"]["features"]
 
     def row(f: str) -> Row:
+        rate = result.unit_adjs.get(f)
         return Row(
             field=f,
             subject=_plain(subject_features.get(f, {}).get("value")),
             values=[_plain(c["features"].get(f)) for c in out["comps"]],
             adjustments=[_num(c["adjustments"].get(f)) or 0.0 for c in out["comps"]],
+            rate=None if isinstance(rate, dict) else _num(rate),
+            source="fixed" if f in fixed else "zero" if f in zeroed else "model",
         )
 
     groups = []
@@ -365,8 +459,98 @@ def grid(project_id: str, group: str, key: str) -> Grid:
         neighborhood=hood,
         comps=comps,
         groups=groups,
+        bench=bench,
+        search=_search(by_rules.peel_audit),
+        edited=mine is not None,
         time_adjusted=data.facts(project_id, group, addresses).time_adjusted,
         lowest=min(prices) if prices else None,
         highest=max(prices) if prices else None,
         took=round(time.perf_counter() - t0, 2),
     )
+
+
+# ---------- Preparing a grid by hand (D21) ----------
+
+
+def set_comps(project_id: str, group: str, key: str, comps: list[prep.Pick]) -> Grid:
+    """Keep the comps the defender chose for the parcel's grid, in order, and give back the grid."""
+    ds = data.dataset(project_id, group)
+    for p in comps:
+        if not ds.has_sale(p.key):
+            raise data.Problem(f"There's no sale of {p.key} in the model group.")
+    prep.save(project_id, group, key, prep.Prep(comps=comps))
+    return grid(project_id, group, key)
+
+
+def reset_comps(project_id: str, group: str, key: str) -> Grid:
+    """Back to the rules' comps."""
+    prep.forget(project_id, group, key)
+    return grid(project_id, group, key)
+
+
+class SaleMatch(BaseModel):
+    """A sale that could be the owner's comp, and where it falls outside the comp rules."""
+
+    key: str
+    address: str | None
+    sale_date: str | None
+    sale_price: float | None
+    distance_miles: float | None
+    outside: list[rules.Outside]
+
+
+def _miles(a: dict[str, Any], b: dict[str, Any], lat: str, lng: str) -> float | None:
+    import math
+
+    pts = [_num(a.get(lat)), _num(a.get(lng)), _num(b.get(lat)), _num(b.get(lng))]
+    if any(p is None for p in pts):
+        return None
+    la1, lo1, la2, lo2 = (math.radians(cast(float, p)) for p in pts)
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 3958.8 * 2 * math.asin(math.sqrt(h))
+
+
+def find_sale(project_id: str, group: str, key: str, query: str, limit: int = 8) -> list[SaleMatch]:
+    """Sales in the model group whose parcel ID or address holds what's typed, as for finding a parcel, each with
+    where it falls outside the comp rules for this subject."""
+    q = query.strip().upper()
+    if not q:
+        return []
+    ds = data.dataset(project_id, group)
+    subject = ds.subject(key)
+    addresses = data._addresses(project_id) or {}
+    keys = dict.fromkeys(str(k) for k in ds.sales[ds.key])
+    words = q.split()
+    ranked: list[tuple[int, str, str]] = []
+    for k in keys:
+        mk = data.match_key(k)
+        a = (addresses.get(mk) or "").upper()
+        if k.upper() == q or mk == data.match_key(q):
+            rank = 0
+        elif k.upper().startswith(q) or mk.startswith(q):
+            rank = 1
+        elif a.startswith(q):
+            rank = 2
+        elif a and all(w in a for w in words):
+            rank = 3
+        else:
+            continue
+        ranked.append((rank, a or k, k))
+    ranked.sort()
+    out = []
+    for _, _, k in ranked[:limit]:
+        if k == str(key):
+            continue
+        sale = ds.sales_row(k) or {}
+        miles = _miles(subject, sale, ds.lat_field, ds.lng_field)
+        out.append(
+            SaleMatch(
+                key=k,
+                address=addresses.get(data.match_key(k)),
+                sale_date=_day(sale.get(ds.sale_date_field)),
+                sale_price=_num(sale.get(ds.sale_price_field)),
+                distance_miles=None if miles is None else round(miles, 2),
+                outside=rules.outside(project_id, group, subject, sale, miles),
+            )
+        )
+    return out

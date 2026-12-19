@@ -34,6 +34,13 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
   address; `grid()` runs the engine's `CompGridEngine.grid` on the cached dataset and lays the result out in the row
   groups, with each parcel's address and whether it has a photo. `setup()` is a group's row grouping: `data/grid/<group>.json`
   if the user saved one (kept in step with the model's fields), else `suggest()`'s, by the fields' names.
+- `rules.py`, `routes/rules.py`: a model group's comp rules and field rules (SPEC G6), `data/rules/<group>.json`.
+  `config()` says them as the engine's config (a "widen to" limit is a peel `max_relax`, held when it's the start);
+  `directions()` become the fields' expected impact in `data.dataset` (a dataset per set of directions, cached).
+  `outside()` says where a sale falls outside the rules (the owner's comp).
+- `prep.py`: a grid's comps chosen by hand (SPEC G5), `data/prep/<group>/<key>.json`. `grids.grid()` runs the rules'
+  grid, then, if the parcel has one, the engine's `grid(key, comps=[…])` on the same rules, and marks each comp by
+  who chose it; `set_comps`/`reset_comps`/`find_sale` back the grid's controls.
 - `protests.py`, `routes/protests.py`: protest lists (SPEC §7), each `data/lists/<id>.json` (its name, file name, day
   added, the matching parcel keys in the file's order and the IDs that matched none); a removed list goes to
   `data/lists/removed/` until restored. `inspect()` picks the column whose IDs match the most parcels, across the
@@ -59,7 +66,9 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
   view from the address). Its views: `ProjectHome` (the lists, or Which parcel? with `lib/recent.ts`'s parcels opened
   lately), `ListScreen` (§7: a list's accounts and a grid), `Grid` (`FindParcel`, `ParcelGrid`, `Present`;
   `api/grids.ts`) and `Setup` (SPEC §5: the checklist, each item's step in a dialog with `components/Steps.tsx`'s
-  `StepPage`/`StepFoot`; `api/data.ts`). Its Grid rows item is `GridRows`. `lib/groups.ts` keeps the model group
+  `StepPage`/`StepFoot`; `api/data.ts`). Its Grid rows item is `GridRows` (with the field rules), its Comp rules item
+  `CompRules` (`api/rules.ts`). `Defend.tsx` holds a grid's hand controls: the ⋯ actions, Swap, Owner's comp, the
+  Edited line and Reset. `lib/groups.ts` keeps the model group
   worked in, per project, for the session. `api/lists.ts` holds the lists' calls.
 - `src/wording/en.json` holds every word, separators and suggested names included; `wording.gen.ts` types it.
   `wording/logic.ts`'s `say` holds what needs code first: field and model names by id (falling back to a readable

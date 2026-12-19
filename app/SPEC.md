@@ -50,7 +50,7 @@ with photos, for the file.
   and OpenAVMKit are for. The user brings the model (its contributions, or later its coefficients) and says whether
   sale prices are time-adjusted. OAK box / OpenAVMKit is the easiest source, never a requirement.
 - **D14 · Setup, one thing at a time.** A project's **Setup** is a checklist (model, parcels, sales, time
-  adjustment, grid rows, photos), each item with what it holds and a button that opens it in a dialog: one question,
+  adjustment, grid rows, comp rules, photos), each item with what it holds and a button that opens it in a dialog: one question,
   Back and Next. The model comes first; the rest open once it's in. With everything in, the same page is the
   project's settings. Its features are agreed one at a time, mocked first, and written in §5 before any code.
 - **D16 · Buttons look like buttons.** As OAK box's style guide: raised, bevelled, Windows 2000 buttons. Nothing is
@@ -66,7 +66,8 @@ with photos, for the file.
   (`Tip`, `TipOn`), not in text on the page.
 - **D21 · Who changes what.** The analyst sets the rules in Setup, for each model group (comp rules, field
   directions, fixed rates). The defender picks only which comps to show: swap from the reserve list, add the owner's
-  comp, reorder, remove. A grid changed by hand says so. Setup is the analyst's by convention; no enforced roles.
+  comp, reorder, remove. A grid changed by hand says so, and is kept per parcel. Setup is the analyst's by convention; no enforced roles.
+  Built as §6 G5 and G6.
 - **D15 · Trust the inputs.** No magic: the app shows every value as the model has it and adjusts every field the
   model uses. A 0 that means "unknown" in the county's files is shown as 0. Cleaning the data and presenting a sound
   model are the assessor's job (D13).
@@ -80,20 +81,22 @@ with photos, for the file.
 | 2 | Distribution: bundled Python, launcher, Windows installer, Linux bundle, CI smoke tests, releases | done |
 | 3 | Data in: the Data wizard (§5), feature by feature. The OAK box path (F1, F2) is built; own files (F3 to F6) next | in part |
 | 4 | One parcel's grid (§6): find the subject, run the engine, show the grid; group its rows | done |
-| 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | |
+| 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | in part: Present, swap, owner's comp (G5) |
 | 6 | Map of the subject and comps | |
 | 7 | Save a case; print or PDF the grid with photos | |
-| 8 | The Advanced panel | |
+| 8 | The Advanced panel | in part: comp rules and field rules (G6) |
 | 9 | Deeper OAK box / OpenAVMKit integration | |
 | 10 | Batch grids | |
 
 ## 4. Open items
 
-- **Defense workflow (D21), mocked, not built.** Setup gets a **Comp rules** item per model group (search and
-  widening limits, comps shown, ranking, net adjustment cap, Advanced closed). Grid rows gains Direction and Fixed
-  rate per field. The grid gains **Owner's comp…** (a core feature: owners and agents bring their own sales all the
-  time), a ⋯ menu per comp (Swap…, Move left, Move right, Remove), and a "by hand" mark with Reset.
-- **Saving prep.** Whether a prepared grid is saved per account and reopens that way at the hearing: worth trying.
+- **Try on a parcel.** Comp rules could show what they'd give on a sample of parcels before they're kept (how often
+  the search widens, how many sales pass). Not built: for now, change a rule and open a grid.
+- **Rules the engine can say but the dialog can't yet:** fixed conditions (*sold in 2024 or later*, *land class is
+  SFR*), ranking by weighted similarity, and a fixed rate for one kind of a coded field (*pool: yes*).
+- **Sales per field.** The search widens until it has 2 sales per field the model adjusts (the engine's default), as
+  well as "widen below". With 47 fields that's 94 or more, so in the test county most searches widen to their limits
+  and past the neighborhood. Whether the default should be lower is for the analyst; it's under Advanced.
 - **Cost of sale.** Tabled.
 
 - **Choosing comps.** Ranking by smallest total adjustment (the fallback when there's no model value for the subject,
@@ -246,6 +249,34 @@ neighborhood and model value; the first 8 are listed and the page says how many 
   adjustment and the adjusted price.
 - **Under it:** the comps' adjusted range (lowest to highest) beside the subject's model value. The app doesn't pick
   one value from them.
+- **On hover (D20):** the neighborhood in the title says how the comps were found (how many sales passed the rules,
+  how many the search wanted, and how far each rule widened). A field's name says its rate and where it came from:
+  the model, a fixed rate, or set to $0 for going against its direction (shown in italics).
+
+### G5. Preparing a grid by hand (D21)
+The defender changes which comps a grid shows, never the rules.
+- **Each comp's ⋯:** Swap…, Move left, Move right, Remove (undone from the toast). **Swap…** lists the reserve list
+  behind the grid (25 by default, ranked by the rules: price, net adjustment as a share of it, distance; one over the
+  cap is marked) with **Use** on each not in the grid.
+- **Owner's comp…** (beside Rows…): type a parcel ID or address; each sale found shows its date, price, distance and,
+  as warning tags, where it falls outside the comp rules (*Living area −62%*, *Other neighborhood*). **Add** puts it
+  in the grid as **Owner's comp**, in a tinted column, adjusted the same way as every comp.
+- **Marked:** a comp swapped in by hand is tagged **hand**; under the title, *Edited: 2 of 5 by hand*, who chose
+  which on hover, and **Reset** (back to the rules' comps, undone from the toast). Present shows the same tags and
+  column, without the menus.
+- **Kept per parcel** (`data/prep/<group>/<key>.json`), so the grid reopens the same way at the hearing; an account
+  in a protest list so prepared is tagged **edited**.
+
+### G6. Comp rules and field rules (Setup, per model group, D21)
+- **Comp rules:** *Same area* (a spatial level, or off) and *Distance*, *Living area*, *Year built*, each with where
+  it starts and how far it may **widen to** (a limit, never passed; widening to the start holds it). **Add a rule…**
+  on any field in both the sales and the parcels: within a percent, within so much, or the same. Then *Widen below*
+  (sales), *Comps shown*, *Rank by* (smallest adjustment, closest to model value) and *Net adjustment cap*.
+  **Advanced** (closed): the reserve list's size, sales per field, preferring comps above and below the model value,
+  shrinking rates for fields the model doesn't use, and **Back to the defaults**. The defaults are the engine's
+  (one level up and then anywhere; 1 mi to 5; living area 20% to 40%; year built 5 to 10).
+- **Field rules,** on Grid rows: each numeric field's **Direction** (either, more is better, less is better: an
+  adjustment against it is $0) and **Fixed rate** (dollars per unit in place of the model's).
 
 ### G4. How the rows are grouped
 Every field the model uses gets an adjustment, so every one is in the grid (47 in the test county). The user groups
