@@ -190,7 +190,9 @@ Mocked from a real grid (a parcel in the test county), then agreed. Every value 
 
 ### G0. The projects page
 Two oak boards at the top, each holding a white card: **New project** with a blue **Create**, and **Import existing**
-with **Load…** (a project folder from elsewhere, say a colleague's on a shared drive, opened where it is). Under them,
+with **Load…**: the window's file dialog, to pick a project's `oakshield.json` from elsewhere (say a colleague's on a
+shared drive); the project opens where it is. Nobody types a path, here or anywhere: in a plain browser, without the
+window's dialogs, the buttons that choose files are off and say why. Under them,
 on oak, the **Projects**: each its name, *N protest lists · M accounts* (or *No protest lists yet*), the day it was
 last opened (or made) and **Open**; a **⋯** button holds Show in folder and Delete. The most recently opened first.
 With more than ten, a box filters them by name.

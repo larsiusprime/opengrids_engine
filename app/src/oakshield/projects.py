@@ -121,7 +121,10 @@ def mark_opened(project_id: str) -> None:
 
 
 def add_existing(folder: Path) -> Project:
-    """A project from elsewhere (one someone shared): OAK Shield lists it, and opens it where it is."""
+    """A project from elsewhere (one someone shared): OAK Shield lists it, and opens it where it is. Its folder, or
+    the oakshield.json in it (what Load… picks)."""
+    if folder.is_file():
+        folder = folder.parent
     if (folder / META).is_file():
         project = _read(folder)
     else:

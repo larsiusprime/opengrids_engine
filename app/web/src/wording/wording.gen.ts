@@ -242,9 +242,6 @@ export type Wording = {
     steps: string;
     chooseFolder: string;
     chooseFile: string;
-    orPath: string;
-    path: string;
-    use: string;
     noPicker: string;
     change: string;
     cancel: string;

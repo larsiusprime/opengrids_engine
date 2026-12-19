@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 type DesktopApi = {
   pick_folder?: () => Promise<string | null>;
   pick_file?: () => Promise<string | null>;
+  pick_project?: () => Promise<string | null>;
   set_context?: (title: string, projectId: string | null) => Promise<void>;
   menu_key?: (key: string) => Promise<void>;
   view_url?: (url: string, title: string) => Promise<void>;
@@ -20,6 +21,8 @@ export const desktop = {
   canPickFile: () => Boolean(window.pywebview?.api?.pick_file),
   pickFolder: async () => (await window.pywebview?.api?.pick_folder?.()) ?? null,
   pickFile: async () => (await window.pywebview?.api?.pick_file?.()) ?? null,
+  /** A project's oakshield.json (Load… on the projects page). */
+  pickProject: async () => (await window.pywebview?.api?.pick_project?.()) ?? null,
   /** Where the page is: the native title bar says so, and the menus follow. */
   setContext: (title: string, projectId: string | null) => {
     document.title = title;

@@ -88,7 +88,7 @@ export function HomeScreen() {
   );
 }
 
-/** Load…: the window's folder dialog (in a browser, the folder's path typed), then the project opens. */
+/** Load…: the window's file dialog, to pick the project's oakshield.json; then the project opens where it is. */
 function LoadExisting() {
   const load = useMutation({
     mutationFn: async (folder: string) => unwrap(await api.POST("/api/projects/load", { body: { folder } })),
@@ -97,7 +97,7 @@ function LoadExisting() {
   return (
     <>
       <PickPath
-        kind="folder"
+        kind="project"
         label={h.load}
         onPath={(folder) => load.mutate(folder)}
         button={(onPress, disabled) => (

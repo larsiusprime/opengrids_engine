@@ -9541,9 +9541,6 @@ th.vt-map {
   gap: max(calc(0.4 * var(--sp)), min(0.4rem, var(--gap-min)));
   align-items: center;
 }
-.data-path-input {
-  width: min(100%, 28rem);
-}
 .data-note {
   font-size: 0.9rem;
   max-width: 44rem;

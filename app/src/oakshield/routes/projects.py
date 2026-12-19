@@ -30,7 +30,7 @@ class Folder(BaseModel):
 
 @router.post("/api/projects/load")
 def load_existing(body: Folder) -> projects.Project:
-    """A project folder from elsewhere, added to the list and opened where it is."""
+    """A project from elsewhere (its folder, or the oakshield.json in it), added to the list and opened where it is."""
     try:
         return projects.add_existing(Path(body.folder.strip()))
     except ValueError as e:

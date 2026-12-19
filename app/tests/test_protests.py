@@ -106,10 +106,12 @@ def test_load_a_project_from_elsewhere(client, tmp_path):
         s.projects.pop(made["id"])
     shutil.rmtree(folder)
     assert client.get("/api/projects").json() == []
-    r = client.post("/api/projects/load", json={"folder": str(elsewhere)})
+    # Load… picks the project's oakshield.json; its folder works too.
+    r = client.post("/api/projects/load", json={"folder": str(elsewhere / "oakshield.json")})
     assert r.status_code == 200, r.text
     assert r.json()["id"] == made["id"]
     assert [p["name"] for p in client.get("/api/projects").json()] == ["Shared"]
+    assert client.post("/api/projects/load", json={"folder": str(elsewhere)}).status_code == 200
     # Not a project folder.
     r = client.post("/api/projects/load", json={"folder": str(tmp_path)})
     assert r.status_code == 422

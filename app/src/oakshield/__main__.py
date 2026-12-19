@@ -223,6 +223,16 @@ class _Picker:
         result = self._window.create_file_dialog(webview.FOLDER_DIALOG)
         return str(result[0]) if result else None
 
+    def pick_project(self) -> str | None:
+        """A project from elsewhere: its oakshield.json, in the project's folder."""
+        import webview
+
+        if self._window is None:
+            return None
+        types = ("OAK Shield project (oakshield.json)", "All files (*.*)")
+        result = self._window.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=False, file_types=types)
+        return str(result[0]) if result else None
+
     def pick_file(self) -> str | None:
         """A data file: a table of parcels (their addresses), CSV, Parquet or Excel."""
         import webview

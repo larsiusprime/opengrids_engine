@@ -53,7 +53,8 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
   `…/parcel/<group>/<key>`, `…/lists/<list>[/<group>/<key>]`). `src/App.tsx` picks the screen; `src/AppMenus.tsx`
   answers the menu commands. `inProject(id, view)` moves.
 - `components/OakBand.tsx`: the lid (⌂, ⚙, the plate, a project's Setup and Present). `components/PickPath.tsx`: a
-  folder or file from the window's dialog, or in a browser its path typed.
+  folder, a data file or a project's `oakshield.json` from the window's dialog (`__main__._Picker`); in a plain
+  browser the button is off.
 - Screens: `HomeScreen` (SPEC G0: the oak boards and the projects), `NewProjectScreen`, `ProjectScreen` (G1: picks the
   view from the address). Its views: `ProjectHome` (the lists, or Which parcel? with `lib/recent.ts`'s parcels opened
   lately), `ListScreen` (§7: a list's accounts and a grid), `Grid` (`FindParcel`, `ParcelGrid`, `Present`;

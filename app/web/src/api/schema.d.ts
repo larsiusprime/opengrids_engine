@@ -187,7 +187,7 @@ export interface paths {
         put?: never;
         /**
          * Load Existing
-         * @description A project folder from elsewhere, added to the list and opened where it is.
+         * @description A project from elsewhere (its folder, or the oakshield.json in it), added to the list and opened where it is.
          */
         post: operations["load_existing_api_projects_load_post"];
         delete?: never;
