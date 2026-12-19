@@ -41,6 +41,14 @@ class Project(BaseModel):
     created_at: dt.datetime
 
 
+class ProjectEntry(Project):
+    """A project as the list of projects shows it."""
+
+    opened: dt.date | None = Field(description="When it was last opened on this computer; None: never.")
+    lists: int = Field(description="How many protest lists it has.")
+    accounts: int = Field(description="How many parcels are in one or more of its lists.")
+
+
 # ---------- Finding projects ----------
 
 
@@ -87,6 +95,47 @@ def project_dir(project_id: str) -> Path:
 def list_projects() -> list[Project]:
     projects = [p for folder in _discover().values() if (p := _read(folder)) is not None]
     return sorted(projects, key=lambda p: p.created_at, reverse=True)
+
+
+def entries() -> list[ProjectEntry]:
+    """Every project, the most recently opened first (then the newest)."""
+    from oakshield import protests
+
+    opened = appsettings.load().opened
+    found = []
+    for p in list_projects():
+        when = opened.get(p.id)
+        n, accounts = protests.counts(p.id)
+        found.append(
+            ProjectEntry(
+                **p.model_dump(), opened=dt.date.fromisoformat(when) if when else None, lists=n, accounts=accounts
+            )
+        )
+    return sorted(found, key=lambda e: (e.opened or dt.date.min, e.created_at), reverse=True)
+
+
+def mark_opened(project_id: str) -> None:
+    project_dir(project_id)
+    with appsettings.changing() as s:
+        s.opened[project_id] = dt.date.today().isoformat()
+
+
+def add_existing(folder: Path) -> Project:
+    """A project from elsewhere (one someone shared): OAK Shield lists it, and opens it where it is. Its folder, or
+    the oakshield.json in it (what Load… picks)."""
+    if folder.is_file():
+        folder = folder.parent
+    if (folder / META).is_file():
+        project = _read(folder)
+    else:
+        project = None
+    if project is None:
+        raise ValueError(f"{folder} isn't an OAK Shield project folder (it has no {META}).")
+    known = appsettings.load().projects.get(project.id)
+    if known is not None and Path(known).resolve() != folder.resolve() and (Path(known) / META).exists():
+        raise ValueError(f"{project.name} is already in the list, from {known}.")
+    _register(project.id, folder)
+    return project
 
 
 def load(project_id: str) -> Project:

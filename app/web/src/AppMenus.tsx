@@ -4,7 +4,7 @@ import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-compone
 import { appSettingsKey, useAppSettings } from "./api/app";
 import { api, unwrap } from "./api/client";
 import { desktop } from "./desktop";
-import { navigate, type Route } from "./lib/route";
+import { inProject, navigate, type Route } from "./lib/route";
 import { openSettings } from "./lib/settings";
 import { type MenuCommand, useMenu } from "./menu";
 import { t } from "./wording";
@@ -65,7 +65,7 @@ export function AppMenus({ route }: { route: Route }) {
   });
 
   const run = (command: MenuCommand) => {
-    if (typeof command === "object") return navigate({ name: "project", id: command.open });
+    if (typeof command === "object") return inProject(command.open);
     switch (command) {
       case "new-project":
         return navigate({ name: "new" });

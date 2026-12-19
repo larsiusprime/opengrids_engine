@@ -18,6 +18,15 @@ export type Wording = {
     cancel: string;
     folderLabel: string;
     created: (a: { date: string | number }) => string;
+    newTitle: string;
+    create: string;
+    loadTitle: string;
+    load: string;
+    filter: string;
+    noMatch: (a: { q: string | number }) => string;
+    counts: (a: { lists: number; accounts: number }) => string;
+    opened: (a: { date: string | number }) => string;
+    more: (a: { name: string | number }) => string;
   };
   newProject: {
     title: string;
@@ -157,15 +166,14 @@ export type Wording = {
   };
   nav: {
     label: string;
-    projects: string;
     newProject: string;
-    here: string;
-    allProjects: string;
-    projectsHere: string;
-    projectsSettings: string;
-    whereKept: string;
     settings: string;
     map: string;
+    home: string;
+    sub: (a: { name: string | number }) => string;
+    setup: string;
+    present: string;
+    presentNone: string;
   };
   project: {
     title: (a: { name: string | number }) => string;
@@ -173,10 +181,6 @@ export type Wording = {
     serverError: string;
     serverErrorRef: (a: { ref: string | number }) => string;
     opening: string;
-    tabs: {
-      grid: string;
-      data: string;
-    };
   };
   failure: {
     title: string;
@@ -238,9 +242,6 @@ export type Wording = {
     steps: string;
     chooseFolder: string;
     chooseFile: string;
-    orPath: string;
-    path: string;
-    use: string;
     noPicker: string;
     change: string;
     cancel: string;
@@ -249,24 +250,12 @@ export type Wording = {
     fromProject: string;
     nothingToDo: string;
     step: {
-      overview: string;
       model: string;
       parcels: string;
       sales: string;
       time: string;
       rows: string;
       photos: string;
-      review: string;
-    };
-    overview: {
-      title: string;
-      lede: string;
-      model: string;
-      parcels: string;
-      sales: string;
-      time: string;
-      photos: string;
-      start: string;
     };
     model: {
       title: string;
@@ -442,5 +431,73 @@ export type Wording = {
   };
   models: {
     names: Record<string, string>;
+  };
+  setup: {
+    first: string;
+    title: string;
+    firstLede: string;
+    lede: string;
+    setUp: string;
+    change: string;
+    look: string;
+    locked: string;
+    optional: string;
+    notYet: string;
+    of: (a: { n: string | number; all: string | number }) => string;
+    close: string;
+    done: string;
+    findParcel: string;
+    groups: (a: { n: number; names: string | number }) => string;
+    parcels: (a: { parcels: number; address: string | number }) => string;
+    sales: (a: { sales: number }) => string;
+    rowsMany: string;
+    photos: (a: { parcels: number; sales: number }) => string;
+    toKnow: (a: { group: string | number }) => string;
+  };
+  lists: {
+    title: string;
+    list: string;
+    accounts: string;
+    added: string;
+    open: string;
+    add: string;
+    about: string;
+    findAny: string;
+    rename: string;
+    remove: string;
+    removed: (a: { name: string | number }) => string;
+    more: (a: { name: string | number }) => string;
+    addTitle: string;
+    file: string;
+    chooseFile: string;
+    reading: (a: { name: string | number }) => string;
+    name: string;
+    column: string;
+    rows: (a: { rows: number }) => string;
+    matches: (a: { matches: number }) => string;
+    noMatches: (a: { column: string | number }) => string;
+    bringIn: string;
+    cancel: string;
+    renameTitle: (a: { name: string | number }) => string;
+    save: string;
+    missing: (a: { n: number; ids: string | number }) => string;
+    filter: string;
+    noneMatch: string;
+    pick: string;
+    back: string;
+    count: (a: { n: number }) => string;
+  };
+  find: {
+    title: string;
+    recent: string;
+    clear: string;
+    any: string;
+    anyHint: string;
+    home: string;
+  };
+  present: {
+    leave: string;
+    close: string;
+    label: (a: { name: string | number }) => string;
   };
 };

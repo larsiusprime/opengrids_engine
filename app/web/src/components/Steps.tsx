@@ -93,11 +93,14 @@ export type Action = { label: string; onPress: () => void; disabled?: boolean; p
 /** The bar under a step: a note on what's left on the left; Back, any other actions, then Next on the right. */
 export function StepFoot({
   back,
+  backLabel,
   next,
   extra = [],
   note,
 }: {
   back?: (() => void) | null;
+  /** Back's words, if not Back (Close, in a dialog's first step). */
+  backLabel?: string | undefined;
   next?: Action | null;
   extra?: Action[];
   note?: ReactNode;
@@ -108,7 +111,7 @@ export function StepFoot({
       <span className="wiz-grow" />
       {back && (
         <Button className="button" onPress={back} data-nav="back">
-          {t.wizard.back}
+          {backLabel ?? t.wizard.back}
         </Button>
       )}
       {extra.map((a) => (

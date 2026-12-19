@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException
 
 from oakshield import projects
@@ -18,8 +20,21 @@ class DiskUsage(BaseModel):
 
 
 @router.get("/api/projects")
-def list_projects() -> list[projects.Project]:
-    return projects.list_projects()
+def list_projects() -> list[projects.ProjectEntry]:
+    return projects.entries()
+
+
+class Folder(BaseModel):
+    folder: str
+
+
+@router.post("/api/projects/load")
+def load_existing(body: Folder) -> projects.Project:
+    """A project from elsewhere (its folder, or the oakshield.json in it), added to the list and opened where it is."""
+    try:
+        return projects.add_existing(Path(body.folder.strip()))
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
 
 
 @router.post("/api/projects")
@@ -48,6 +63,13 @@ def rename_project(project_id: str, body: Rename) -> projects.Project:
     with editing(project_id) as project:
         project.name = name
     return project
+
+
+@router.post("/api/projects/{project_id}/opened")
+def opened(project_id: str) -> None:
+    """The project was opened: the list of projects puts it first."""
+    load_project(project_id)
+    projects.mark_opened(project_id)
 
 
 @router.get("/api/projects/{project_id}/disk")

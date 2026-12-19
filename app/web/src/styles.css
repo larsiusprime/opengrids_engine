@@ -5547,156 +5547,35 @@ under what it's about; a file appended as rows {
   font-size: 1.05rem;
 }
 
-/* The plate's trail (OakBand): Projects › project › tab › step. Crumbs above you are links, underlined like
-   engraving; the one you're on is bold; a crumb with a list opens it (Manila, its entries on paper). */
-.crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* What the plate says (OakBand): where you are, engraved: OAK Shield, New project, or the project's name, and the
+   protest list open in it. */
+.plate-title {
   font-size: 0.95rem;
+  font-weight: 700;
   line-height: 1;
-}
-
-.crumb-li {
-  display: flex;
-  align-items: center;
-}
-
-.crumb-li + .crumb-li::before {
-  content: "›";
-  padding: 0 calc(0.2 * var(--sp));
-  font-weight: 700;
-  opacity: 0.5;
-}
-
-.crumb {
-  display: inline-flex;
-  gap: max(calc(0.25 * var(--sp)), min(0.25rem, var(--gap-min)));
-  align-items: center;
-  padding: calc(0.22 * var(--sp)) calc(0.4 * var(--sp));
-  font: inherit;
-  color: var(--plate-text);
   white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: rgba(42, 29, 6, 0.35);
-  text-underline-offset: 3px;
-  background: none;
-  border: none;
-  border-radius: 3px;
-  cursor: pointer;
+  padding: calc(0.22 * var(--sp)) calc(0.4 * var(--sp));
 }
 
-.crumb.here {
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.crumb:is(:hover, [data-hovered], [data-pressed], [aria-expanded="true"]) {
-  text-decoration: none;
-  background: rgba(255, 255, 255, 0.35);
-  box-shadow: inset 0 0 0 1px rgba(106, 82, 32, 0.45);
-}
-
-.crumb:focus-visible,
-.crumb[data-focus-visible] {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
-
-.crumb-li > span.crumb.here {
-  cursor: default;
-}
-
-.crumb-li > span.crumb.here:hover {
-  background: none;
-  box-shadow: none;
-}
-
-.crumb-pop {
-  min-width: 20rem;
-  max-width: 28rem;
-  padding: calc(0.35 * var(--sp));
-  background: var(--manila);
-  border: 1px solid var(--manila-edge);
-  border-radius: 6px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-}
-
-.crumb-list {
-  max-height: 70vh;
-  overflow-y: auto;
-  padding: calc(0.25 * var(--sp)) 0;
-  background: var(--paper);
-  border: 1px solid var(--paper-edge);
-  border-radius: 2px;
-  outline: none;
-}
-
-.crumb-item {
-  display: flex;
-  gap: max(calc(0.6 * var(--sp)), min(0.6rem, var(--gap-min)));
-  align-items: baseline;
-  padding: calc(0.28 * var(--sp)) calc(0.7 * var(--sp));
-  cursor: pointer;
-  outline: none;
-}
-
-.crumb-item.sub {
-  padding-left: calc(1.6 * var(--sp));
-}
-
-.crumb-item[data-focused],
-.crumb-item[data-hovered] {
-  background: var(--select);
-}
-
-.crumb-item.on {
-  font-weight: 700;
-  background: var(--head);
-}
-
-.crumb-item.off,
-.crumb-item[data-disabled] {
-  color: #9a9a9a;
-  cursor: default;
-}
-
-.crumb-item-t {
-  display: grid;
-  gap: max(calc(0.05 * var(--sp)), min(0.05rem, var(--gap-min)));
-}
-
-.crumb-item-t small {
-  font-size: 0.78rem;
+.plate-sub {
   font-weight: 400;
-  color: var(--muted);
+  opacity: 0.75;
+  margin-left: calc(0.35 * var(--sp));
 }
 
-.crumb-item-s {
+/* A project's own buttons, at the lid's right: Setup, Present. */
+.oak-right {
+  display: flex;
+  align-self: stretch;
+  gap: max(calc(0.4 * var(--sp)), 0.35rem);
   margin-left: auto;
-  font-size: 0.8rem;
-  color: var(--muted);
 }
-
-.crumb-item-s.run {
-  font-weight: 600;
-  color: var(--active);
+.oak-btn.oak-btn-main {
+  font-weight: 700;
 }
-
-.crumb-sep {
-  height: 1px;
-  margin: calc(0.25 * var(--sp)) 0;
-  background: var(--paper-rule);
-}
-
-.crumb-foot {
-  margin: 0;
-  padding: calc(0.35 * var(--sp)) calc(0.4 * var(--sp)) calc(0.1 * var(--sp));
-  font-size: 0.78rem;
-  color: var(--manila-ink);
+.oak-btn[data-disabled] {
+  opacity: 0.55;
+  cursor: default;
 }
 
 /* ---------- D21: a major step's landing page ---------- */
@@ -9662,9 +9541,6 @@ th.vt-map {
   gap: max(calc(0.4 * var(--sp)), min(0.4rem, var(--gap-min)));
   align-items: center;
 }
-.data-path-input {
-  width: min(100%, 28rem);
-}
 .data-note {
   font-size: 0.9rem;
   max-width: 44rem;
@@ -9685,7 +9561,7 @@ th.vt-map {
   margin: calc(0.8 * var(--sp)) 0 calc(0.2 * var(--sp));
 }
 
-/* ---------- The Grid tab (screens/GridTab.tsx, SPEC §6) ---------- */
+/* ---------- A parcel's grid (screens/Grid.tsx, SPEC §6) ---------- */
 
 .grid-tab {
   background: var(--panel);
@@ -9900,4 +9776,478 @@ table.grid .grid-adjusted td {
 }
 .grid-group {
   margin-bottom: var(--sp);
+}
+
+/* ---------- The projects page (screens/HomeScreen.tsx) ---------- */
+
+/* Oak boards lying in the box, each holding a sheet of white paper: New project and Import existing side by side, the
+   projects under them. The boards are the lid's own oak (assets/oak-h.svg). */
+.home-page {
+  display: grid;
+  gap: max(calc(1 * var(--sp)), min(1rem, var(--gap-min)));
+  max-width: 60rem;
+  margin: 0 auto;
+}
+.home-start {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: max(calc(1 * var(--sp)), min(1rem, var(--gap-min)));
+}
+.board {
+  padding: calc(1 * var(--sp)) calc(1.2 * var(--sp));
+  border: 1px solid #4a2e15;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(255, 248, 235, 0.3),
+      rgba(255, 248, 235, 0.06) 42%,
+      rgba(60, 30, 5, 0.04) 58%,
+      rgba(60, 30, 5, 0.2)
+    ),
+    url("./assets/oak-h.svg") 0 50% / 1280px max(120px, 100%) repeat-x,
+    linear-gradient(to bottom, #d1a26b, #b98450 60%, #a8723f);
+  box-shadow:
+    0 1px 0 rgba(255, 240, 215, 0.35) inset,
+    0 3px 8px rgba(0, 0, 0, 0.55);
+}
+.board-sheet {
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 2px;
+  box-shadow: 0 2px 6px rgba(40, 20, 0, 0.45);
+}
+.start-card {
+  display: grid;
+  justify-items: center;
+  gap: calc(0.7 * var(--sp));
+  padding: calc(1.1 * var(--sp)) var(--pad);
+}
+.start-card h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.start-card .entry-slot-or,
+.start-card input {
+  font-size: 0.9rem;
+}
+.button.start-button {
+  min-width: 8rem;
+  min-height: 34px;
+  justify-content: center;
+  font-size: 1rem;
+}
+.home-list {
+  padding: calc(0.4 * var(--sp)) 0 calc(0.3 * var(--sp));
+}
+.home-list-head {
+  display: flex;
+  align-items: center;
+  gap: calc(0.8 * var(--sp));
+  padding: calc(0.4 * var(--sp)) var(--pad);
+  border-bottom: 1px solid var(--paper-rule);
+}
+.home-list-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.home-filter {
+  margin-left: auto;
+}
+.home-list > .empty {
+  padding: calc(0.6 * var(--sp)) var(--pad);
+  color: var(--muted);
+}
+.home-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: calc(0.7 * var(--sp));
+  padding: calc(0.55 * var(--sp)) var(--pad);
+  border-bottom: 1px solid var(--cell-line);
+}
+.home-row:last-child {
+  border-bottom: 0;
+}
+.home-row-main {
+  display: grid;
+  min-width: 0;
+}
+.home-row-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.home-row-meta,
+.home-row-when {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.button.home-more {
+  padding-inline: 8px;
+}
+
+/* A menu opened from a ⋯ button (a project's, a list's). */
+.menu {
+  padding: 3px;
+  outline: none;
+  min-width: 11rem;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 2px;
+  cursor: default;
+  outline: none;
+}
+.menu-item[data-focused] {
+  background: linear-gradient(to bottom, var(--fill-top), var(--fill-bottom));
+  color: #ffffff;
+}
+
+/* ---------- In a project (screens/ProjectScreen.tsx) ---------- */
+
+/* A page of the project: one sheet of paper on the wood. */
+.home-sheet {
+  padding: var(--pad);
+  min-width: 0;
+}
+
+/* Setup: the checklist, each item a row with its mark, name, what it holds and its button. */
+.setup {
+  max-width: 54rem;
+  width: 100%;
+  margin: 0 auto;
+}
+.setup-sheet {
+  padding: var(--pad);
+}
+.setup-sheet h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.3rem;
+}
+.setup-lede {
+  margin: 0 0 calc(0.8 * var(--sp));
+  color: var(--muted);
+}
+.setup-list {
+  list-style: none;
+  margin: 0 0 calc(0.6 * var(--sp));
+  padding: 0;
+  border: 1px solid var(--paper-edge);
+  border-radius: 2px;
+}
+.setup-row {
+  display: grid;
+  grid-template-columns: 2.2rem 10rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(0.8 * var(--sp));
+  padding: calc(0.6 * var(--sp)) calc(0.9 * var(--sp));
+  border-bottom: 1px solid var(--cell-line);
+}
+.setup-row:last-child {
+  border-bottom: 0;
+}
+.setup-dot {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  border: 2px solid var(--frame);
+  background: #ffffff;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.setup-row.done .setup-dot {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #ffffff;
+}
+.setup-row.attention .setup-dot {
+  background: #f3c24b;
+  border-color: #b98a12;
+  color: #3d2c00;
+}
+.setup-row.now {
+  background: var(--select);
+}
+.setup-row.now .setup-dot {
+  border-color: var(--primary-bottom);
+  color: var(--primary-bottom);
+}
+.setup-row.locked {
+  opacity: 0.55;
+}
+.setup-name {
+  font-weight: 650;
+}
+.setup-value {
+  color: var(--muted);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.setup-row.done .setup-value {
+  color: inherit;
+}
+.setup-foot {
+  display: flex;
+  align-items: center;
+  gap: calc(0.6 * var(--sp));
+  margin-top: calc(0.8 * var(--sp));
+}
+/* An item's dialog: the step's own page and its Back and Next. */
+.modal.setup-modal {
+  width: min(100%, 56rem);
+}
+.modal-body > .setup-step {
+  padding: 0;
+}
+.setup-step .wiz-body {
+  min-height: 14rem;
+}
+
+/* Which parcel? */
+.find-hero {
+  display: grid;
+  justify-items: center;
+  gap: calc(0.7 * var(--sp));
+  padding: calc(1.2 * var(--sp)) 0;
+}
+.find-hero h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.find-hero .grid-find {
+  width: min(100%, 40rem);
+}
+.find-hero .grid-search input {
+  width: 100%;
+  font-size: 1.15rem;
+  padding: 0.45rem 0.7rem;
+}
+.find-matches {
+  margin-top: calc(0.5 * var(--sp));
+}
+.find-recent {
+  max-width: 48rem;
+  margin: calc(0.6 * var(--sp)) auto 0;
+}
+.find-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.find-recent-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.find-recent-table {
+  width: 100%;
+}
+.find-add {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(1 * var(--sp));
+}
+/* The small search over a grid or the lists: its matches drop down over what's under it. */
+.find-bar {
+  position: relative;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: its own box's field, not the inputs elsewhere */
+.find-bar-field input {
+  width: 15rem;
+}
+.find-drop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 3px);
+  z-index: 5;
+  width: min(40rem, 90vw);
+  padding: calc(0.4 * var(--sp)) calc(0.6 * var(--sp));
+  background: var(--paper);
+  border: 1px solid var(--frame);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+/* The protest lists */
+.lists-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(0.6 * var(--sp));
+  margin-bottom: calc(0.6 * var(--sp));
+}
+.lists-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.lists-table {
+  width: 100%;
+}
+.lists-file {
+  font-size: 0.85rem;
+}
+.lists-buttons {
+  white-space: nowrap;
+  text-align: right;
+}
+.lists-buttons .button + .button {
+  margin-left: 4px;
+}
+.add-list {
+  display: grid;
+  gap: calc(0.6 * var(--sp));
+}
+
+/* A list open: its accounts down the left, the grid on the right. */
+.list-split {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  gap: calc(0.8 * var(--sp));
+  align-items: start;
+}
+.list-side {
+  display: grid;
+  max-height: calc(100vh - 7rem);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.list-side-head {
+  display: grid;
+  gap: 0.15rem;
+  padding: calc(0.5 * var(--sp)) calc(0.7 * var(--sp));
+  border-bottom: 1px solid var(--paper-rule);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: its own box's field, not the inputs elsewhere */
+.list-filter input {
+  width: 100%;
+  margin-top: 0.3rem;
+}
+.list-accounts {
+  overflow-y: auto;
+  outline: none;
+}
+.list-account {
+  display: grid;
+  padding: 0.4rem 0.8rem;
+  border-bottom: 1px solid var(--cell-line);
+  font-size: 0.9rem;
+  cursor: pointer;
+  outline: none;
+}
+.list-account .grid-muted {
+  font-size: 0.8rem;
+}
+.list-addr {
+  font-weight: 600;
+}
+.list-account[data-hovered] {
+  background: var(--select);
+}
+.list-account[data-selected] {
+  background: var(--select);
+  box-shadow: inset 3px 0 0 var(--primary-bottom);
+}
+.list-account[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.list-none,
+.list-missing {
+  padding: calc(0.5 * var(--sp)) calc(0.7 * var(--sp));
+}
+.list-main {
+  padding: var(--pad);
+  min-width: 0;
+}
+.list-pick {
+  display: grid;
+  justify-items: start;
+  gap: calc(0.5 * var(--sp));
+}
+
+/* Present: the grid alone across the window, in larger type, its range and the model's value pinned at the foot. */
+.present-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #fbf8f1;
+}
+.present {
+  height: 100%;
+  overflow: auto;
+  outline: none;
+}
+.present-body {
+  padding: 1.4rem 2rem 7rem;
+  outline: none;
+}
+.present-title {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.present-title h2 {
+  margin: 0;
+  font-size: 2rem;
+}
+.present-title .grid-muted {
+  font-size: 1.1rem;
+}
+.present table.grid {
+  font-size: 1.08rem;
+}
+.present-sum {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.6rem 0;
+  background: #ffffff;
+  border-top: 2px solid var(--frame);
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.12);
+}
+.present-sum .grid-sum {
+  justify-content: center;
+  gap: 4rem;
+  margin: 0;
+  border: 0;
+  background: none;
+  font-size: 1.2rem;
+}
+.present-sum .grid-sum b {
+  font-size: 1.6rem;
+}
+
+/* Under the lid, the project's page scrolls on its own; wood shows around its sheets. */
+.project-page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: calc(0.9 * var(--sp)) calc(0.6 * var(--sp));
+}
+.find-page,
+.lists-page {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the lists' own name column */
+.lists-table td:first-child {
+  width: 55%;
+}
+.home-start > .board {
+  display: grid;
+}
+.start-card {
+  align-content: center;
 }

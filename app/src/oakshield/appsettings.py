@@ -60,6 +60,9 @@ class AppSettings(BaseModel):
         return min(ZOOMS, key=lambda z: abs(z - int(v)))  # type: ignore[arg-type]
 
     recent: list[str] = Field(default_factory=list, description="Project ids, most recently opened first.")
+    opened: dict[str, str] = Field(
+        default_factory=dict, description="Project id -> when it was last opened on this computer (ISO date)."
+    )
     map_style: str | None = Field(
         default=None, description="The street map's MapLibre style address; None: OpenFreeMap's (MAP_STYLE)."
     )
