@@ -1,14 +1,16 @@
-/** The Grid tab (SPEC §6): find a parcel by its address or ID, then its grid: the subject and its comps, each
- * adjustment in the rows the user grouped (G4), and the comps' adjusted range beside the model's value. Values are
- * shown as the model has them (D15). */
+/** The Grid tab (SPEC §6): in one of the project's model groups (D12), find a parcel by its address or ID, then its
+ * grid: the subject and its comps, each adjustment in the rows the user grouped (G4), and the comps' adjusted range
+ * beside the model's value. Values are shown as the model has them (D15). */
 import { useState } from "react";
 import { Button, Input, Label, SearchField } from "react-aria-components";
 import type { DataSummary } from "../api/data";
 import { type Grid, type GridGroup, type GridRow, useFind, useFindNow, useGrid } from "../api/grids";
 import { SmallButton } from "../components/Buttons";
+import { Choice } from "../components/Form";
 import { Waiting } from "../components/Waiting";
-import { money, num } from "../lib/format";
-import { t } from "../wording";
+import { fieldValue, money, num, signedWhole } from "../lib/format";
+import { useModelGroup } from "../lib/groups";
+import { say, t } from "../wording";
 import type { Key as StepKey } from "./DataWizard";
 
 const g = t.grid;
@@ -23,14 +25,9 @@ export function GridTab({
   summary: DataSummary;
   toData: (step?: StepKey) => void;
 }) {
-  const store = `oakshield.grid.parcel.${projectId}`;
-  const [parcel, setParcel] = useState<string | null>(() => sessionStorage.getItem(store));
-  const choose = (key: string | null) => {
-    if (key) sessionStorage.setItem(store, key);
-    else sessionStorage.removeItem(store);
-    setParcel(key);
-  };
-  if (!summary.model)
+  const [group, setGroup] = useModelGroup(projectId, summary);
+  const current = summary.groups.find((x) => x.model.model_group === group);
+  if (!group || !current)
     return (
       <div className="grid-tab">
         <p>{g.needModel}</p>
@@ -41,17 +38,56 @@ export function GridTab({
     );
   return (
     <div className="grid-tab">
-      {parcel === null ? (
-        <FindParcel projectId={projectId} byIdOnly={!summary.with_address} onChoose={choose} />
-      ) : (
-        <ParcelGrid
-          projectId={projectId}
-          parcel={parcel}
-          onChange={() => choose(null)}
-          onRows={() => toData("rows")}
-        />
+      {summary.groups.length > 1 && (
+        <div className="grid-group">
+          <Choice
+            label={g.group}
+            value={group}
+            options={summary.groups.map((x) => [x.model.model_group, x.model.group_label] as const)}
+            onChange={setGroup}
+          />
+        </div>
       )}
+      <InGroup
+        key={group}
+        projectId={projectId}
+        group={group}
+        byIdOnly={!current.with_address?.parcels}
+        onRows={() => toData("rows")}
+      />
     </div>
+  );
+}
+
+/** One model group's search and grid. The parcel open is kept for the session, per group. */
+function InGroup({
+  projectId,
+  group,
+  byIdOnly,
+  onRows,
+}: {
+  projectId: string;
+  group: string;
+  byIdOnly: boolean;
+  onRows: () => void;
+}) {
+  const store = `oakshield.grid.parcel.${projectId}.${group}`;
+  const [parcel, setParcel] = useState<string | null>(() => sessionStorage.getItem(store));
+  const choose = (key: string | null) => {
+    if (key) sessionStorage.setItem(store, key);
+    else sessionStorage.removeItem(store);
+    setParcel(key);
+  };
+  return parcel === null ? (
+    <FindParcel projectId={projectId} group={group} byIdOnly={byIdOnly} onChoose={choose} />
+  ) : (
+    <ParcelGrid
+      projectId={projectId}
+      group={group}
+      parcel={parcel}
+      onChange={() => choose(null)}
+      onRows={onRows}
+    />
   );
 }
 
@@ -59,17 +95,19 @@ export function GridTab({
 
 function FindParcel({
   projectId,
+  group,
   byIdOnly,
   onChoose,
 }: {
   projectId: string;
+  group: string;
   byIdOnly: boolean;
   onChoose: (key: string) => void;
 }) {
   const [q, setQ] = useState("");
-  const found = useFind(projectId, q);
+  const found = useFind(projectId, group, q);
   const list = q.trim() ? found.data : undefined;
-  const findNow = useFindNow(projectId);
+  const findNow = useFindNow(projectId, group);
   return (
     <div className="grid-find">
       <SearchField
@@ -94,8 +132,9 @@ function FindParcel({
         ) : (
           <>
             <p className="data-note" aria-live="polite">
-              {g.matches({ total: list.total, q: q.trim() })}
-              {list.total > list.matches.length && <>: {g.first({ n: list.matches.length })}</>}
+              {list.total > list.matches.length
+                ? g.matchesSome({ total: list.total, q: q.trim(), n: list.matches.length })
+                : g.matches({ total: list.total, q: q.trim() })}
             </p>
             <table className="tbl grid-matches">
               <thead>
@@ -131,16 +170,18 @@ function FindParcel({
 
 function ParcelGrid({
   projectId,
+  group,
   parcel,
   onChange,
   onRows,
 }: {
   projectId: string;
+  group: string;
   parcel: string;
   onChange: () => void;
   onRows: () => void;
 }) {
-  const grid = useGrid(projectId, parcel);
+  const grid = useGrid(projectId, group, parcel);
   if (grid.isPending) return <Waiting doing={g.making({ name: parcel })} />;
   if (grid.error || !grid.data)
     return (
@@ -156,8 +197,9 @@ function ParcelGrid({
         <h2>
           {d.subject.address ?? d.subject.key}{" "}
           <span className="grid-muted">
-            #{d.subject.key}
-            {d.neighborhood && <> · {g.inHood({ n: d.neighborhood })}</>}
+            {d.neighborhood
+              ? g.idInHood({ key: d.subject.key, n: d.neighborhood })
+              : g.id({ key: d.subject.key })}
           </span>
         </h2>
         <span className="wiz-grow" />
@@ -182,19 +224,10 @@ function ParcelGrid({
   );
 }
 
-/** A field's value as the model has it: a number to two places at most (whole from 100 up), text as it is. */
-export function value(v: unknown): string {
-  if (v === null || v === undefined || v === "") return g.missing;
-  if (typeof v === "number")
-    return Math.abs(v) >= 100 ? num(v) : v.toLocaleString(undefined, { maximumFractionDigits: 2 });
-  return String(v);
-}
-
-/** An adjustment: whole dollars with its sign, "+4,448", "−232", "0". */
-export function adjustment(v: number) {
+/** An adjustment: whole dollars with its sign, coloured. */
+function adjustment(v: number) {
   const r = Math.round(v);
-  if (r === 0) return <span className="adj-zero">0</span>;
-  return <span className={r > 0 ? "adj-up" : "adj-down"}>{`${r > 0 ? "+" : "−"}${num(Math.abs(r))}`}</span>;
+  return <span className={r === 0 ? "adj-zero" : r > 0 ? "adj-up" : "adj-down"}>{signedWhole(r)}</span>;
 }
 
 function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
@@ -233,7 +266,7 @@ function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
               <br />
               {grid.subject.address ?? g.noAddress}
               <br />
-              <span className="grid-muted">#{grid.subject.key}</span>
+              <span className="grid-muted">{g.id({ key: grid.subject.key })}</span>
             </th>
             {comps.map((c, i) => (
               <th scope="col" key={c.key}>
@@ -241,7 +274,7 @@ function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
                 <br />
                 {c.address ?? g.noAddress}
                 <br />
-                <span className="grid-muted">#{c.key}</span>
+                <span className="grid-muted">{g.id({ key: c.key })}</span>
               </th>
             ))}
           </tr>
@@ -278,7 +311,7 @@ function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
             )}
         </tbody>
         {grid.groups.map((group) => (
-          <GroupRows key={group.name} group={group} />
+          <GroupRows key={say.grid.groups(group)} group={group} />
         ))}
         <tfoot>
           {line(
@@ -300,12 +333,12 @@ function GridTable({ projectId, grid }: { projectId: string; grid: Grid }) {
 function FieldRow({ row, className }: { row: GridRow; className?: string }) {
   return (
     <tr className={className}>
-      <th scope="row">{row.label}</th>
-      <td className="grid-subj">{value(row.subject)}</td>
+      <th scope="row">{say.fields.names(row.field)}</th>
+      <td className="grid-subj">{fieldValue(row.subject)}</td>
       {row.values.map((v, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
         <td key={i}>
-          <span className="grid-val">{value(v)}</span> {adjustment(row.adjustments[i] ?? 0)}
+          <span className="grid-val">{fieldValue(v)}</span> {adjustment(row.adjustments[i] ?? 0)}
         </td>
       ))}
     </tr>
@@ -322,7 +355,7 @@ function GroupRows({ group }: { group: GridGroup }) {
     <tbody>
       <tr className="grid-sec">
         <th colSpan={2 + group.totals.length} scope="rowgroup">
-          {group.name}
+          {say.grid.groups(group)}
         </th>
       </tr>
       {group.each ? (

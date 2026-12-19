@@ -1,6 +1,7 @@
-/** How a grid groups its rows (SPEC §6, G4): a Data wizard step. Every field the model uses is in one group; a group
- * shows its fields one row each, or as one row with their adjustments summed. The suggestion comes from the fields'
- * names; the user has the final say. Each change is saved at once. */
+/** How a model group's grids group their rows (SPEC §6, G4): a Data wizard step. Every field the model uses is in one
+ * group; a group shows its fields one row each, or as one row with their adjustments summed. The suggestion comes from
+ * the fields' names; the user has the final say. Each change is saved at once. A suggested group the user hasn't
+ * renamed is named by the catalog (`say.grid.groups`). */
 import { useState } from "react";
 import { type FieldGroup, useGridSetup, useResetGridSetup, useSaveGridSetup } from "../api/grids";
 import { AddButton } from "../components/AddButton";
@@ -9,45 +10,46 @@ import { Choice, Field } from "../components/Form";
 import { RemoveButton } from "../components/RemoveButton";
 import { Seg } from "../components/Seg";
 import { Loading } from "../components/Waiting";
-import { t } from "../wording";
+import { say, t } from "../wording";
 
 const r = t.data.rows;
 
-export function GridRows({ projectId }: { projectId: string }) {
-  const setup = useGridSetup(projectId);
-  if (!setup.data) return <Loading q={setup} qkey={["grid", projectId, "setup"]} doing={t.project.loading} />;
+export function GridRows({ projectId, group }: { projectId: string; group: string }) {
+  const setup = useGridSetup(projectId, group);
+  if (!setup.data)
+    return <Loading q={setup} qkey={["grid", projectId, group, "setup"]} doing={t.project.loading} />;
   // Keyed on what's saved, so a reset (or a change made elsewhere) starts the page afresh.
   return (
     <Groups
       key={JSON.stringify(setup.data.groups)}
       projectId={projectId}
+      group={group}
       saved={setup.data.saved}
       start={setup.data.groups}
-      labels={Object.fromEntries(setup.data.fields.map((f) => [f.name, f.label]))}
     />
   );
 }
 
 function Groups({
   projectId,
+  group,
   saved,
   start,
-  labels,
 }: {
   projectId: string;
+  group: string;
   saved: boolean;
   start: FieldGroup[];
-  labels: Record<string, string>;
 }) {
   // Shown at once; saved behind it (AGENTS.md).
   const [groups, setGroups] = useState(start);
-  const save = useSaveGridSetup(projectId);
-  const reset = useResetGridSetup(projectId);
+  const save = useSaveGridSetup(projectId, group);
+  const reset = useResetGridSetup(projectId, group);
   const change = (next: FieldGroup[]) => {
     setGroups(next);
     save.mutate(next);
   };
-  const options = groups.map((g, i) => [String(i), g.name] as const);
+  const options = groups.map((g, i) => [String(i), say.grid.groups(g)] as const);
   const move = (field: string, to: number) =>
     change(
       groups.map((g, i) => ({
@@ -55,7 +57,7 @@ function Groups({
         fields: i === to ? [...g.fields, field] : g.fields.filter((f) => f !== field),
       })),
     );
-  const names = new Set(groups.map((g) => g.name));
+  const names = new Set(groups.map((g) => say.grid.groups(g)));
   let n = groups.length + 1;
   while (names.has(r.newGroup({ n }))) n += 1;
   return (
@@ -66,14 +68,14 @@ function Groups({
       </p>
       {save.error && <p className="data-why">{save.error.message}</p>}
       {groups.map((g, i) => (
-        <section className="rows-group" key={g.name} aria-label={g.name}>
+        <section className="rows-group" key={say.grid.groups(g)} aria-label={say.grid.groups(g)}>
           <div className="rows-head">
             <GroupName
-              name={g.name}
+              group={g}
               onSave={(name) => change(groups.map((x, j) => (j === i ? { ...x, name } : x)))}
             />
             <Seg
-              label={g.name}
+              label={say.grid.groups(g)}
               value={g.each ? "each" : "total"}
               options={[
                 ["each", r.each],
@@ -83,7 +85,10 @@ function Groups({
             />
             <span className="rows-count">{r.fields({ n: g.fields.length })}</span>
             {g.fields.length === 0 && groups.length > 1 && (
-              <RemoveButton what={g.name} onPress={() => change(groups.filter((_, j) => j !== i))} />
+              <RemoveButton
+                what={say.grid.groups(g)}
+                onPress={() => change(groups.filter((_, j) => j !== i))}
+              />
             )}
           </div>
           {g.fields.length === 0 ? (
@@ -92,9 +97,9 @@ function Groups({
             <ul className="rows-fields">
               {g.fields.map((f) => (
                 <li key={f}>
-                  <span className="rows-label">{labels[f] ?? f}</span>
+                  <span className="rows-label">{say.fields.names(f)}</span>
                   <Choice
-                    label={r.moveTo({ field: labels[f] ?? f })}
+                    label={r.moveTo({ field: say.fields.names(f) })}
                     hideLabel
                     value={String(i)}
                     options={options}
@@ -106,15 +111,19 @@ function Groups({
           )}
         </section>
       ))}
-      <AddButton onPress={() => change([...groups, { name: r.newGroup({ n }), each: true, fields: [] }])}>
+      <AddButton
+        onPress={() => change([...groups, { name: r.newGroup({ n }), key: null, each: true, fields: [] }])}
+      >
         {r.addGroup}
       </AddButton>
     </div>
   );
 }
 
-/** A group's name: typed freely, saved when the box is left. */
-function GroupName({ name, onSave }: { name: string; onSave: (name: string) => void }) {
+/** A group's name: typed freely, saved when the box is left. A suggested group given back its own name is the
+ * suggestion's again (none of the user's). */
+function GroupName({ group, onSave }: { group: FieldGroup; onSave: (name: string | null) => void }) {
+  const name = say.grid.groups(group);
   const [text, setText] = useState(name);
   return (
     <Field
@@ -123,7 +132,8 @@ function GroupName({ name, onSave }: { name: string; onSave: (name: string) => v
       value={text}
       onChange={setText}
       onBlur={() => {
-        if (text.trim() && text.trim() !== name) onSave(text.trim());
+        const typed = text.trim();
+        if (typed && typed !== name) onSave(group.key && typed === t.grid.groups[group.key] ? null : typed);
         else setText(name);
       }}
     />

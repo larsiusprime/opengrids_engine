@@ -1,11 +1,13 @@
-"""A project's data: the model and its sales, the parcels' addresses, and their photos (SPEC D5, D11, step 3).
+"""A project's data: its model groups' models and their sales, the parcels' addresses, and their photos (SPEC D5,
+D11, D12, step 3).
 
 Each source is kept in its own folder in the project, so it can be replaced, removed and put back on its own::
 
     <project>/data/
-        model/          a snapshot of an OpenAVMKit (or OAK box) run: sales.parquet, contributions.parquet (one row
-                        per sale: the model's SHAP contributions in dollars), universe.parquet (the parcels of the
-                        model group, with the model's prediction), contributions_universe.parquet when the run has it
+        models/<group>/ for each model group, a snapshot of one model of an OpenAVMKit (or OAK box) run:
+                        sales.parquet, contributions.parquet (one row per sale: the model's SHAP contributions in
+                        dollars), universe.parquet (the group's parcels, with the model's prediction), and
+                        contributions_universe.parquet when the run has it
         addresses/      addresses.parquet: a parcel key (`match`, see `match_key`) and its street address
         photos/         photos.json: a parcel key (`match`) and its photo's file name, in the folder the user chose
         removed-<kind>/ the last one removed, so Undo can put it back
@@ -35,6 +37,7 @@ DATA = "data"
 IMAGES = (".jpg", ".jpeg", ".png", ".webp")
 # Contribution columns that describe the decomposition, not a feature (as the engine's BOOKKEEPING_COLUMNS).
 BOOKKEEPING = ("key", "key_sale", "base_value", "contribution_sum", "prediction", "check_delta")
+# Models' names for Python's own messages; the page names them itself (en.json, models.names).
 MODEL_LABELS = {
     "ensemble": "Ensemble",
     "lightgbm": "LightGBM",
@@ -67,7 +70,6 @@ class ModelSource(BaseModel):
     model_group: str
     group_label: str
     model: str
-    model_label: str
     sales: int
     parcels: int
     imported_at: dt.datetime
@@ -92,10 +94,12 @@ class PhotoSource(BaseModel):
 
 
 class ProjectData(BaseModel):
+    # One per model group, in the order they were chosen (D12).
+    models: list[ModelSource] = []
+    # Before a project could have several model groups: one model, in data/model. Moved by `load`.
     model: ModelSource | None = None
     addresses: AddressSource | None = None
     photos: PhotoSource | None = None
-    removed_model: ModelSource | None = None
     removed_addresses: AddressSource | None = None
     removed_photos: PhotoSource | None = None
     # The user chose to go on without street addresses (F2): subjects are then found by parcel ID only.
@@ -106,7 +110,48 @@ def load(project_id: str) -> ProjectData:
     path = projects.project_dir(project_id) / DATA / "sources.json"
     if not path.is_file():
         return ProjectData()
-    return ProjectData.model_validate_json(atomic.read_utf8(path))
+    data = ProjectData.model_validate_json(atomic.read_utf8(path))
+    if data.model is not None:
+        data = _one_model_to_many(project_id, data)
+    return data
+
+
+def _one_model_to_many(project_id: str, data: ProjectData) -> ProjectData:
+    """A project from before several model groups: its one model moves to data/models/<group>, and its grid rows
+    with it."""
+    with projects.lock(project_id):
+        path = projects.project_dir(project_id) / DATA / "sources.json"
+        data = ProjectData.model_validate_json(atomic.read_utf8(path))
+        source = data.model
+        if source is None:
+            return data
+        root = projects.project_dir(project_id) / DATA
+        old = root / "model"
+        if old.is_dir():
+            (root / "models").mkdir(exist_ok=True)
+            shutil.rmtree(root / "models" / source.model_group, ignore_errors=True)
+            old.replace(root / "models" / source.model_group)
+        rows = root / "grid.json"
+        if rows.is_file():
+            (root / "grid").mkdir(exist_ok=True)
+            rows.replace(root / "grid" / f"{source.model_group}.json")
+        data.models = [source, *(m for m in data.models if m.model_group != source.model_group)]
+        data.model = None
+        _save(project_id, data)
+        return data
+
+
+def group_dir(project_id: str, group: str) -> Path:
+    """Where a model group's snapshot is kept."""
+    return projects.project_dir(project_id) / DATA / "models" / group
+
+
+def source_of(project_id: str, group: str) -> ModelSource:
+    """The model brought in for a model group; a Problem if the project hasn't one."""
+    found = next((m for m in load(project_id).models if m.model_group == group), None)
+    if found is None:
+        raise Problem(f"This project has no model for {group}.")
+    return found
 
 
 def _save(project_id: str, data: ProjectData) -> None:
@@ -159,7 +204,6 @@ def _stopper(project_id: str) -> Callable[[], None]:
 
 class ModelChoice(BaseModel):
     id: str
-    label: str
     problem: str | None
 
 
@@ -254,7 +298,7 @@ def inspect_folder(folder: Path) -> FolderInfo:
     groups = []
     for group_dir in sorted(p for p in (root / "out" / "models").iterdir() if (p / "main").is_dir()):
         models = [
-            ModelChoice(id=m.name, label=MODEL_LABELS.get(m.name, m.name), problem=_model_problem(m))
+            ModelChoice(id=m.name, problem=_model_problem(m))
             for m in sorted(p for p in (group_dir / "main").iterdir() if p.is_dir())
         ]
         if not models:
@@ -310,31 +354,78 @@ def _write(frame: pd.DataFrame, path: Path) -> None:
     frame.to_parquet(path, index=False)
 
 
-class ChooseModel(BaseModel):
-    folder: str
+class GroupModel(BaseModel):
     model_group: str
     model: str
 
 
-def import_model(project_id: str, choice: ChooseModel) -> ModelSource:
-    """Take a snapshot of one model of one model group into the project, replacing any before it."""
+class ChooseModels(BaseModel):
+    folder: str
+    # The model groups to bring in, each with its model; the project's others are taken off.
+    groups: list[GroupModel]
+
+
+def import_models(project_id: str, choice: ChooseModels) -> list[ModelSource]:
+    """Take a snapshot of one model for each chosen model group into the project, replacing those before."""
     check = _stopper(project_id)
     root = _root(Path(choice.folder))
-    path = _model_dir(root, choice.model_group, choice.model)
-    if not path.is_dir():
-        raise Problem(f"{root.name} has no {choice.model} model for {choice.model_group}.")
-    if problem := _model_problem(path):
-        raise Problem(f"{MODEL_LABELS.get(choice.model, choice.model)} can't be used for grids: {problem}")
+    if not choice.groups:
+        raise Problem("Choose at least one model group.")
+    if len({g.model_group for g in choice.groups}) < len(choice.groups):
+        raise Problem("A model group is chosen twice.")
+    for g in choice.groups:
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", g.model_group) or g.model_group.startswith("."):
+            raise Problem(f"{g.model_group} isn't a model group.")
+        path = _model_dir(root, g.model_group, g.model)
+        if not path.is_dir():
+            raise Problem(f"{root.name} has no {g.model} model for {g.model_group}.")
+        if problem := _model_problem(path):
+            raise Problem(f"{MODEL_LABELS.get(g.model, g.model)} can't be used for grids: {problem}")
 
-    contributions = _read_any(_first(path, "contributions_sales.parquet", "contributions_sales.csv"))  # type: ignore[arg-type]
-    check()
-    prediction = tables.read(_first(path, "pred_universe.parquet", "pred_universe.csv"), text=("key",))  # type: ignore[arg-type]
-    prediction = cast(pd.DataFrame, prediction[["key", "prediction"]]).drop_duplicates("key")
-    check()
     look_sales = _look(root, "2-clean-sales-hydrated")
     look_universe = _look(root, "2-clean-universe")
     hydrated = _read_any(look_sales) if look_sales else None
     clean = _read_any(look_universe, ("key",)) if look_universe else None
+    check()
+
+    # Written beside the old ones, then swapped in, so a stop or a failure leaves the old ones whole.
+    staging = _dir(project_id) / "models.new"
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir()
+    sources = []
+    settings = _settings(root)
+    for g in choice.groups:
+        sources.append(_snapshot(root, settings, g, hydrated, clean, staging / g.model_group, check))
+    check()
+    target = _dir(project_id) / "models"
+    old = _dir(project_id) / "models.old"
+    shutil.rmtree(old, ignore_errors=True)
+    if target.exists():
+        target.replace(old)
+    staging.replace(target)
+    shutil.rmtree(old, ignore_errors=True)
+    with projects.lock(project_id):
+        data = load(project_id)
+        data.models = sources
+        _save(project_id, data)
+    return sources
+
+
+def _snapshot(
+    root: Path,
+    settings: dict,
+    choice: GroupModel,
+    hydrated: pd.DataFrame | None,
+    clean: pd.DataFrame | None,
+    target: Path,
+    check: Callable[[], None],
+) -> ModelSource:
+    """One model group's snapshot, written to `target`."""
+    path = _model_dir(root, choice.model_group, choice.model)
+    contributions = _read_any(_first(path, "contributions_sales.parquet", "contributions_sales.csv"))  # type: ignore[arg-type]
+    check()
+    prediction = tables.read(_first(path, "pred_universe.parquet", "pred_universe.csv"), text=("key",))  # type: ignore[arg-type]
+    prediction = cast(pd.DataFrame, prediction[["key", "prediction"]]).drop_duplicates("key")
     check()
 
     sales = _features(root, choice.model_group, choice.model, "sales")
@@ -361,39 +452,26 @@ def import_model(project_id: str, choice: ChooseModel) -> ModelSource:
     if found := _first(path, "contributions_universe.parquet", "contributions_universe.csv"):
         contributions_universe = _read_any(found)
     if sales.empty:
-        raise Problem("None of the model's sales are in the sales table: they may come from different runs.")
+        label = _group_label(settings, choice.model_group)
+        raise Problem(f"None of {label}'s sales are in the sales table: they may come from different runs.")
 
-    # Written beside the old one, then swapped in, so a stop or a failure leaves the old one whole.
-    staging = _dir(project_id) / "model.new"
-    shutil.rmtree(staging, ignore_errors=True)
-    staging.mkdir()
-    _write(sales, staging / "sales.parquet")
-    _write(contributions, staging / "contributions.parquet")
-    _write(universe, staging / "universe.parquet")
+    target.mkdir(parents=True)
+    _write(sales, target / "sales.parquet")
+    _write(contributions, target / "contributions.parquet")
+    _write(universe, target / "universe.parquet")
     if contributions_universe is not None:
-        _write(contributions_universe, staging / "contributions_universe.parquet")
-    check()
-    target = _dir(project_id) / "model"
-    shutil.rmtree(target, ignore_errors=True)
-    staging.replace(target)
-
-    source = ModelSource(
+        _write(contributions_universe, target / "contributions_universe.parquet")
+    return ModelSource(
         address_column=_project_address(universe),
         folder=str(root),
         name=root.name,
         model_group=choice.model_group,
-        group_label=_group_label(_settings(root), choice.model_group),
+        group_label=_group_label(settings, choice.model_group),
         model=choice.model,
-        model_label=MODEL_LABELS.get(choice.model, choice.model),
         sales=len(sales),
         parcels=len(universe),
         imported_at=dt.datetime.now(dt.UTC),
     )
-    with projects.lock(project_id):
-        data = load(project_id)
-        data.model = source
-        _save(project_id, data)
-    return source
 
 
 # ---------- Addresses: a parcel file ----------
@@ -414,10 +492,13 @@ class TableInfo(BaseModel):
 
 
 def _universe_keys(project_id: str) -> set[str]:
-    path = _dir(project_id, "model") / "universe.parquet"
-    if not path.is_file():
-        return set()
-    return {match_key(k) for k in pd.read_parquet(path, columns=["key"])["key"]}
+    """Every model group's parcels, by matching key."""
+    keys: set[str] = set()
+    for m in load(project_id).models:
+        path = group_dir(project_id, m.model_group) / "universe.parquet"
+        if path.is_file():
+            keys.update(match_key(k) for k in pd.read_parquet(path, columns=["key"])["key"])
+    return keys
 
 
 def _address_score(name: str) -> int:
@@ -530,12 +611,17 @@ def _addresses(project_id: str) -> dict[str, str] | None:
     if data.addresses is not None:
         frame = pd.read_parquet(_dir(project_id, "addresses") / "addresses.parquet")
         return dict(zip(frame["match"], frame["address"], strict=True))
-    column = data.model.address_column if data.model else None
-    if column is None:
-        return None
-    universe = pd.read_parquet(_dir(project_id, "model") / "universe.parquet", columns=["key", column])
-    universe = universe.dropna()
-    return {match_key(k): _address(v) for k, v in zip(universe["key"], universe[column], strict=True) if str(v).strip()}
+    found: dict[str, str] | None = None
+    for m in data.models:
+        if m.address_column is None:
+            continue
+        path = group_dir(project_id, m.model_group) / "universe.parquet"
+        universe = pd.read_parquet(path, columns=["key", m.address_column]).dropna()
+        found = found or {}
+        for k, v in zip(universe["key"], universe[m.address_column], strict=True):
+            if str(v).strip():
+                found[match_key(k)] = _address(v)
+    return found
 
 
 def skip_addresses(project_id: str, skip: bool) -> None:
@@ -551,12 +637,13 @@ class Missing(BaseModel):
 
 
 def missing_addresses(project_id: str, limit: int = 500) -> Missing:
-    """The model's parcels with no street address: how many, and the first of them by key."""
+    """The model groups' parcels with no street address: how many, and the first of them by key."""
     found = _addresses(project_id) or {}
-    path = _dir(project_id, "model") / "universe.parquet"
-    if not path.is_file():
-        return Missing(count=0, keys=[])
-    keys = pd.read_parquet(path, columns=["key"])["key"].astype(str)
+    keys: set[str] = set()
+    for m in load(project_id).models:
+        path = group_dir(project_id, m.model_group) / "universe.parquet"
+        if path.is_file():
+            keys.update(pd.read_parquet(path, columns=["key"])["key"].astype(str))
     missing = sorted(k for k in keys if match_key(k) not in found)
     return Missing(count=len(missing), keys=missing[:limit])
 
@@ -604,7 +691,7 @@ def _photo_index(project_id: str) -> dict[str, str]:
 
 # ---------- Remove and put back ----------
 
-KINDS = ("model", "addresses", "photos")
+KINDS = ("addresses", "photos")
 
 
 def remove(project_id: str, kind: str) -> None:
@@ -661,21 +748,26 @@ class Readiness(BaseModel):
     took: float
 
 
-class DataSummary(BaseModel):
-    addresses_skipped: bool
-    facts: ModelFacts | None
-    model: ModelSource | None
-    addresses: AddressSource | None
-    photos: PhotoSource | None
+class GroupSummary(BaseModel):
+    """One model group: its model, what it brought, and whether grids can be made from it."""
+
+    model: ModelSource
+    facts: ModelFacts
     with_address: Coverage | None
     with_photo: Coverage | None
+    readiness: Readiness
+
+
+class DataSummary(BaseModel):
+    addresses_skipped: bool
+    groups: list[GroupSummary]
+    addresses: AddressSource | None
+    photos: PhotoSource | None
     removed: list[str]
-    readiness: Readiness | None
 
 
 class Characteristic(BaseModel):
     name: str
-    label: str
     filled: int
 
 
@@ -699,10 +791,10 @@ class ModelFacts(BaseModel):
     older_more: bool | None
 
 
-def facts(project_id: str) -> ModelFacts:
-    folder = _dir(project_id, "model")
+def facts(project_id: str, group: str, found: dict[str, str] | None = None) -> ModelFacts:
+    folder = group_dir(project_id, group)
     stamp = (folder / "sales.parquet").stat().st_mtime_ns
-    found = _addresses(project_id)
+    found = found if found is not None else _addresses(project_id)
     sample = next(iter(found.values()), None) if found else None
     return _facts(str(folder), stamp).model_copy(update={"address_sample": sample})
 
@@ -722,14 +814,14 @@ def _count(frame: pd.DataFrame, *columns: str) -> int | None:
     return int(filled.sum())
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=16)
 def _facts(folder: str, _stamp: int) -> ModelFacts:
     path = Path(folder)
     universe = pd.read_parquet(path / "universe.parquet")
     sales = pd.read_parquet(path / "sales.parquet")
     contributions = pd.read_parquet(path / "contributions.parquet")
     features = [c for c in contributions.columns if c not in BOOKKEEPING]
-    characteristics = [Characteristic(name=f, label=field_label(f), filled=_count(universe, f) or 0) for f in features]
+    characteristics = [Characteristic(name=f, filled=_count(universe, f) or 0) for f in features]
     hoods = cast(pd.Series, universe["neighborhood"]) if "neighborhood" in universe.columns else None
     neighborhoods = int(hoods.nunique()) if hoods is not None else None
     dates = _series(sales, "sale_date", dates=True)
@@ -764,10 +856,8 @@ def _facts(folder: str, _stamp: int) -> ModelFacts:
     )
 
 
-def _keys(project_id: str) -> tuple[pd.Series, pd.Series] | None:
-    folder = projects.project_dir(project_id) / DATA / "model"
-    if not (folder / "universe.parquet").is_file():
-        return None
+def _keys(project_id: str, group: str) -> tuple[pd.Series, pd.Series]:
+    folder = group_dir(project_id, group)
     universe = pd.read_parquet(folder / "universe.parquet", columns=["key"])["key"].map(match_key)
     sales = pd.read_parquet(folder / "sales.parquet", columns=["key"])["key"].map(match_key)
     return cast(pd.Series, universe), cast(pd.Series, sales)
@@ -775,30 +865,36 @@ def _keys(project_id: str) -> tuple[pd.Series, pd.Series] | None:
 
 def summary(project_id: str) -> DataSummary:
     data = load(project_id)
-    keys = _keys(project_id) if data.model else None
-    with_address = with_photo = None
-    found = _addresses(project_id) if keys is not None else None
-    if keys is not None and found is not None:
-        have = set(found)
-        with_address = Coverage(parcels=int(keys[0].isin(have).sum()), sales=int(keys[1].isin(have).sum()))
-    if keys is not None and data.photos is not None:
-        have = set(_photo_index(project_id))
-        with_photo = Coverage(parcels=int(keys[0].isin(have).sum()), sales=int(keys[1].isin(have).sum()))
+    found = _addresses(project_id) if data.models else None
+    photos = set(_photo_index(project_id)) if data.photos is not None else None
+    groups = []
+    for m in data.models:
+        parcels, sales = _keys(project_id, m.model_group)
+
+        def cover(have: set[str], parcels: pd.Series = parcels, sales: pd.Series = sales) -> Coverage:
+            return Coverage(parcels=int(parcels.isin(have).sum()), sales=int(sales.isin(have).sum()))
+
+        groups.append(
+            GroupSummary(
+                model=m,
+                facts=facts(project_id, m.model_group, found),
+                with_address=cover(set(found)) if found is not None else None,
+                with_photo=cover(photos) if photos is not None else None,
+                readiness=readiness(project_id, m.model_group),
+            )
+        )
     return DataSummary(
         addresses_skipped=data.addresses_skipped,
-        facts=facts(project_id) if data.model else None,
-        model=data.model,
+        groups=groups,
         addresses=data.addresses,
         photos=data.photos,
-        with_address=with_address,
-        with_photo=with_photo,
         removed=[k for k in KINDS if getattr(data, f"removed_{k}") is not None],
-        readiness=readiness(project_id) if data.model else None,
     )
 
 
 # ---------- The engine's dataset ----------
 
+# Fields' names for the engine's own output; the page names them itself (en.json, fields.names).
 FIELD_LABELS = {
     "bldg_area_finished_sqft": "Living area (sq ft)",
     "bldg_area_footprint_sqft": "Footprint (sq ft)",
@@ -827,16 +923,17 @@ def field_label(name: str) -> str:
     return FIELD_LABELS.get(name) or name.replace("_", " ").capitalize()
 
 
-def dataset(project_id: str):  # -> opengrids.Dataset
-    """The engine's dataset for the project's model, kept while its files don't change."""
-    folder = projects.project_dir(project_id) / DATA / "model"
+def dataset(project_id: str, group: str):  # -> opengrids.Dataset
+    """The engine's dataset for a model group's model, kept while its files don't change."""
+    source_of(project_id, group)
+    folder = group_dir(project_id, group)
     sales = folder / "sales.parquet"
     if not sales.is_file():
         raise Problem("Bring in a model first.")
     return _dataset(str(folder), sales.stat().st_mtime_ns)
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=16)
 def _dataset(folder: str, _stamp: int):
     from opengrids import Dataset, FieldMeta, SpatialLevel
     from opengrids._util import is_text
@@ -855,13 +952,13 @@ def _dataset(folder: str, _stamp: int):
     return Dataset(sales, contributions, universe, fields=fields, spatial_ladder=ladder)
 
 
-def readiness(project_id: str) -> Readiness:
-    """The engine's own check of the project's data, as it'll build grids from it."""
-    folder = projects.project_dir(project_id) / DATA / "model"
+def readiness(project_id: str, group: str) -> Readiness:
+    """The engine's own check of a model group's data, as it'll build grids from it."""
+    folder = group_dir(project_id, group)
     return _readiness(str(folder), (folder / "sales.parquet").stat().st_mtime_ns)
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=16)
 def _readiness(folder: str, stamp: int) -> Readiness:
     import time
 

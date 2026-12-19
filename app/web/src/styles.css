@@ -9893,3 +9893,11 @@ table.grid .grid-adjusted td {
   width: 17rem;
   flex: none;
 }
+
+/* Several model groups: one section per group in the Data steps, and the group picker above the Grid tab. */
+.data-group + .data-group {
+  margin-top: calc(1.2 * var(--sp));
+}
+.grid-group {
+  margin-bottom: var(--sp);
+}

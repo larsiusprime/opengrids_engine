@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -47,16 +48,17 @@ def test_inspect_says_what_is_wrong(client, tmp_path):
 def test_model_snapshot_and_readiness(client, locality, demo, model):
     sales, _contributions, universe = demo
     pid = _project(client)
-    body = {"folder": str(locality), "model_group": "single_family", "model": model}
+    body = {"folder": str(locality), "groups": [{"model_group": "single_family", "model": model}]}
     r = client.put(f"/api/projects/{pid}/data/model", json=body)
     assert r.status_code == 200, r.text
     summary = r.json()
-    assert summary["model"]["sales"] == len(sales)
-    assert summary["model"]["parcels"] == len(universe)
-    assert summary["model"]["model_label"] == {"lightgbm": "LightGBM", "ensemble": "Ensemble"}[model]
-    assert summary["readiness"]["errors"] == 0, summary["readiness"]["issues"]
+    group = summary["groups"][0]
+    assert group["model"]["sales"] == len(sales)
+    assert group["model"]["parcels"] == len(universe)
+    assert group["model"]["model"] == model
+    assert group["readiness"]["errors"] == 0, group["readiness"]["issues"]
     # A snapshot: the project's own copy, with the neighborhood from out/look beside the model's features.
-    ds = data.dataset(pid)
+    ds = data.dataset(pid, "single_family")
     assert "neighborhood" in ds.sales.columns
     assert [lvl.field for lvl in ds.spatial_ladder] == ["neighborhood"]
     assert ds.fields["neighborhood"].is_categorical
@@ -69,16 +71,16 @@ def test_model_snapshot_and_readiness(client, locality, demo, model):
 
 def test_model_that_cannot_be_used(client, locality):
     pid = _project(client)
-    body = {"folder": str(locality), "model_group": "single_family", "model": "assessor"}
+    body = {"folder": str(locality), "groups": [{"model_group": "single_family", "model": "assessor"}]}
     r = client.put(f"/api/projects/{pid}/data/model", json=body)
     assert r.status_code == 422
     assert "SHAP" in r.json()["detail"]
-    assert client.get(f"/api/projects/{pid}/data").json()["model"] is None
+    assert client.get(f"/api/projects/{pid}/data").json()["groups"] == []
 
 
 def test_stopped_import_keeps_the_one_before(client, locality, monkeypatch):
     pid = _project(client)
-    body = {"folder": str(locality), "model_group": "single_family", "model": "lightgbm"}
+    body = {"folder": str(locality), "groups": [{"model_group": "single_family", "model": "lightgbm"}]}
     client.put(f"/api/projects/{pid}/data/model", json=body)
     real = data._read_any
 
@@ -87,9 +89,10 @@ def test_stopped_import_keeps_the_one_before(client, locality, monkeypatch):
         return real(*args, **kwargs)
 
     monkeypatch.setattr(data, "_read_any", read_then_stop)
-    r = client.put(f"/api/projects/{pid}/data/model", json={**body, "model": "ensemble"})
+    other = {**body, "groups": [{"model_group": "single_family", "model": "ensemble"}]}
+    r = client.put(f"/api/projects/{pid}/data/model", json=other)
     assert r.status_code == 409
-    assert client.get(f"/api/projects/{pid}/data").json()["model"]["model"] == "lightgbm"
+    assert client.get(f"/api/projects/{pid}/data").json()["groups"][0]["model"]["model"] == "lightgbm"
 
 
 def _parcel_file(tmp_path: Path, universe: pd.DataFrame, fmt: str) -> Path:
@@ -122,7 +125,7 @@ def test_addresses_from_a_parcel_file(client, locality, demo, tmp_path, fmt):
     pid = _project(client)
     client.put(
         f"/api/projects/{pid}/data/model",
-        json={"folder": str(locality), "model_group": "single_family", "model": "lightgbm"},
+        json={"folder": str(locality), "groups": [{"model_group": "single_family", "model": "lightgbm"}]},
     )
     path = _parcel_file(tmp_path, universe, fmt)
     info = client.post(f"/api/projects/{pid}/data/addresses/inspect", json={"path": str(path)}).json()
@@ -131,7 +134,7 @@ def test_addresses_from_a_parcel_file(client, locality, demo, tmp_path, fmt):
     assert info["key_matches"] == len(universe)
     body = {"path": str(path), "key_column": "Parcel_int", "address_column": "PROPERTY_LOCATION"}
     summary = client.put(f"/api/projects/{pid}/data/addresses", json=body).json()
-    assert summary["with_address"] == {"parcels": len(universe), "sales": len(sales)}
+    assert summary["groups"][0]["with_address"] == {"parcels": len(universe), "sales": len(sales)}
     stored = pd.read_parquet(
         Path(client.get(f"/api/projects/{pid}/disk").json()["folder"]) / "data" / "addresses" / "addresses.parquet"
     )
@@ -147,7 +150,7 @@ def test_addresses_before_the_model(client, demo, tmp_path):
     body = {"path": str(path), "key_column": "Parcel_int", "address_column": "PROPERTY_LOCATION"}
     summary = client.put(f"/api/projects/{pid}/data/addresses", json=body).json()
     assert summary["addresses"]["filename"] == "parcels.parquet"
-    assert summary["with_address"] is None
+    assert summary["groups"] == []
 
 
 def test_photos_remove_and_undo(client, locality, demo, tmp_path):
@@ -155,7 +158,7 @@ def test_photos_remove_and_undo(client, locality, demo, tmp_path):
     pid = _project(client)
     client.put(
         f"/api/projects/{pid}/data/model",
-        json={"folder": str(locality), "model_group": "single_family", "model": "lightgbm"},
+        json={"folder": str(locality), "groups": [{"model_group": "single_family", "model": "lightgbm"}]},
     )
     photos = tmp_path / "Street photos"
     photos.mkdir()
@@ -165,7 +168,7 @@ def test_photos_remove_and_undo(client, locality, demo, tmp_path):
     (photos / "notes.txt").write_text("not a photo", encoding="utf-8")
     summary = client.put(f"/api/projects/{pid}/data/photos", json={"folder": str(photos)}).json()
     assert summary["photos"]["files"] == 5
-    assert summary["with_photo"]["parcels"] == 5
+    assert summary["groups"][0]["with_photo"]["parcels"] == 5
     r = client.get(f"/api/projects/{pid}/photos/{keys[0]}")
     assert r.status_code == 200 and r.content.endswith(keys[0].encode())
     assert client.get(f"/api/projects/{pid}/photos/{universe['key'].iloc[100]}").status_code == 404
@@ -174,7 +177,7 @@ def test_photos_remove_and_undo(client, locality, demo, tmp_path):
     assert summary["photos"] is None and summary["removed"] == ["photos"]
     assert client.get(f"/api/projects/{pid}/photos/{keys[0]}").status_code == 404
     summary = client.post(f"/api/projects/{pid}/data/photos/restore").json()
-    assert summary["with_photo"]["parcels"] == 5
+    assert summary["groups"][0]["with_photo"]["parcels"] == 5
     assert client.post(f"/api/projects/{pid}/data/photos/restore").status_code == 422
 
 
@@ -196,7 +199,7 @@ def test_match_key():
 
 def _bring_in(client, locality) -> str:
     pid = _project(client)
-    body = {"folder": str(locality), "model_group": "single_family", "model": "ensemble"}
+    body = {"folder": str(locality), "groups": [{"model_group": "single_family", "model": "ensemble"}]}
     r = client.put(f"/api/projects/{pid}/data/model", json=body)
     assert r.status_code == 200, r.text
     return pid
@@ -214,7 +217,8 @@ def test_facts_say_what_came_in(client, locality, demo):
     sales, contributions, universe = demo
     pid = _bring_in(client, locality)
     summary = client.get(f"/api/projects/{pid}/data").json()
-    facts = summary["facts"]
+    group = summary["groups"][0]
+    facts = group["facts"]
     assert facts["parcels"] == len(universe)
     assert facts["sales"] == len(sales)
     assert facts["location"] == len(universe)
@@ -226,8 +230,8 @@ def test_facts_say_what_came_in(client, locality, demo):
     assert facts["first_sale"] <= facts["last_sale"]
     assert facts["time_adjusted"] is True
     # The project's own addresses: every parcel has one, and none is missing.
-    assert summary["model"]["address_column"] == "address"
-    assert summary["with_address"]["parcels"] == len(universe)
+    assert group["model"]["address_column"] == "address"
+    assert group["with_address"]["parcels"] == len(universe)
     assert facts["address_sample"]
     assert client.get(f"/api/projects/{pid}/data/addresses/missing").json() == {"count": 0, "keys": []}
 
@@ -236,10 +240,10 @@ def test_no_addresses_in_the_project(client, locality, demo, tmp_path):
     _sales, _contributions, universe = demo
     _without_addresses(locality)
     pid = _bring_in(client, locality)
-    summary = client.get(f"/api/projects/{pid}/data").json()
-    assert summary["model"]["address_column"] is None
-    assert summary["with_address"] is None
-    assert summary["facts"]["address_sample"] is None
+    group = client.get(f"/api/projects/{pid}/data").json()["groups"][0]
+    assert group["model"]["address_column"] is None
+    assert group["with_address"] is None
+    assert group["facts"]["address_sample"] is None
     # Going on without them is remembered, and can be taken back.
     r = client.put(f"/api/projects/{pid}/data/addresses/skip", json={"skip": True})
     assert r.json()["addresses_skipped"] is True
@@ -262,3 +266,71 @@ def test_project_address_found_by_another_name(locality, demo):
     assert data._project_address(frame) == "situs_address"
     # A column named like an address whose values aren't addresses isn't taken.
     assert data._project_address(universe.drop(columns=["address"]).assign(prop_loc="R")) is None
+
+
+# ---------- Several model groups (D12) ----------
+
+
+def _two_groups(locality: Path) -> set[str]:
+    """The locality split in two model groups: its first 200 parcels are condos, with a LightGBM model of their own.
+    Returns the condos' keys."""
+    look = locality / "out" / "look"
+    universe = pd.read_parquet(look / "2-clean-universe.parquet")
+    condos = set(universe["key"].iloc[:200])
+    group = universe["key"].map(lambda k: "condos" if k in condos else "single_family")
+    universe.assign(model_group=group).to_parquet(look / "2-clean-universe.parquet")
+    sales = pd.read_parquet(look / "2-clean-sales-hydrated.parquet")
+    group = sales["key"].map(lambda k: "condos" if k in condos else "single_family")
+    sales.assign(model_group=group).to_parquet(look / "2-clean-sales-hydrated.parquet")
+    main = locality / "out" / "models"
+    family = main / "single_family" / "main" / "lightgbm"
+    condo = main / "condos" / "main" / "lightgbm"
+    contributions = pd.read_csv(family / "contributions_sales.csv", dtype={"key": str, "key_sale": str})
+    contributions[contributions["key"].isin(list(condos))].to_csv(condo / "contributions_sales.csv", index=False)
+    pd.read_parquet(family / "pred_universe.parquet").to_parquet(condo / "pred_universe.parquet")
+    return condos
+
+
+def test_several_model_groups(client, locality):
+    condos = _two_groups(locality)
+    pid = _project(client)
+    info = client.post(f"/api/projects/{pid}/data/model/inspect", json={"folder": str(locality)}).json()
+    assert {g["id"]: g["suggested"] for g in info["groups"]} == {"condos": "lightgbm", "single_family": "ensemble"}
+    body = {
+        "folder": str(locality),
+        "groups": [
+            {"model_group": "single_family", "model": "ensemble"},
+            {"model_group": "condos", "model": "lightgbm"},
+        ],
+    }
+    r = client.put(f"/api/projects/{pid}/data/model", json=body)
+    assert r.status_code == 200, r.text
+    groups = {g["model"]["model_group"]: g for g in r.json()["groups"]}
+    assert groups["condos"]["model"]["parcels"] == 200
+    assert groups["single_family"]["model"]["parcels"] == 400
+    universe = data.dataset(pid, "condos")._universe
+    assert universe is not None
+    assert set(universe.index) == condos
+    # Choosing again replaces the set: a group left out is taken off.
+    body["groups"] = body["groups"][1:]
+    r = client.put(f"/api/projects/{pid}/data/model", json=body)
+    assert [g["model"]["model_group"] for g in r.json()["groups"]] == ["condos"]
+    # A group chosen twice is said, not taken.
+    body["groups"] = [body["groups"][0], body["groups"][0]]
+    assert client.put(f"/api/projects/{pid}/data/model", json=body).status_code == 422
+
+
+def test_project_from_before_several_groups(client, locality, home):
+    """A project made when it could have only one model: its model, and its grid rows, move to their group."""
+    pid = _bring_in(client, locality)
+    root = Path(client.get(f"/api/projects/{pid}/disk").json()["folder"]) / "data"
+    (root / "models" / "single_family").replace(root / "model")
+    sources = data.load(pid)
+    old = sources.model_dump(mode="json")
+    old["model"] = old.pop("models")[0]
+    (root / "sources.json").write_text(json.dumps(old), encoding="utf-8")
+    (root / "grid.json").write_text('{"groups": []}', encoding="utf-8")
+    summary = client.get(f"/api/projects/{pid}/data").json()
+    assert [g["model"]["model_group"] for g in summary["groups"]] == ["single_family"]
+    assert not (root / "model").exists()
+    assert (root / "grid" / "single_family.json").is_file()

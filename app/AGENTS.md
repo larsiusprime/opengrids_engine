@@ -60,7 +60,11 @@ OpenAVMKit's and OAK box's output files.
 
 - Every word the page shows is in `web/src/wording/en.json` (ICU MessageFormat), imported as `t`. Never put a string
   literal in a screen. Plurals and choices live in the message. What needs code first goes in `say`
-  (`wording/logic.ts`). After changing `en.json`, run `npm run wording:types`.
+  (`wording/logic.ts`). After changing `en.json`, run `npm run wording:types`. Separators, `#` and number formats are
+  wording too: go through a message or `lib/format`, never `" · "` in a screen. To edit wording in the running app,
+  run `edit-wording.bat` (Windows) and Alt+click any text.
+- **Copy is short.** A title, the choices, the values. No explanatory subtitles unless the screen can't be understood
+  without one.
 - **Dates (non-negotiable):** every date shown is YYYY-MM-DD.
 - **The two datasets, by name:** 🌐 Parcel Universe (every parcel as it is now: subjects come from here) and
   💰 Sales Record (every sale: comps come from here). In running text, lower case: "in the sales record".

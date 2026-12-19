@@ -21,9 +21,9 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
 - `projects.py`: a project is a folder under the storage location (`Documents/OAK Shield` by default) with
   `oakshield.json` (id, name, revision, created) and `in/` for its files. Saves are atomic (`atomic.py`) and locked
   per project.
-- `data.py`, `routes/data.py`: a project's data (SPEC §5): `data/model/` (a snapshot of an OpenAVMKit run as
-  Parquet), `data/addresses/`, `data/photos/` (an index of a folder left where it is), `data/sources.json` (what each
-  came from), and `removed-<kind>/` for Undo. `dataset()` builds the engine's `Dataset` from the snapshot (fields that
+- `data.py`, `routes/data.py`: a project's data (SPEC §5): `data/models/<group>/` (a snapshot of an OpenAVMKit
+  run as Parquet, per model group; a project from before groups has its `data/model/` moved on load), `data/addresses/`, `data/photos/` (an index of a folder left where it is), `data/sources.json` (what each
+  came from), and `removed-<kind>/` for Undo. `dataset(project, group)` builds the engine's `Dataset` from a group's snapshot (fields that
   are codes marked categorical, the neighborhood as the spatial ladder), cached while its files don't change;
   `readiness()` is the engine's check of it. `facts()` says what each wizard step brought (parcels, address,
   location, neighborhood, assessed value, characteristics, sales, time adjustment), cached the same way. A parcel's
@@ -31,8 +31,8 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
   (`ModelSource.address_column`, found at import). `match_key` matches parcel keys across files (`0030` = `30`).
 - `grids.py`, `routes/grids.py`: one parcel's grid (SPEC §6). `find()` searches the model group's parcels by ID and
   address; `grid()` runs the engine's `CompGridEngine.grid` on the cached dataset and lays the result out in the row
-  groups, with each parcel's address and whether it has a photo. `setup()` is the row grouping: `data/grid.json` if
-  the user saved one (kept in step with the model's fields), else `suggest()`'s, by the fields' names.
+  groups, with each parcel's address and whether it has a photo. `setup()` is a group's row grouping: `data/grid/<group>.json`
+  if the user saved one (kept in step with the model's fields), else `suggest()`'s, by the fields' names.
 - `tables.py`: reading users' tables (CSV as its file is written: UTF-8, UTF-16 or cp1252; Parquet; Excel), keys as
   text, never geometry.
 - `appsettings.py`: the app's own settings, in the user's config folder (`oakshield/`).
@@ -49,8 +49,12 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
   a parcel, then its grid; `api/grids.ts`) and `DataWizard` (SPEC §5: an overview,
   then one step per page, in `components/Steps.tsx`'s frame, trimmed from OAK box's; in a browser, without the
   window's file dialog, a path is typed). The step open is kept per project for the session. `api/data.ts` holds its
-  calls. Its Grid rows step is `GridRows`.
-- `src/wording/en.json` holds every word; `wording.gen.ts` types it.
+  calls. Its Grid rows step is `GridRows`. `lib/groups.ts` keeps the model group
+  worked in, per project, for the session.
+- `src/wording/en.json` holds every word, separators and suggested names included; `wording.gen.ts` types it.
+  `wording/logic.ts`'s `say` holds what needs code first: field and model names by id (falling back to a readable
+  form of the id), a group's name, a list of names. Python's `FIELD_LABELS` and `MODEL_LABELS` are for its own
+  messages only. To edit wording live, `edit-wording.bat`.
 - `styles.css` and `components/` come from OAK box (see `docs/style-guide.html`).
 
 ## The engine
