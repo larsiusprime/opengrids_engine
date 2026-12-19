@@ -36,6 +36,12 @@
   --btn-edge: #9a9a9a;
   /* a raised button's own outer edge (.button), run on along a menu that hangs from it */
   --btn-line: #505357;
+  /* a red button (.modal-x; .button-danger's colours) */
+  --danger: #b53a30;
+  --danger-hover: #c1453b;
+  --danger-edge: #541510;
+  --danger-hi: #ea8a80;
+  --danger-lo: #6c1d17;
   /* the oak of the lid and the projects page's boards */
   --oak-edge: #4a2e15;
   --oak-light: #d1a26b;
@@ -1429,8 +1435,11 @@ a.row-title:hover {
    plate on the frame (no text on bare wood), what it says on one sheet of white paper inside. */
 .modal {
   width: min(100%, 34rem);
-  max-height: calc(100vh - 2rem);
-  overflow: auto;
+  /* Never taller than the screen: the title bar and the buttons stay in view, the sheet between them scrolls. */
+  max-height: calc(100vh - 2 * var(--sp));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 0 9px 9px;
   border: 1px solid #4a2e15;
   border-radius: 4px;
@@ -1443,11 +1452,23 @@ a.row-title:hover {
     0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
+.modal-dlg {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  outline: none;
+}
+
 .modal-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 0;
   padding: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
   outline: none;
 }
 
@@ -5466,28 +5487,65 @@ under what it's about; a file appended as rows {
   margin: 0 var(--pad) var(--pad);
 }
 
-/* The dialog's title: a brass plate on its frame. */
-.modal-body > .modal-title {
-  justify-self: stretch;
+/* The dialog's title bar: brass across the whole top of the window (components/ModalWindow), its title in the
+   middle and a red square ✕ at its right. */
+.modal-bar {
+  flex: none;
   display: flex;
   align-items: center;
+  gap: 0.5rem;
+  margin: 0 -9px;
+  padding: calc(0.3 * var(--sp)) 6px calc(0.3 * var(--sp)) calc(0.6 * var(--sp));
+  color: var(--plate-text);
+  border-bottom: 1px solid var(--plate-edge);
+  background: linear-gradient(to bottom, var(--plate-hi), var(--plate-mid) 55%, var(--plate-lo));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 1px 2px rgba(30, 15, 0, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.modal-bar > .modal-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   justify-content: center;
   /* A flex box drops the spaces at its words' edges ("GDV_REID in" beside a file's name): the gap puts one back. */
   column-gap: 0.3em;
   text-align: center;
-  margin: 8px 0;
-  padding: calc(0.3 * var(--sp)) calc(1.6 * var(--sp));
+  /* the ✕'s width on the left too, so the title is in the middle */
+  padding-left: 1.6rem;
   font-size: 1.1rem;
   font-weight: 650;
-  color: var(--plate-text);
-  border: 1px solid var(--plate-edge);
-  border-radius: 3px;
-  background: linear-gradient(to bottom, var(--plate-hi), var(--plate-mid) 55%, var(--plate-lo));
+}
+/* The ✕: a square red button, the dialog's Cancel or Close. */
+.modal-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--paper);
+  background: var(--danger);
+  border: 1px solid var(--danger-edge);
+  border-radius: 2px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 1px 1px rgba(30, 15, 0, 0.45),
-    0 2px 5px rgba(30, 15, 0, 0.2);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    inset 1px 1px 0 var(--danger-hi),
+    inset -1px -1px 0 var(--danger-lo);
+  cursor: pointer;
+}
+.modal-x[data-hovered] {
+  background: var(--danger-hover);
+}
+.modal-x[data-pressed] {
+  box-shadow:
+    inset 1px 1px 0 var(--danger-lo),
+    inset -1px -1px 0 var(--danger-hi);
+}
+.modal-x[data-focus-visible] {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
 }
 
 /* The sheet: everything after the title, one continuous piece of paper set into the frame. Each part is the sheet's
@@ -5501,15 +5559,10 @@ under what it's about; a file appended as rows {
   background: var(--paper);
 }
 
-.modal-body > :not(.modal-title):first-child,
-.modal-body > .modal-title + * {
+.modal-body > :not(.modal-title):first-child {
   margin-top: 9px;
   padding-top: calc(0.8 * var(--sp));
   border-radius: 2px 2px 0 0;
-}
-
-.modal-body > .modal-title + * {
-  margin-top: 0;
 }
 
 .modal-body > :not(.modal-title):last-child {
@@ -8228,12 +8281,12 @@ section.wiz-section:has(> .cf-tbl),
 }
 /* Every dialog's buttons, last on its sheet, sit on the foot strip; a heading on the sheet starts a new section. */
 .modal-body > .form-actions:last-child {
-  margin-top: calc(0.4 * var(--sp));
+  margin-top: 0;
   padding: calc(0.6 * var(--sp)) calc(0.9 * var(--sp));
   background: #f6f6f3;
   border-top: 1px solid var(--rule);
 }
-.modal-body > :is(h3, h4, .wiz-sub, .wiz-section-head-row):not(.modal-title + *) {
+.modal-body > :is(h3, h4, .wiz-sub, .wiz-section-head-row):not(:first-child) {
   margin-top: calc(0.4 * var(--sp));
   padding-top: calc(0.8 * var(--sp));
   border-top: 1px solid var(--rule);
@@ -10265,4 +10318,13 @@ table.grid .grid-adjusted td {
 .menu {
   outline: none;
   padding: calc(0.25 * var(--sp)) 0;
+}
+
+/* A dialog's buttons stay at the foot of its window while what's above them scrolls (components/ModalWindow). */
+.modal-body > .form-actions:last-child,
+.modal-body > .dlg-foot,
+.modal-body .wiz-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
 }

@@ -4,19 +4,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import {
-  Button,
-  Dialog,
-  Heading,
-  Input,
-  Label,
-  Modal,
-  ModalOverlay,
-  SearchField,
-} from "react-aria-components";
+import { Button, Input, SearchField } from "react-aria-components";
 import { api, type Project, unwrap } from "../api/client";
 import type { components } from "../api/schema";
 import { MoreMenu } from "../components/Buttons";
+import { ModalWindow } from "../components/ModalWindow";
 import { OakBand } from "../components/OakBand";
 import { PickPath } from "../components/PickPath";
 import { inProject, navigate } from "../lib/route";
@@ -168,22 +160,18 @@ function DeleteProject({
 }) {
   const queryClient = useQueryClient();
   return (
-    <ModalOverlay
-      className="modal-overlay"
-      isDismissable
+    <ModalWindow
+      title={t.deleteProject.title({ name: project.name })}
       isOpen={isOpen}
-      onOpenChange={(o) => !o && onClose()}
+      onClose={onClose}
+      alert
     >
-      <Modal className="modal">
-        <Dialog className="modal-body" role="alertdialog">
-          <DeleteBody
-            project={project}
-            close={onClose}
-            onDeleted={() => void queryClient.invalidateQueries({ queryKey: ["projects"] })}
-          />
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
+      <DeleteBody
+        project={project}
+        close={onClose}
+        onDeleted={() => void queryClient.invalidateQueries({ queryKey: ["projects"] })}
+      />
+    </ModalWindow>
   );
 }
 
@@ -216,10 +204,6 @@ function DeleteBody({
   const d = t.deleteProject;
   return (
     <>
-      <Heading slot="title" className="modal-title">
-        {d.title({ name: project.name })}
-      </Heading>
-      <Label className="visually-hidden">{d.title({ name: project.name })}</Label>
       <p className={disk.data ? "mono" : ""}>{disk.data ? disk.data.folder : d.measuring}</p>
       {remove.error && (
         <p className="error" role="alert">

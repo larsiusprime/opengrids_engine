@@ -2,7 +2,7 @@
  * adjustment, how a grid groups its rows and photos, each opened in a dialog one at a time. The model comes first;
  * the rest open once it's in. With everything in, the same page is the project's settings. */
 import { useState } from "react";
-import { Button, Dialog, Heading, Modal, ModalOverlay, Radio, RadioGroup } from "react-aria-components";
+import { Button, Radio, RadioGroup } from "react-aria-components";
 import {
   type DataSummary,
   type GroupSummary,
@@ -24,6 +24,7 @@ import { SmallButton } from "../components/Buttons";
 import { Disclose } from "../components/Disclose";
 import { FileEntry, FileName } from "../components/FileEntry";
 import { Choice, Tick } from "../components/Form";
+import { ModalWindow } from "../components/ModalWindow";
 import { PickPath } from "../components/PickPath";
 import { Pill } from "../components/Pill";
 import { StepFoot, StepPage, type StepStatus } from "../components/Steps";
@@ -134,26 +135,19 @@ export function Setup({
           </>
         )}
       </section>
-      <ModalOverlay className="modal-overlay" isOpen={step !== null} onOpenChange={(o) => !o && go(null)}>
-        <Modal className="modal setup-modal">
-          <Dialog className="modal-body">
-            <Heading slot="title" className="modal-title">
-              {step && `${u.title} · ${u.of({ n: ORDER.indexOf(step) + 1, all: ORDER.length })}`}
-            </Heading>
-            <div className="setup-step">
-              {step && (
-                <Item
-                  projectId={projectId}
-                  summary={summary}
-                  step={step}
-                  go={go}
-                  walking={walking || !ready}
-                />
-              )}
-            </div>
-          </Dialog>
-        </Modal>
-      </ModalOverlay>
+      <ModalWindow
+        title={`${u.title} · ${u.of({ n: step ? ORDER.indexOf(step) + 1 : 0, all: ORDER.length })}`}
+        isOpen={step !== null}
+        onClose={() => go(null)}
+        className="setup-modal"
+        dismissable={false}
+      >
+        <div className="setup-step">
+          {step && (
+            <Item projectId={projectId} summary={summary} step={step} go={go} walking={walking || !ready} />
+          )}
+        </div>
+      </ModalWindow>
     </div>
   );
 }

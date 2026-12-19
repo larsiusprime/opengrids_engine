@@ -2,7 +2,7 @@
  * question "Which parcel?" and the parcels opened lately. Either way a protest list can be added, and any parcel
  * found. */
 import { useState } from "react";
-import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { Button } from "react-aria-components";
 import type { DataSummary } from "../api/data";
 import {
   type ListEntry,
@@ -15,6 +15,7 @@ import {
 } from "../api/lists";
 import { MoreMenu } from "../components/Buttons";
 import { Choice, Field } from "../components/Form";
+import { ModalWindow } from "../components/ModalWindow";
 import { PickPath } from "../components/PickPath";
 import { Waiting } from "../components/Waiting";
 import { money } from "../lib/format";
@@ -250,36 +251,24 @@ function Rename({
   const [name, setName] = useState(entry.name);
   const rename = useRenameList(projectId);
   return (
-    <ModalOverlay
-      className="modal-overlay"
-      isDismissable
-      isOpen={isOpen}
-      onOpenChange={(o) => !o && onClose()}
-    >
-      <Modal className="modal">
-        <Dialog className="modal-body">
-          <Heading slot="title" className="modal-title">
-            {l.renameTitle({ name: entry.name })}
-          </Heading>
-          <div>
-            <Field label={l.name} value={name} onChange={setName} width="long" autoFocus />
-            {rename.error && <p className="error">{rename.error.message}</p>}
-          </div>
-          <div className="form-actions">
-            <Button
-              className="button button-primary"
-              isDisabled={!name.trim() || rename.isPending}
-              onPress={() => rename.mutate({ id: entry.id, name: name.trim() }, { onSuccess: onClose })}
-            >
-              {l.save}
-            </Button>
-            <Button className="button" onPress={onClose}>
-              {l.cancel}
-            </Button>
-          </div>
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
+    <ModalWindow title={l.renameTitle({ name: entry.name })} isOpen={isOpen} onClose={onClose}>
+      <div>
+        <Field label={l.name} value={name} onChange={setName} width="long" autoFocus />
+        {rename.error && <p className="error">{rename.error.message}</p>}
+      </div>
+      <div className="form-actions">
+        <Button
+          className="button button-primary"
+          isDisabled={!name.trim() || rename.isPending}
+          onPress={() => rename.mutate({ id: entry.id, name: name.trim() }, { onSuccess: onClose })}
+        >
+          {l.save}
+        </Button>
+        <Button className="button" onPress={onClose}>
+          {l.cancel}
+        </Button>
+      </div>
+    </ModalWindow>
   );
 }
 
@@ -297,21 +286,9 @@ function AddList({
   onClose: () => void;
 }) {
   return (
-    <ModalOverlay
-      className="modal-overlay"
-      isDismissable
-      isOpen={isOpen}
-      onOpenChange={(o) => !o && onClose()}
-    >
-      <Modal className="modal add-list-modal">
-        <Dialog className="modal-body">
-          <Heading slot="title" className="modal-title">
-            {l.addTitle}
-          </Heading>
-          <AddListBody projectId={projectId} onClose={onClose} />
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
+    <ModalWindow title={l.addTitle} isOpen={isOpen} onClose={onClose} className="add-list-modal">
+      <AddListBody projectId={projectId} onClose={onClose} />
+    </ModalWindow>
   );
 }
 

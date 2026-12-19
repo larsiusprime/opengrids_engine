@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { Button } from "react-aria-components";
 import { appSettingsKey, useAppSettings } from "./api/app";
 import { api, unwrap } from "./api/client";
+import { ModalWindow } from "./components/ModalWindow";
 import { desktop } from "./desktop";
 import { inProject, navigate, type Route } from "./lib/route";
 import { openSettings } from "./lib/settings";
@@ -169,38 +170,26 @@ function About({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
     enabled: isOpen,
   });
   return (
-    <ModalOverlay
-      className="modal-overlay"
-      isDismissable
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose()}
-    >
-      <Modal className="modal">
-        <Dialog className="modal-body">
-          <Heading slot="title" className="modal-title">
-            {t.appTitle}
-          </Heading>
-          <p className="about-tagline">{t.tagline}</p>
-          {versions.data && (
-            <dl className="facts">
-              <div className="fact">
-                <dt>{a.version}</dt>
-                <dd className="mono">{versions.data.version}</dd>
-              </div>
-              <div className="fact">
-                <dt>{a.engine}</dt>
-                <dd className="mono">{versions.data.engine}</dd>
-              </div>
-            </dl>
-          )}
-          <p className="row-meta">{a.licences}</p>
-          <div className="form-actions">
-            <Button className="button" onPress={onClose} autoFocus>
-              {a.close}
-            </Button>
+    <ModalWindow title={t.appTitle} isOpen={isOpen} onClose={onClose}>
+      <p className="about-tagline">{t.tagline}</p>
+      {versions.data && (
+        <dl className="facts">
+          <div className="fact">
+            <dt>{a.version}</dt>
+            <dd className="mono">{versions.data.version}</dd>
           </div>
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
+          <div className="fact">
+            <dt>{a.engine}</dt>
+            <dd className="mono">{versions.data.engine}</dd>
+          </div>
+        </dl>
+      )}
+      <p className="row-meta">{a.licences}</p>
+      <div className="form-actions">
+        <Button className="button" onPress={onClose} autoFocus>
+          {a.close}
+        </Button>
+      </div>
+    </ModalWindow>
   );
 }

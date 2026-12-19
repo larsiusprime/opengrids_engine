@@ -57,6 +57,9 @@ with photos, for the file.
   a flat card that's clickable only by guessing.
 - **D17 · Dropdowns hang from their button.** A menu or list opened from a button touches it, no gap, the button's
   edge running on along the menu's top (`components/Buttons` `MoreMenu` for ⋯).
+- **D19 · Dialogs.** Every dialog is a `components/ModalWindow`: a brass title bar across its whole top with a square
+  red ✕ at the right that does what its Cancel or Close does. The window is never taller than the screen: the title
+  bar and the buttons at its foot stay in view, and only the sheet between them scrolls.
 - **D18 · No extra icons.** Words only, on buttons and in menus, unless an icon is asked for. An icon stands alone
   only where there's no room for words (⌂, ⚙, ⋯).
 - **D15 · Trust the inputs.** No magic: the app shows every value as the model has it and adjusts every field the
