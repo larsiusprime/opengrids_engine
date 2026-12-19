@@ -20,7 +20,7 @@ import {
   useSkipAddresses,
 } from "../api/data";
 import { useGridSetup } from "../api/grids";
-import { SmallButton } from "../components/Buttons";
+import { CloseButton, SmallButton } from "../components/Buttons";
 import { Disclose } from "../components/Disclose";
 import { FileEntry, FileName } from "../components/FileEntry";
 import { Choice, Tick } from "../components/Form";
@@ -133,6 +133,7 @@ export function Setup({
           <Dialog className="modal-body">
             <Heading slot="title" className="modal-title">
               {step && `${u.title} · ${u.of({ n: ORDER.indexOf(step) + 1, all: ORDER.length })}`}
+              <CloseButton label={u.close} onPress={() => go(null)} />
             </Heading>
             <div className="setup-step">
               {step && <Item projectId={projectId} summary={summary} step={step} go={go} />}
