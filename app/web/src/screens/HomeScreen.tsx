@@ -2,7 +2,7 @@
  * project folder from elsewhere, opened where it is); under them, on oak too, the projects, the most recently
  * opened first. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ellipsis, FolderOpen, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import {
   Button,
@@ -10,16 +10,13 @@ import {
   Heading,
   Input,
   Label,
-  Menu,
-  MenuItem,
-  MenuTrigger,
   Modal,
   ModalOverlay,
-  Popover,
   SearchField,
 } from "react-aria-components";
 import { api, type Project, unwrap } from "../api/client";
 import type { components } from "../api/schema";
+import { MoreMenu } from "../components/Buttons";
 import { OakBand } from "../components/OakBand";
 import { PickPath } from "../components/PickPath";
 import { inProject, navigate } from "../lib/route";
@@ -146,21 +143,14 @@ function ProjectRow({ project: p }: { project: Entry }) {
       <Button className="button" onPress={() => inProject(p.id)}>
         {h.open}
       </Button>
-      <MenuTrigger>
-        <Button className="button home-more" aria-label={h.more({ name: p.name })}>
-          <Ellipsis aria-hidden="true" size="1em" />
-        </Button>
-        <Popover className="popover" placement="bottom end">
-          <Menu className="menu" onAction={(k) => (k === "show" ? show.mutate() : setDeleting(true))}>
-            <MenuItem id="show" className="menu-item" textValue={h.showInFolder}>
-              <FolderOpen aria-hidden="true" size="1em" /> {h.showInFolder}
-            </MenuItem>
-            <MenuItem id="delete" className="menu-item" textValue={h.delete}>
-              <Trash2 aria-hidden="true" size="1em" /> {h.delete}
-            </MenuItem>
-          </Menu>
-        </Popover>
-      </MenuTrigger>
+      <MoreMenu
+        label={h.more({ name: p.name })}
+        items={[
+          ["show", h.showInFolder],
+          ["delete", h.delete],
+        ]}
+        onAction={(k) => (k === "show" ? show.mutate() : setDeleting(true))}
+      />
       <DeleteProject project={p} isOpen={deleting} onClose={() => setDeleting(false)} />
     </li>
   );

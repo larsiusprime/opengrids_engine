@@ -1,6 +1,15 @@
 import { Trash2, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { Button, type ButtonProps, Dialog, DialogTrigger, Popover } from "react-aria-components";
+import {
+  Button,
+  type ButtonProps,
+  Dialog,
+  DialogTrigger,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Popover,
+} from "react-aria-components";
 import { t } from "../wording";
 import { Tip } from "./Tip";
 
@@ -101,5 +110,37 @@ export function DeleteButton({
         </Dialog>
       </Popover>
     </DialogTrigger>
+  );
+}
+
+/** ⋯: a row's less-used actions (Show in folder, Delete…), in words only. The menu hangs from the button like a
+ * dropdown's list from its box: no gap, the button's bottom edge the line between them. */
+export function MoreMenu({
+  label,
+  items,
+  onAction,
+  small = false,
+}: {
+  /** What it's for, for a screen reader ("More for Agent 0412"). */
+  label: string;
+  items: readonly (readonly [id: string, words: string])[];
+  onAction: (id: string) => void;
+  small?: boolean;
+}) {
+  return (
+    <MenuTrigger>
+      <Button className={small ? "button button-small more-button" : "button more-button"} aria-label={label}>
+        ⋯
+      </Button>
+      <Popover className="popover menu-popover" placement="bottom end" offset={0}>
+        <Menu className="menu" onAction={(k) => onAction(String(k))}>
+          {items.map(([id, words]) => (
+            <MenuItem key={id} id={id} className="choice-item" textValue={words}>
+              {words}
+            </MenuItem>
+          ))}
+        </Menu>
+      </Popover>
+    </MenuTrigger>
   );
 }

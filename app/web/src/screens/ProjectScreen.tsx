@@ -2,7 +2,6 @@
  * the view the address names: the project's home, its setup, a parcel's grid, or a protest list. A project without a
  * model opens on its setup. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Presentation, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "react-aria-components";
 import { api, unwrap } from "../api/client";
@@ -60,7 +59,6 @@ export function ProjectScreen({ projectId, view }: { projectId: string; view: Vi
   if (!project.data) return <Loading q={project} qkey={["project", projectId]} doing={t.project.opening} />;
   const present = (
     <Button className="oak-btn oak-btn-main" isDisabled={!at} onPress={() => setPresenting(true)}>
-      <Presentation aria-hidden="true" size="1em" />
       {n.present}
     </Button>
   );
@@ -71,7 +69,6 @@ export function ProjectScreen({ projectId, view }: { projectId: string; view: Vi
         {...(shown.kind === "setup" ? { "aria-current": "page" as const } : {})}
         onPress={() => inProject(projectId, { kind: "setup" })}
       >
-        <SlidersHorizontal aria-hidden="true" size="1em" />
         {n.setup}
       </Button>
       {at ? present : <TipOn text={n.presentNone}>{present}</TipOn>}

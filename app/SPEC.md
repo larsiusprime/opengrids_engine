@@ -55,6 +55,10 @@ with photos, for the file.
   project's settings. Its features are agreed one at a time, mocked first, and written in §5 before any code.
 - **D16 · Buttons look like buttons.** As OAK box's style guide: raised, bevelled, Windows 2000 buttons. Nothing is
   a flat card that's clickable only by guessing.
+- **D17 · Dropdowns hang from their button.** A menu or list opened from a button touches it, no gap, the button's
+  edge running on along the menu's top (`components/Buttons` `MoreMenu` for ⋯).
+- **D18 · No extra icons.** Words only, on buttons and in menus, unless an icon is asked for. An icon stands alone
+  only where there's no room for words (⌂, ⚙, ⋯).
 - **D15 · Trust the inputs.** No magic: the app shows every value as the model has it and adjusts every field the
   model uses. A 0 that means "unknown" in the county's files is shown as 0. Cleaning the data and presenting a sound
   model are the assessor's job (D13).
@@ -194,7 +198,7 @@ with **Load…**: the window's file dialog, to pick a project's `oakshield.json`
 shared drive); the project opens where it is. Nobody types a path, here or anywhere: in a plain browser, without the
 window's dialogs, the buttons that choose files are off and say why. Under them,
 on oak, the **Projects**: each its name, *N protest lists · M accounts* (or *No protest lists yet*), the day it was
-last opened (or made) and **Open**; a **⋯** button holds Show in folder and Delete. The most recently opened first.
+last opened (or made) and **Open**; a **⋯** button's menu holds Show in folder and Delete. The most recently opened first.
 With more than ten, a box filters them by name.
 
 ### G1. In a project

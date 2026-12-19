@@ -34,6 +34,13 @@
   --btn-top: #ffffff;
   --btn-bottom: #dadada;
   --btn-edge: #9a9a9a;
+  /* a raised button's own outer edge (.button), run on along a menu that hangs from it */
+  --btn-line: #505357;
+  /* the oak of the lid and the projects page's boards */
+  --oak-edge: #4a2e15;
+  --oak-light: #d1a26b;
+  --oak-mid: #b98450;
+  --oak-dark: #a8723f;
   --btn-text: #1c1e20;
   --primary-top: #4a86d8;
   --primary-bottom: #2c62b4;
@@ -9795,7 +9802,7 @@ table.grid .grid-adjusted td {
 }
 .board {
   padding: calc(1 * var(--sp)) calc(1.2 * var(--sp));
-  border: 1px solid #4a2e15;
+  border: 1px solid var(--oak-edge);
   border-radius: 3px;
   background:
     linear-gradient(
@@ -9806,7 +9813,7 @@ table.grid .grid-adjusted td {
       rgba(60, 30, 5, 0.2)
     ),
     url("./assets/oak-h.svg") 0 50% / 1280px max(120px, 100%) repeat-x,
-    linear-gradient(to bottom, #d1a26b, #b98450 60%, #a8723f);
+    linear-gradient(to bottom, var(--oak-light), var(--oak-mid) 60%, var(--oak-dark));
   box-shadow:
     0 1px 0 rgba(255, 240, 215, 0.35) inset,
     0 3px 8px rgba(0, 0, 0, 0.55);
@@ -9887,29 +9894,6 @@ table.grid .grid-adjusted td {
   color: var(--muted);
   font-size: 0.9rem;
 }
-.button.home-more {
-  padding-inline: 8px;
-}
-
-/* A menu opened from a ⋯ button (a project's, a list's). */
-.menu {
-  padding: 3px;
-  outline: none;
-  min-width: 11rem;
-}
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.3rem 0.7rem;
-  border-radius: 2px;
-  cursor: default;
-  outline: none;
-}
-.menu-item[data-focused] {
-  background: linear-gradient(to bottom, var(--fill-top), var(--fill-bottom));
-  color: #ffffff;
-}
 
 /* ---------- In a project (screens/ProjectScreen.tsx) ---------- */
 
@@ -9961,7 +9945,7 @@ table.grid .grid-adjusted td {
   height: 1.8rem;
   border-radius: 50%;
   border: 2px solid var(--frame);
-  background: #ffffff;
+  background: var(--paper);
   color: var(--muted);
   font-weight: 700;
   font-size: 0.9rem;
@@ -9969,12 +9953,12 @@ table.grid .grid-adjusted td {
 .setup-row.done .setup-dot {
   background: var(--ok);
   border-color: var(--ok);
-  color: #ffffff;
+  color: var(--paper);
 }
 .setup-row.attention .setup-dot {
-  background: #f3c24b;
-  border-color: #b98a12;
-  color: #3d2c00;
+  background: var(--warn-tint);
+  border-color: var(--warn-edge);
+  color: var(--warn);
 }
 .setup-row.now {
   background: var(--select);
@@ -10180,7 +10164,7 @@ table.grid .grid-adjusted td {
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: #fbf8f1;
+  background: var(--paper);
 }
 .present {
   height: 100%;
@@ -10213,7 +10197,7 @@ table.grid .grid-adjusted td {
   right: 0;
   bottom: 0;
   padding: 0.6rem 0;
-  background: #ffffff;
+  background: var(--paper);
   border-top: 2px solid var(--frame);
   box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.12);
 }
@@ -10250,4 +10234,35 @@ table.grid .grid-adjusted td {
 }
 .start-card {
   align-content: center;
+}
+
+/* ⋯ and its menu (components/Buttons MoreMenu): the menu hangs from the button like a dropdown's list from its box,
+   no gap and no edge of its own along the button, square corners where they meet. */
+.more-button {
+  min-width: 2.2rem;
+  justify-content: center;
+  font-weight: 700;
+}
+.more-button[aria-expanded="true"] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: var(--paper);
+}
+.menu-popover {
+  min-width: max(var(--trigger-width), 10rem);
+  /* the button's own edge, run on along the menu's top: button and menu read as one piece */
+  border: 1px solid var(--btn-line);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+.menu-popover[data-placement="bottom"] {
+  margin-top: -1px;
+  border-radius: 2px 0 2px 2px;
+}
+.menu-popover[data-placement="top"] {
+  margin-top: 1px;
+  border-radius: 2px 2px 0 2px;
+}
+.menu {
+  outline: none;
+  padding: calc(0.25 * var(--sp)) 0;
 }

@@ -1,19 +1,8 @@
 /** A project's home (SPEC §6, §7): with protest lists, the lists, each opened to its accounts; without, the big
  * question "Which parcel?" and the parcels opened lately. Either way a protest list can be added, and any parcel
  * found. */
-import { Ellipsis, Pencil, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
-import {
-  Button,
-  Dialog,
-  Heading,
-  Menu,
-  MenuItem,
-  MenuTrigger,
-  Modal,
-  ModalOverlay,
-  Popover,
-} from "react-aria-components";
+import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 import type { DataSummary } from "../api/data";
 import {
   type ListEntry,
@@ -24,6 +13,7 @@ import {
   useRenameList,
   useRestoreList,
 } from "../api/lists";
+import { MoreMenu } from "../components/Buttons";
 import { Choice, Field } from "../components/Form";
 import { PickPath } from "../components/PickPath";
 import { Waiting } from "../components/Waiting";
@@ -49,7 +39,6 @@ export function ProjectHome({ projectId, summary }: { projectId: string; summary
   if (!lists.data) return <Waiting doing={t.project.opening} />;
   const add = (
     <Button className="button button-primary" onPress={() => setAdding(true)}>
-      <Upload aria-hidden="true" size="1em" />
       {l.add}
     </Button>
   );
@@ -226,31 +215,21 @@ function ListRow({ projectId, entry }: { projectId: string; entry: ListEntry }) 
         >
           {l.open}
         </Button>
-        <MenuTrigger>
-          <Button className="button button-small" aria-label={l.more({ name: entry.name })}>
-            <Ellipsis aria-hidden="true" size="1em" />
-          </Button>
-          <Popover className="popover" placement="bottom end">
-            <Menu
-              className="menu"
-              onAction={(k) => {
-                if (k === "rename") setRenaming(true);
-                else
-                  remove.mutate(entry.id, {
-                    onSuccess: () =>
-                      offerUndo(l.removed({ name: entry.name }), () => restore.mutate(entry.id)),
-                  });
-              }}
-            >
-              <MenuItem id="rename" className="menu-item" textValue={l.rename}>
-                <Pencil aria-hidden="true" size="1em" /> {l.rename}
-              </MenuItem>
-              <MenuItem id="remove" className="menu-item" textValue={l.remove}>
-                <Trash2 aria-hidden="true" size="1em" /> {l.remove}
-              </MenuItem>
-            </Menu>
-          </Popover>
-        </MenuTrigger>
+        <MoreMenu
+          small
+          label={l.more({ name: entry.name })}
+          items={[
+            ["rename", l.rename],
+            ["remove", l.remove],
+          ]}
+          onAction={(k) => {
+            if (k === "rename") setRenaming(true);
+            else
+              remove.mutate(entry.id, {
+                onSuccess: () => offerUndo(l.removed({ name: entry.name }), () => restore.mutate(entry.id)),
+              });
+          }}
+        />
         <Rename projectId={projectId} entry={entry} isOpen={renaming} onClose={() => setRenaming(false)} />
       </td>
     </tr>
