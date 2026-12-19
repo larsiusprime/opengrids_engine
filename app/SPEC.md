@@ -96,8 +96,10 @@ Agreed one small feature at a time (D14). Mockups of each are kept with the pull
 
 **Items:** 1 Model · 2 Parcels · 3 Sales · 4 Time adjustment · 5 Grid rows (G4, §6) · 6 Photos (optional). Each row
 of the checklist has its mark (✓ done, ! to look at, its number if not yet), its name, what it holds in a line, and a
-button: **Set up ›** (the next to do, in blue), **Change…**, or **Look…** for what comes from the project. Each item's
-dialog has Back and **Next: …** to the next item; the last says **Done**. With an OAK box project, Parcels, Sales and
+button: **Set up ›** (the next to do, in blue), **Change…**, or **Look…** for what comes from the project. Setting
+a project up (**Set up ›**, or anything before it's ready), each item's dialog has Back and **Next: …** to the next
+item; the last says **Done**. Changing one item of a project that's set up (**Change…**, **Look…**), its dialog has
+one button, **Close**. With an OAK box project, Parcels, Sales and
 Time adjustment fill themselves: the user reads each and presses Next. (Until 2026-12 this was a wizard with an
 Overview and a Review page; the checklist replaced both.)
 

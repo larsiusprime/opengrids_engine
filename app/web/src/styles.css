@@ -10266,14 +10266,3 @@ table.grid .grid-adjusted td {
   outline: none;
   padding: calc(0.25 * var(--sp)) 0;
 }
-
-/* A Setup item's ✕, at the plate's right: back to the checklist (Esc too). */
-.setup-modal .modal-title {
-  position: relative;
-}
-.setup-modal .modal-title .close-x {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  translate: 0 -50%;
-}

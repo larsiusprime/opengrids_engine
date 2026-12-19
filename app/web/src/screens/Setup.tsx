@@ -20,7 +20,7 @@ import {
   useSkipAddresses,
 } from "../api/data";
 import { useGridSetup } from "../api/grids";
-import { CloseButton, SmallButton } from "../components/Buttons";
+import { SmallButton } from "../components/Buttons";
 import { Disclose } from "../components/Disclose";
 import { FileEntry, FileName } from "../components/FileEntry";
 import { Choice, Tick } from "../components/Form";
@@ -75,6 +75,9 @@ export function Setup({
   const ready = has && errors === 0;
   // The next to do: the first left blank (photos are optional, so only once all the rest are in).
   const next = ORDER.find((k) => statusOf(k, summary) === "blank");
+  // Set up ›, or a project not yet ready: Back and Next through the items. Change… or Look… on a project that's set
+  // up: just that item, and Close.
+  const [walking, setWalking] = useState(false);
   return (
     <div className="setup">
       <section className="panel setup-sheet" aria-labelledby="setup-title">
@@ -100,7 +103,10 @@ export function Setup({
                 {!locked && (
                   <Button
                     className={now ? "button button-small button-primary" : "button button-small"}
-                    onPress={() => go(k)}
+                    onPress={() => {
+                      setWalking(status === "blank" || !ready);
+                      go(k);
+                    }}
                   >
                     {status === "blank" ? u.setUp : k === "sales" || k === "time" ? u.look : u.change}
                   </Button>
@@ -133,10 +139,17 @@ export function Setup({
           <Dialog className="modal-body">
             <Heading slot="title" className="modal-title">
               {step && `${u.title} · ${u.of({ n: ORDER.indexOf(step) + 1, all: ORDER.length })}`}
-              <CloseButton label={u.close} onPress={() => go(null)} />
             </Heading>
             <div className="setup-step">
-              {step && <Item projectId={projectId} summary={summary} step={step} go={go} />}
+              {step && (
+                <Item
+                  projectId={projectId}
+                  summary={summary}
+                  step={step}
+                  go={go}
+                  walking={walking || !ready}
+                />
+              )}
             </div>
           </Dialog>
         </Modal>
@@ -145,31 +158,37 @@ export function Setup({
   );
 }
 
-/** One item's dialog. Back goes to the item before; Next to the one after, Done (the last) back to the list. Before
- * the model is in, only the model's item opens. */
+/** One item's dialog. Walking through: Back goes to the item before; Next to the one after, Done (the last) back to
+ * the list. Otherwise (Change… on a project that's set up) one Close. Before the model is in, only the model's item
+ * opens. */
 function Item({
   projectId,
   summary,
   step,
   go,
+  walking,
 }: {
   projectId: string;
   summary: DataSummary;
   step: Key;
   go: (k: Key | null) => void;
+  walking: boolean;
 }) {
   const has = summary.groups.length > 0;
   const at = ORDER.indexOf(step);
   const prev = ORDER[at - 1];
   const after = ORDER[at + 1];
-  const nav: Nav = {
-    back: prev && has ? () => go(prev) : () => go(null),
-    backLabel: prev && has ? undefined : u.close,
-    next: after
-      ? { label: d.next({ step: d.step[after] }), onPress: () => go(after) }
-      : { label: u.done, onPress: () => go(null) },
-    go,
-  };
+  const close = () => go(null);
+  const nav: Nav = !walking
+    ? { back: close, backLabel: u.close, next: null, go: close }
+    : {
+        back: prev && has ? () => go(prev) : () => go(null),
+        backLabel: prev && has ? undefined : u.close,
+        next: after
+          ? { label: d.next({ step: d.step[after] }), onPress: () => go(after) }
+          : { label: u.done, onPress: () => go(null) },
+        go,
+      };
   if (step !== "model" && !has) return <ModelStep projectId={projectId} summary={summary} nav={nav} />;
   return {
     model: <ModelStep projectId={projectId} summary={summary} nav={nav} />,
@@ -403,7 +422,7 @@ function ModelChooser({
         <StepFoot
           back={onCancel ?? nav.back}
           backLabel={onCancel ? undefined : nav.backLabel}
-          next={onCancel ? null : { label: nav.next?.label ?? "", onPress: () => {}, disabled: true }}
+          next={onCancel || !nav.next ? null : { label: nav.next.label, onPress: () => {}, disabled: true }}
           note={onCancel ? undefined : m.chooseFirst}
         />
       </>
@@ -604,7 +623,7 @@ function ParcelsStep({ projectId, summary, nav }: { projectId: string; summary: 
         back={nav.back}
         backLabel={nav.backLabel}
         next={
-          choosing && noAddresses && nav.next
+          choosing && noAddresses
             ? { label: p.skip, onPress: () => skip.mutate(true, { onSuccess: () => nav.go("sales") }) }
             : nav.next
         }
