@@ -1005,6 +1005,11 @@ export interface components {
              *     }
              */
             advanced: components["schemas"]["Advanced-Input"];
+            /**
+             * Order
+             * @default []
+             */
+            order: string[];
         };
         /** CompRules */
         "CompRules-Output": {
@@ -1039,6 +1044,11 @@ export interface components {
              *     }
              */
             advanced: components["schemas"]["Advanced-Output"];
+            /**
+             * Order
+             * @default []
+             */
+            order: string[];
         };
         /** Comps */
         Comps: {

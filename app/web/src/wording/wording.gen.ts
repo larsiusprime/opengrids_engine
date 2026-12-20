@@ -537,7 +537,6 @@ export type Wording = {
     rankTip: string;
     cap: string;
     capTip: string;
-    advanced: string;
     reserve: string;
     reserveTip: string;
     bracketed: string;
@@ -561,6 +560,13 @@ export type Wording = {
     model: string;
     field: string;
     inGroup: string;
+    match: string;
+    settings: string;
+    compsTip: string;
+    bracketedTip: string;
+    moveUp: (a: { rule: string | number }) => string;
+    moveDown: (a: { rule: string | number }) => string;
+    resetDone: string;
   };
   defend: {
     ownerComp: string;

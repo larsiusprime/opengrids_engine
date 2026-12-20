@@ -166,6 +166,27 @@ def test_comp_rules_default_save_and_reset(client, pid):
     assert client.delete(url).json()["saved"] is False
 
 
+def test_rule_order(client, pid):
+    from oakshield import rules as rules_mod
+
+    url = f"/api/projects/{pid}/rules/single_family"
+    rules = client.get(url).json()["rules"]
+    bands = [b["field"] for b in rules["bands"]]
+    # Always every rule, top to bottom: area, distance, then the bands, unless saved otherwise.
+    assert rules["order"] == ["area", "distance", *bands]
+    moved = [*bands[::-1], "distance", "area", "no_such_rule"]
+    saved = client.put(url, json=dict(rules, order=moved)).json()["rules"]
+    assert saved["order"] == moved[:-1]
+    # The engine gets them in that order: it widens the bottom one first.
+    ids = [f["id"] for f in rules_mod.config(pid, "single_family")["filters"]]
+    assert ids == [i for i in moved[:-1] if i in ids]
+    assert ids[-1] == "area"
+    # A rule left out of the order goes after the rest; a removed one leaves it.
+    fewer = client.put(url, json=dict(saved, bands=saved["bands"][:1], order=["area"])).json()["rules"]
+    assert fewer["order"] == ["area", "distance", bands[0]]
+    client.delete(url)
+
+
 def test_rules_shape_the_grid(client, pid, demo):
     key = _key(demo)
     url = f"/api/projects/{pid}/rules/single_family"

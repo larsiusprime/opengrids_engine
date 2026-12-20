@@ -59,7 +59,9 @@ with photos, for the file.
   edge running on along the menu's top (`components/Buttons` `MoreMenu` for ⋯).
 - **D19 · Dialogs.** Every dialog is a `components/ModalWindow`: a brass title bar across its whole top with a square
   red ✕ at the right that does what its Cancel or Close does. The window is never taller than the screen: the title
-  bar and the buttons at its foot stay in view, and only the sheet between them scrolls.
+  bar and the buttons at its foot stay in view, and only the sheet between them scrolls. The sheet has a dark oak
+  edge and a soft shadow; the buttons sit on the frame's bare wood under it, as much wood above them as below. The
+  title names what's open (*Comp rules*; while walking through Setup, *Comp rules · 6 of 7*), so the sheet needn't.
 - **D18 · No extra icons.** Words only, on buttons and in menus, unless an icon is asked for. An icon stands alone
   only where there's no room for words (⌂, ⚙, ⋯).
 - **D20 · Labels, not paragraphs.** Short, plain labels and headers. Anything longer goes in a tooltip on hover
@@ -96,7 +98,7 @@ with photos, for the file.
   SFR*), ranking by weighted similarity, and a fixed rate for one kind of a coded field (*pool: yes*).
 - **Sales per field.** The search widens until it has 2 sales per field the model adjusts (the engine's default), as
   well as "widen below". With 47 fields that's 94 or more, so in the test county most searches widen to their limits
-  and past the neighborhood. Whether the default should be lower is for the analyst; it's under Advanced.
+  and past the neighborhood. Whether the default should be lower is for the analyst; it's in the dialog's Settings.
 - **Cost of sale.** Tabled.
 
 - **Choosing comps.** Ranking by smallest total adjustment (the fallback when there's no model value for the subject,
@@ -268,13 +270,20 @@ The defender changes which comps a grid shows, never the rules.
   in a protest list so prepared is tagged **edited**.
 
 ### G6. Comp rules and field rules (Setup, per model group, D21)
-- **Comp rules:** *Same area* (a spatial level, or off) and *Distance*, *Living area*, *Year built*, each with where
-  it starts and how far it may **widen to** (a limit, never passed; widening to the start holds it). **Add a rule…**
-  on any field in both the sales and the parcels: within a percent, within so much, or the same. Then *Widen below*
-  (sales), *Comps shown*, *Rank by* (smallest adjustment, closest to model value) and *Net adjustment cap*.
-  **Advanced** (closed): the reserve list's size, sales per field, preferring comps above and below the model value,
-  shrinking rates for fields the model doesn't use, and **Back to the defaults**. The defaults are the engine's
-  (one level up and then anywhere; 1 mi to 5; living area 20% to 40%; year built 5 to 10).
+- **Comp rules,** two tables that fold, under **Match criteria** and **Settings** (both open), lined up and centred
+  in a window as wide as they are:
+  - **Match criteria:** *Field · Start · Widen to*. *Same area* (a spatial level, or off) and *Distance*, *Living
+    area*, *Year built*, each with where it starts and how far it may **widen to** (a limit, never passed; widening
+    to the start holds it). **Add a rule…** under the table, on any field in both the sales and the parcels: within
+    a percent, within so much, or the same. A rule's red − is in a gutter to the table's left, its ↑ ↓ to its right.
+  - **Order matters:** short of sales, the bottom rule widens step by step all the way to its limit (an area
+    widening to anywhere is then dropped), then the rule above it, and so on. The top rule is held longest. The order
+    is saved with the rules.
+  - **Settings:** *Widen below*, *Sales per field*, *Comps shown*, *Rank by* (smallest adjustment, closest to model
+    value), *Net adjustment cap*, *Reserve list*, *Prefer bracketing*, *Shrink weak rates*.
+  - Every label has a (?) before it; the whole label cell shows its tip. **Back to the defaults** is at the foot,
+    left, undone from the toast. The defaults are the engine's (one level up and then anywhere; 1 mi to 5; living
+    area 20% to 40%; year built 5 to 10).
 - **Field rules,** on Grid rows: each numeric field's **Direction** (either, more is better, less is better: an
   adjustment against it is $0) and **Fixed rate** (dollars per unit in place of the model's).
 

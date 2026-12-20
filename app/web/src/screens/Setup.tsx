@@ -33,7 +33,7 @@ import { Waiting } from "../components/Waiting";
 import { day } from "../lib/format";
 import { useModelGroup } from "../lib/groups";
 import { say, t } from "../wording";
-import { CompRules, rulesSummary } from "./CompRules";
+import { CompRules, ResetRules, rulesSummary } from "./CompRules";
 import { GridRows } from "./GridRows";
 
 const d = t.data;
@@ -138,10 +138,16 @@ export function Setup({
         )}
       </section>
       <ModalWindow
-        title={`${u.title} · ${u.of({ n: step ? ORDER.indexOf(step) + 1 : 0, all: ORDER.length })}`}
+        title={
+          step === null
+            ? u.title
+            : walking || !ready
+              ? `${d.step[step]} · ${u.of({ n: ORDER.indexOf(step) + 1, all: ORDER.length })}`
+              : d.step[step]
+        }
         isOpen={step !== null}
         onClose={() => go(null)}
-        className="setup-modal"
+        className={step ? `setup-modal setup-modal-${step}` : "setup-modal"}
         dismissable={false}
       >
         <div className="setup-step">
@@ -844,10 +850,9 @@ function RowsStep({ projectId, summary, nav }: { projectId: string; summary: Dat
 
 function RulesStep({ projectId, summary, nav }: { projectId: string; summary: DataSummary; nav: Nav }) {
   const [group, setGroup] = useModelGroup(projectId, summary);
-  const label = summary.groups.find((g) => g.model.model_group === group)?.model.group_label;
   return (
     <>
-      <StepPage title={label ? `${d.step.rules} · ${label}` : d.step.rules}>
+      <StepPage>
         {summary.groups.length > 1 && (
           <Choice
             label={t.rules.group}
@@ -858,7 +863,12 @@ function RulesStep({ projectId, summary, nav }: { projectId: string; summary: Da
         )}
         {group && <CompRules key={group} projectId={projectId} group={group} />}
       </StepPage>
-      <StepFoot back={nav.back} backLabel={nav.backLabel} next={nav.next} />
+      <StepFoot
+        left={group && <ResetRules key={group} projectId={projectId} group={group} />}
+        back={nav.back}
+        backLabel={nav.backLabel}
+        next={nav.next}
+      />
     </>
   );
 }

@@ -75,13 +75,14 @@ export function StepPage({
   lede,
   children,
 }: {
-  title: string;
+  /** None where the window's title already says it (Comp rules). */
+  title?: string;
   lede?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="wiz-body">
-      <h2 className="wiz-q">{title}</h2>
+      {title && <h2 className="wiz-q">{title}</h2>}
       {lede && <p className="wiz-lede">{lede}</p>}
       {children}
     </div>
@@ -97,6 +98,7 @@ export function StepFoot({
   next,
   extra = [],
   note,
+  left,
 }: {
   back?: (() => void) | null;
   /** Back's words, if not Back (Close, in a dialog's first step). */
@@ -104,9 +106,12 @@ export function StepFoot({
   next?: Action | null;
   extra?: Action[];
   note?: ReactNode;
+  /** A button of the page's own at the left (Back to the defaults). */
+  left?: ReactNode;
 }) {
   return (
     <div className="wiz-foot">
+      {left}
       {note && <span className="wiz-foot-note">{note}</span>}
       <span className="wiz-grow" />
       {back && (

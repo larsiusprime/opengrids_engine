@@ -4,8 +4,9 @@ Setup; every grid in the group follows them. A defender changes which comps a gr
 
     <project>/data/rules/<group>.json    the group's comp rules (none: the defaults below) and its field rules
 
-"Widen to" is a limit: a rule is loosened a step at a time, bottom rule first, only while fewer sales than "Widen
-below" qualify, and never past its limit. A rule whose limit is where it starts is held as it is.
+"Widen to" is a limit: while fewer sales than the search wants qualify, the bottom rule is loosened a step at a time
+up to its limit (and dropped, for an area widening to anywhere), then the rule above it, and so on. A rule whose limit
+is where it starts is held as it is. The analyst sets the order (`CompRules.order`): the top rule is held longest.
 """
 
 from __future__ import annotations
@@ -63,6 +64,20 @@ class CompRules(BaseModel):
     # Leave out a comp adjusted by more than this percent of its price; none: no cap.
     cap: float | None = None
     advanced: Advanced = Advanced()
+    # The rules top to bottom, by id: "area", "distance", or a band's field. The bottom one widens first. Missing ids
+    # take their place after these, in that same order; unknown ones are ignored.
+    order: list[str] = []
+
+
+def ordered(rules: CompRules) -> list[str]:
+    """Every rule's id, top to bottom: `order` as saved, then any it leaves out."""
+    ids = ["area", "distance", *(b.field for b in rules.bands)]
+    kept = [i for i in dict.fromkeys(rules.order) if i in ids]
+    return kept + [i for i in ids if i not in kept]
+
+
+def _tidy(rules: CompRules) -> CompRules:
+    return rules.model_copy(update={"order": ordered(rules)})
 
 
 class FieldRule(BaseModel):
@@ -157,7 +172,7 @@ def view(project_id: str, group: str) -> RulesView:
     levels, fields, numeric = _columns(project_id, group)
     saved = _read(project_id, group).comps
     return RulesView(
-        rules=saved or default(levels, fields),
+        rules=_tidy(saved or default(levels, fields)),
         saved=saved is not None,
         levels=levels,
         fields=fields,
@@ -185,7 +200,7 @@ def save(project_id: str, group: str, rules: CompRules) -> RulesView:
     if rules.comps < 1 or rules.widen_below < 0 or rules.advanced.reserve < rules.comps:
         raise data.Problem("Show at least 1 comp, and keep at least as many sales behind the grid as it shows.")
     saved = _read(project_id, group)
-    _write(project_id, group, saved.model_copy(update={"comps": rules}))
+    _write(project_id, group, saved.model_copy(update={"comps": _tidy(rules)}))
     return view(project_id, group)
 
 
@@ -231,7 +246,7 @@ def config(project_id: str, group: str) -> dict[str, Any]:
     saved = _read(project_id, group)
     levels, fields, _ = _columns(project_id, group)
     r = saved.comps or default(levels, fields)
-    filters: list[dict[str, Any]] = []
+    by_id: dict[str, dict[str, Any]] = {}
     if r.area.start is not None and levels:
         if r.area.widen == "any":
             behavior = "relax_and_drop"
@@ -239,41 +254,37 @@ def config(project_id: str, group: str) -> dict[str, Any]:
             behavior = "relax"
         else:
             behavior = "hold"
-        filters.append({"id": "area", "kind": "spatial", "params": {}, "peel": {"behavior": behavior}})
+        by_id["area"] = {"id": "area", "kind": "spatial", "params": {}, "peel": {"behavior": behavior}}
     if r.distance is not None:
         d = r.distance
-        filters.append(
-            {
-                "id": "distance",
-                "kind": "geo_radius",
-                "params": {"radius": d.start},
-                "peel": _relax(d.start, d.widen, "units", 0.5),
-            }
-        )
+        by_id["distance"] = {
+            "id": "distance",
+            "kind": "geo_radius",
+            "params": {"radius": d.start},
+            "peel": _relax(d.start, d.widen, "units", 0.5),
+        }
     for b in r.bands:
         if b.field not in fields:
             continue
         if b.unit == "same":
-            filters.append(
-                {
-                    "id": b.field,
-                    "kind": "relative",
-                    "field": b.field,
-                    "params": {"type": "exact"},
-                    "peel": {"behavior": "hold"},
-                }
-            )
+            by_id[b.field] = {
+                "id": b.field,
+                "kind": "relative",
+                "field": b.field,
+                "params": {"type": "exact"},
+                "peel": {"behavior": "hold"},
+            }
         else:
-            filters.append(
-                {
-                    "id": b.field,
-                    "kind": "relative",
-                    "field": b.field,
-                    "params": {"type": b.unit, "value": b.start},
-                    "peel": _relax(b.start, b.widen, b.unit),
-                }
-            )
+            by_id[b.field] = {
+                "id": b.field,
+                "kind": "relative",
+                "field": b.field,
+                "params": {"type": b.unit, "value": b.start},
+                "peel": _relax(b.start, b.widen, b.unit),
+            }
     a = r.advanced
+    # The engine widens from the bottom of its list up, as the dialog shows them.
+    filters = [by_id[i] for i in ordered(r) if i in by_id]
     return {
         "filters": filters,
         "peel_policy": {"enabled": True, "min_comps": r.widen_below, "min_comps_per_param": a.per_field},

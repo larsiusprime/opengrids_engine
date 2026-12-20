@@ -67,6 +67,9 @@
   --ok-tint: #e7f5ec;
   --ok-edge: #a6d8b8;
   --warn-tint: #fff4e0;
+  --paper-frame: #6b4a2a; /* a dialog's sheet: its dark oak edge */
+  --paper-drop: 0 2px 5px rgba(40, 22, 6, 0.45); /* and the shadow it casts on the frame */
+  --hint-mark: #7d8590; /* the (?) before a label with a tip */
   --warn-edge: #f0c78a;
   --bad-tint: #fde8e8;
   --bad-edge: #f3b4b4;
@@ -10339,31 +10342,6 @@ table.grid .grid-adjusted td {
   border-bottom: 1px dotted currentColor;
   cursor: help;
 }
-.rules-grid {
-  display: grid;
-  grid-template-columns: 11rem 13rem 13rem auto;
-  gap: calc(0.45 * var(--sp)) calc(0.9 * var(--sp));
-  align-items: center;
-  justify-items: start;
-  margin: calc(0.3 * var(--sp)) 0 calc(0.6 * var(--sp));
-}
-.rules-grid-2 {
-  grid-template-columns: 11rem 13rem;
-  margin-top: calc(1 * var(--sp));
-}
-.rules-grid .field.choice {
-  width: 12rem;
-  min-width: 0;
-}
-.rules-grid .field.choice .choice-button {
-  width: 100%;
-  min-width: 0;
-}
-.rules-head {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--muted);
-}
 .rules-num {
   display: inline-flex;
   align-items: center;
@@ -10386,13 +10364,153 @@ table.grid .grid-adjusted td {
   gap: calc(0.6 * var(--sp));
   margin: calc(0.3 * var(--sp)) 0;
 }
-.rules-advanced {
+/* The comp rules: two tables, lined up on one left edge and centred in the dialog as a whole, the window as wide as
+   they are. Each table's cells are padded the same on every side, every box one height (D20). A rule's − and its
+   ↑ ↓ sit outside the table, in gutters that keep their rows but draw no cells. */
+.rules {
+  --rules-gut-l: 2.3rem;
+  --rules-gut-r: 4.4rem;
+  --rules-line: var(--cell-line);
   display: grid;
-  gap: calc(0.5 * var(--sp));
-  margin: calc(0.4 * var(--sp)) 0 0 calc(1.2 * var(--sp));
+  justify-items: start;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
 }
-.rules-advanced .rules-grid-2 {
-  margin-top: 0;
+.rules > .field.choice {
+  margin: 0 0 calc(0.6 * var(--sp)) var(--rules-gut-l);
+}
+.rules-sec {
+  margin: 0 0 0.35rem var(--rules-gut-l);
+}
+.rules-table + .rules-sec {
+  margin-top: 1.4rem;
+}
+.rules-table {
+  display: grid;
+  grid-template-columns: var(--rules-gut-l) 12rem 14rem 14rem var(--rules-gut-r);
+}
+.rules-row {
+  display: contents;
+}
+.rules-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 6px;
+  background: var(--paper);
+  border-right: 1px solid var(--rules-line);
+  border-bottom: 1px solid var(--rules-line);
+}
+.rules-gut-left + .rules-cell {
+  border-left: 1px solid var(--rules-line);
+}
+.rules-th {
+  min-height: 2rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: var(--head);
+  border-top: 1px solid var(--rules-line);
+}
+.rules-settings > .rules-row:first-child > .rules-cell {
+  border-top: 1px solid var(--rules-line);
+}
+.rules-wide {
+  grid-column: span 2;
+}
+.rules-label {
+  cursor: help;
+}
+.rules-label:hover,
+.rules-label:focus-visible {
+  background: var(--zebra);
+}
+.rules-gut {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 0;
+}
+.rules-gut-right {
+  padding-left: 6px;
+}
+.rules-float {
+  grid-column: 2 / 5;
+  display: flex;
+  padding: 6px 0 0;
+}
+.rules-cell .field.choice {
+  width: 100%;
+  min-width: 0;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the rules' own dropdowns fill their cell */
+.rules-cell .choice-button {
+  width: 100%;
+  min-width: 0;
+}
+/* Rank by: as wide as a Start cell, not the two it sits in. */
+.rules-wide .field.choice {
+  width: calc(14rem - 13px);
+}
+.modal.setup-modal-rules {
+  width: max-content;
+  max-width: 100%;
+}
+/* Sized by its tables, so not a size container (.wiz-body is one, for the map's sake). */
+.modal.setup-modal-rules .wiz-body {
+  container-type: normal;
+  min-height: 0;
+  padding: calc(1.2 * var(--sp)) calc(1.6 * var(--sp));
+}
+
+/* A label with its explanation on hover: a (?) before the words, so the marks line up (CompRules Hint). */
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: help;
+}
+.hint-icon {
+  flex: none;
+  color: var(--hint-mark);
+}
+.hint:hover .hint-icon,
+.hint:focus-visible .hint-icon {
+  color: var(--link);
+}
+
+/* Move a rule up or down: the size of the − beside it, a plain raised button. */
+.move-x {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5714rem;
+  height: 1.5714rem;
+  padding: 0;
+  font-size: 0.8571rem;
+  color: var(--btn-text);
+  background: linear-gradient(to bottom, var(--btn-top), var(--btn-bottom));
+  border: 1px solid var(--btn-line);
+  border-radius: 2px;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #9a9a9a;
+  cursor: pointer;
+}
+.move-x[data-pressed] {
+  box-shadow:
+    inset 1px 1px 0 #9a9a9a,
+    inset -1px -1px 0 #ffffff;
+}
+.move-x[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.move-x[data-disabled] {
+  color: #b4b4b4;
+  border-color: #b9b9b9;
+  cursor: default;
 }
 .rows-ruled li {
   display: grid;
@@ -10487,4 +10605,56 @@ table.grid .grid-adjusted td {
 }
 .owner-sales .pills {
   margin-top: 0.3rem;
+}
+
+/* ---------- A dialog's sheet and its foot ---------- */
+/* The sheet's edge: a dark oak line and a soft shadow, so the paper stands off the frame. */
+.modal {
+  background-attachment: fixed, fixed, scroll;
+}
+.modal-body > :not(.modal-title) {
+  border-right: 1px solid var(--paper-frame);
+  border-left: 1px solid var(--paper-frame);
+}
+.modal-body > :not(.modal-title):first-child {
+  border-top: 1px solid var(--paper-frame);
+}
+.modal-body > :not(.modal-title):last-child,
+.modal-body > :has(+ .dlg-foot),
+.modal-body > :has(+ .form-actions:last-child) {
+  padding-bottom: calc(0.9 * var(--sp));
+  border-bottom: 1px solid var(--paper-frame);
+  border-radius: 0 0 2px 2px;
+  box-shadow: var(--paper-drop);
+}
+/* The buttons at the foot sit on the frame's bare wood under the sheet, as much wood above them as below. The wood is
+   pinned to the screen, the frame's as well, so the two meet without a seam while the sheet scrolls. */
+.modal-body > .dlg-foot,
+.modal-body > .form-actions:last-child,
+.modal-body .wiz-foot {
+  margin: 0;
+  padding: 14px 0 5px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background:
+    linear-gradient(rgba(255, 248, 235, 0.22), rgba(60, 30, 5, 0.18)) fixed,
+    url("./assets/oak-h.svg") 0 0 / 1280px 120px repeat fixed,
+    #b98450;
+}
+/* An item's dialog in Setup: the step's page is the sheet, its Back and Next the foot. */
+.modal-body > .setup-step:not(.modal-title):first-child,
+.modal-body > .setup-step:not(.modal-title):last-child {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the step's page is the dialog's sheet */
+.setup-step > .wiz-body {
+  background: var(--paper);
+  border: 1px solid var(--paper-frame);
+  border-radius: 2px;
+  box-shadow: var(--paper-drop);
 }

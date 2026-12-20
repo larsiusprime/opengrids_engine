@@ -2808,6 +2808,14 @@
        "per_field": 2,
        "shrink": true
       }
+     },
+     "order": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Order",
+      "default": []
      }
     },
     "type": "object",
@@ -2878,6 +2886,14 @@
        "per_field": 2,
        "shrink": true
       }
+     },
+     "order": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Order",
+      "default": []
      }
     },
     "type": "object",
@@ -2889,7 +2905,8 @@
      "comps",
      "rank",
      "cap",
-     "advanced"
+     "advanced",
+     "order"
     ],
     "title": "CompRules"
    },
