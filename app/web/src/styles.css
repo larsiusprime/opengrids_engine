@@ -10628,12 +10628,13 @@ table.grid .grid-adjusted td {
   box-shadow: var(--paper-drop);
 }
 /* The buttons at the foot sit on the frame's bare wood under the sheet, as much wood above them as below. The wood is
-   pinned to the screen, the frame's as well, so the two meet without a seam while the sheet scrolls. */
+   pinned to the screen, the frame's as well, so the two meet without a seam while the sheet scrolls. Room at the
+   sides for a pressed button's 1px shift and its focus ring: flush with the edge, they'd scroll the window sideways. */
 .modal-body > .dlg-foot,
 .modal-body > .form-actions:last-child,
 .modal-body .wiz-foot {
   margin: 0;
-  padding: 14px 0 5px;
+  padding: 14px 6px 5px;
   border: 0;
   border-radius: 0;
   box-shadow: none;
