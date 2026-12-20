@@ -9802,7 +9802,7 @@ table.grid .grid-adjusted td {
   background: var(--panel);
   padding: calc(0.5 * var(--sp)) calc(0.8 * var(--sp));
   margin: calc(0.6 * var(--sp)) 0;
-  max-width: 44rem;
+  max-width: 48rem;
 }
 .rows-head {
   display: flex;
@@ -10527,9 +10527,15 @@ table.grid .grid-adjusted td {
   width: 100%;
   min-width: 0;
 }
+/* A fixed rate's box fills its column, and no more. */
+.rows-ruled .rules-num {
+  display: flex;
+  min-width: 0;
+}
 /* biome-ignore lint/style/noDescendingSpecificity: the field rules' own boxes */
 .rows-ruled .rules-num .input {
   width: 100%;
+  min-width: 0;
 }
 .rows-fields-head {
   font-size: 0.85rem;
