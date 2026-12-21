@@ -60,8 +60,11 @@ with photos, for the file.
 - **D19 · Dialogs.** Every dialog is a `components/ModalWindow`: a brass title bar across its whole top with a square
   red ✕ at the right that does what its Cancel or Close does. The window is never taller than the screen: the title
   bar and the buttons at its foot stay in view, and only the sheet between them scrolls. The sheet has a dark oak
-  edge and a soft shadow; the buttons sit on the frame's bare wood under it, as much wood above them as below. The
+  edge and a soft shadow, and its scroll bar is inside that edge; the buttons sit on the frame's bare wood under it, as
+  much wood above them as below, the last one's right edge in line with the sheet's. The
   title names what's open (*Comp rules*; while walking through Setup, *Comp rules · 6 of 7*), so the sheet needn't.
+- **D22 · Scroll bars.** Every scroll bar is Windows 2000's: raised bevelled arrows and thumb in the buttons' grey,
+  on a dotted track.
 - **D18 · No extra icons.** Words only, on buttons and in menus, unless an icon is asked for. An icon stands alone
   only where there's no room for words (⌂, ⚙, ⋯).
 - **D20 · Labels, not paragraphs.** Short, plain labels and headers. Anything longer goes in a tooltip on hover
