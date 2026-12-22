@@ -53,6 +53,7 @@
   --primary-edge: #1f4b8e;
   --focus: #1f6fe0;
   --link: #1d5bb8;
+  --group-head: #c6d7ef; /* a comp grid group's heading: a deeper blue than a table's header row */
   --subj-line: #000; /* the outline round the comp grid's subject column */
 
   --well: #e3e3e3;
@@ -9727,13 +9728,14 @@ table.grid .grid-who th {
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid tr.grid-sec > :is(th, td) {
   font-size: 1.05em;
-  background: var(--head);
+  background: var(--group-head);
 }
-/* Each group in one outline, the tan of the frames: its blue heading, and its fields or its one summed line. */
+/* Each group in one outline, the tan of the frames: its blue heading, and its fields or its one summed line. The
+   groups follow on without a gap: one shares its bottom line with the next one's top. */
 table.grid > tbody.grid-group > tr:first-child > :is(th, td) {
   border-top: 2px solid var(--frame);
 }
-table.grid > tbody.grid-group > tr:last-child > :is(th, td) {
+table.grid > tbody.grid-group:has(+ tbody.grid-gap) > tr:last-child > :is(th, td) {
   border-bottom: 2px solid var(--frame);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */

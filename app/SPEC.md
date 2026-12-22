@@ -265,8 +265,8 @@ neighborhood and model value; the first 8 are listed and the page says how many 
   stripe, so they read as one. The field's square › button hides and shows its adjustment line (shown at first); a
   field no comp is adjusted for has no adjustment line and no button. A group set to *one row each* opens field by
   field, and its › button folds it to one line of the fields' summed adjustments; a group set to *one row, summed*
-  is always that one line. Each group starts with its name on a blue heading line, and has one tan outline round
-  its heading and its lines, a little apart from the next. Then the net adjustment and the adjusted price.
+  is always that one line. Each group starts with its name on a heading line in a deeper blue, and has one tan
+  outline round its heading and its lines; the groups follow on without a gap. Then the net adjustment and the adjusted price.
 - **As it scrolls:** the grid scrolls in its own box. The names row and the lines down to the time-adjusted price
   stay at its top (the photos scroll away), net adjustment and adjusted price at its foot, and the comps' range and
   the model value under it.

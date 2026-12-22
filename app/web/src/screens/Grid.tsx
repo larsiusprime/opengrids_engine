@@ -578,55 +578,51 @@ function GroupRows({ group, owners, shown }: { group: GridGroup; owners: boolean
   const name = say.grid.groups(group);
   const open = group.each && !shown.folded.has(name);
   return (
-    <>
-      <Gap n={group.totals.length} />
-      <tbody className="grid-group">
-        <tr className="grid-sec">
-          <th scope="rowgroup">
+    <tbody className="grid-group">
+      <tr className="grid-sec">
+        <th scope="rowgroup">
+          <span className="grid-name">
+            {group.each ? (
+              <Fold
+                open={open}
+                label={open ? g.foldGroup({ name }) : g.openGroup({ name })}
+                onToggle={() => shown.toggleGroup(name)}
+              />
+            ) : (
+              <span className="grid-fold-space" />
+            )}
+            {name}
+          </span>
+        </th>
+        <td className="grid-subj" />
+        <td colSpan={group.totals.length} />
+      </tr>
+      {open ? (
+        group.rows.map((r, i) => (
+          <FieldRow key={r.field} row={r} owners={owners} band={i % 2 === 1} shown={shown} />
+        ))
+      ) : (
+        <tr className="grid-together">
+          <th scope="row">
             <span className="grid-name">
-              {group.each ? (
-                <Fold
-                  open={open}
-                  label={open ? g.foldGroup({ name }) : g.openGroup({ name })}
-                  onToggle={() => shown.toggleGroup(name)}
-                />
-              ) : (
-                <span className="grid-fold-space" />
-              )}
-              {name}
+              <span className="grid-fold-space" />
+              {g.together({ n: group.rows.length })}
             </span>
           </th>
           <td className="grid-subj" />
-          <td colSpan={group.totals.length} />
+          {group.totals.map((v, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
+            <td key={i} className={owners[i] ? "grid-owner" : undefined}>
+              {adjustment(v)}
+            </td>
+          ))}
         </tr>
-        {open ? (
-          group.rows.map((r, i) => (
-            <FieldRow key={r.field} row={r} owners={owners} band={i % 2 === 1} shown={shown} />
-          ))
-        ) : (
-          <tr className="grid-together">
-            <th scope="row">
-              <span className="grid-name">
-                <span className="grid-fold-space" />
-                {g.together({ n: group.rows.length })}
-              </span>
-            </th>
-            <td className="grid-subj" />
-            {group.totals.map((v, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
-              <td key={i} className={owners[i] ? "grid-owner" : undefined}>
-                {adjustment(v)}
-              </td>
-            ))}
-          </tr>
-        )}
-      </tbody>
-    </>
+      )}
+    </tbody>
   );
 }
 
-/** Room between the groups (and after the last), so each group's outline stands on its own; the subject's column
- * runs on through it. */
+/** Room after the last group, above the net adjustment; the subject's column runs on through it. */
 function Gap({ n }: { n: number }) {
   return (
     <tbody className="grid-gap" aria-hidden="true">
