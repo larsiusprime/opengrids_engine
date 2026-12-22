@@ -75,7 +75,9 @@
   --boards: #3a2818;
   --seam: rgba(25, 12, 3, 0.9);
   --shade: rgba(0, 0, 0, 0.4);
-  --inset: 16px;
+  /* the sheet's gap to the frame, all round: the brass bar's edge and its room beside the ✕, so the sheet's right
+     edge is the ✕'s */
+  --inset: 7px;
   /* Every scroll bar: Windows 2000's, the buttons' grey and bevel on a dotted track; its arrows in --btn-text. */
   --sb-face: #efefed;
   --sb-dot: #c8cacd;
@@ -10636,6 +10638,7 @@ table.grid .grid-adjusted td {
 }
 .modal-bar {
   margin: 0 var(--rim) var(--rim);
+  padding-right: calc(var(--inset) - 1px);
   border: 1px solid var(--plate-edge);
   border-radius: 2px;
 }

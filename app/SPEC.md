@@ -59,9 +59,10 @@ with photos, for the file.
   edge running on along the menu's top (`components/Buttons` `MoreMenu` for ⋯).
 - **D19 · Dialogs.** Every dialog is a `components/ModalWindow`, built like the main window: a thin light-oak frame,
   its brass title bar inset in the frame with as much oak above, beside and below it, and a square red ✕ at the bar's
-  right that does what its Cancel or Close does. Inside the frame, the page's dark boards; on them, inset, the white
-  sheet, with a dark oak edge and a soft shadow. Under the boards, a thick board of the light oak right across the
-  bottom, a dark seam along its top, holds the buttons, big, with the last one's right edge in line with the sheet's.
+  right that does what its Cancel or Close does. Inside the frame, the page's dark boards; on them the white sheet,
+  with a dark oak edge and a soft shadow, the same gap of boards on all four sides. Under the boards, a thick board of
+  the light oak right across the bottom, a dark seam along its top, holds the buttons, big. The ✕, the sheet and the
+  last button share one right edge.
   The window is never taller than the screen: the title bar and the buttons stay in view, and only the sheet scrolls,
   its scroll bar inside its edge. The title names what's open (*Comp rules*; while walking through Setup, *Comp rules ·
   6 of 7*), so the sheet needn't.
