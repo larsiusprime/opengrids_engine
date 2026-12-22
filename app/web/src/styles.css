@@ -9811,44 +9811,6 @@ table.grid .grid-adjusted td {
   flex-direction: column;
 }
 
-/* The Data wizard's Grid rows step (screens/GridRows.tsx). */
-.rows-group {
-  border: 1px solid var(--frame);
-  border-radius: var(--radius);
-  background: var(--panel);
-  padding: calc(0.5 * var(--sp)) calc(0.8 * var(--sp));
-  margin: calc(0.6 * var(--sp)) 0;
-  max-width: 48rem;
-}
-.rows-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: max(calc(0.6 * var(--sp)), min(0.6rem, var(--gap-min)));
-}
-.rows-count {
-  color: var(--muted);
-  margin-left: auto;
-  font-size: 0.9rem;
-}
-.rows-fields {
-  list-style: none;
-  padding: 0;
-  margin: calc(0.4 * var(--sp)) 0 0;
-}
-.rows-fields li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.1rem 0;
-  border-bottom: 1px solid var(--cell-line);
-}
-.rows-fields .field {
-  width: 17rem;
-  flex: none;
-}
-
 /* Several model groups: one section per group in the Data steps, and the group picker above the Grid tab. */
 .data-group + .data-group {
   margin-top: calc(1.2 * var(--sp));
@@ -10561,35 +10523,82 @@ table.grid .grid-adjusted td {
   border-color: #b9b9b9;
   cursor: default;
 }
-.rows-ruled li {
-  display: grid;
-  grid-template-columns: minmax(9rem, 1fr) 15rem 12rem 7rem;
-  gap: 0.6rem;
-  justify-content: stretch;
+/* The Grid rows step (screens/GridRows.tsx): each group a table in Comp rules' style under a tinted bar, the bar its
+   fold button, its name (a pencil to rename it) and how it shows its rows. Folded, only the bar. Every bar and table
+   one width. */
+.rows-group {
+  width: calc(43rem + 2px);
+  max-width: 100%;
+  margin: 0 auto var(--sp);
 }
-.rows-ruled .field.choice {
-  width: 100%;
-  min-width: 0;
-}
-/* biome-ignore lint/style/noDescendingSpecificity: the field rules' own boxes */
-.rows-ruled .choice-button {
-  width: 100%;
-  min-width: 0;
-}
-/* A fixed rate's box fills its column, and no more. */
-.rows-ruled .rules-num {
+.rows-bar {
   display: flex;
-  min-width: 0;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.6rem;
+  padding: 6px;
+  background: var(--head);
+  border: 1px solid var(--cell-line);
+  border-radius: 2px 2px 0 0;
 }
-/* biome-ignore lint/style/noDescendingSpecificity: the field rules' own boxes */
-.rows-ruled .rules-num .input {
+.rows-group.shut .rows-bar {
+  border-radius: 2px;
+}
+.rows-fold[aria-expanded="true"] .disclose-icon {
+  transform: rotate(90deg);
+}
+.rows-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-weight: 650;
+}
+.rows-pencil img {
+  width: 14px;
+  height: 14px;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the name box, wider than a box by default */
+.rows-name-edit .input {
+  width: 18rem;
+  max-width: 100%;
+}
+.rows-table {
+  --rules-line: var(--cell-line);
+  display: grid;
+  grid-template-columns: 12rem 13rem 10rem 8rem;
+}
+.rows-table > .rules-th {
+  border-top: 0;
+}
+.rows-table > .rules-th:first-child,
+.rows-table > .rules-row > .rules-cell:first-child {
+  border-left: 1px solid var(--rules-line);
+}
+.rows-empty {
+  margin: 0;
+  padding: 6px;
+  color: var(--muted);
+  border: 1px solid var(--cell-line);
+  border-top: 0;
+}
+/* A field's boxes fill their cells. */
+.rows-table .field.choice,
+.rows-table .rules-num,
+.rows-table .rules-num > div {
+  display: flex;
   width: 100%;
   min-width: 0;
 }
-.rows-fields-head {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--muted);
+/* biome-ignore lint/style/noDescendingSpecificity: the field rules' own boxes */
+.rows-table .choice-button {
+  width: 100%;
+  min-width: 0;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the field rules' own boxes */
+.rows-table .rules-num .input {
+  width: 100%;
+  min-width: 0;
 }
 
 /* ---------- Preparing a grid by hand (SPEC D21) ---------- */

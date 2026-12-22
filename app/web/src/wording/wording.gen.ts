@@ -337,9 +337,11 @@ export type Wording = {
       yours: string;
       reset: string;
       name: string;
+      rename: (a: { name: string | number }) => string;
+      fold: (a: { name: string | number }) => string;
+      unfold: (a: { name: string | number }) => string;
       each: string;
       total: string;
-      fields: (a: { n: number }) => string;
       moveTo: (a: { field: string | number }) => string;
       addGroup: string;
       newGroup: (a: { n: string | number }) => string;

@@ -305,6 +305,10 @@ them in Setup's **Grid rows** item, per model group; the app only suggests.
 - **A group** has a name, shows its fields **one row each** or as **one row, summed** (it opens to show each field,
   the largest adjustment first), and its fields. Each field has a **Move to** dropdown; **Add a group**; an empty
   group can be removed. Every change saves at once; **Back to the suggestion** undoes them all.
+- **On the page,** each group is a tinted bar over a table in Comp rules' style (Field, Group, Direction, Fixed
+  rate). The bar holds a chevron button that folds the table away (groups start folded, and stay as they are while
+  things change), the group's name with a pencil (✏️) that turns it into a box to type in (Enter keeps, Escape
+  doesn't), and the one-row-each switch.
 - **Kept in step with the model:** a field the model no longer has is dropped; a new one goes where the suggestion
   puts it. No field is ever left out of the grid.
 
