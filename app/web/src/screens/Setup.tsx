@@ -105,7 +105,7 @@ export function Setup({
                 </span>
                 {!locked && (
                   <Button
-                    className={now ? "button button-small button-primary" : "button button-small"}
+                    className={now ? "button button-primary" : "button"}
                     onPress={() => {
                       setWalking(status === "blank" || !ready);
                       go(k);

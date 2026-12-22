@@ -64,7 +64,8 @@ with photos, for the file.
   the light oak right across the bottom, a dark seam along its top, holds the buttons, big. The ✕, the sheet and the
   last button share one right edge.
   The window is never taller than the screen: the title bar and the buttons stay in view, and only the sheet scrolls,
-  its scroll bar inside its edge. The title names what's open (*Comp rules*; while walking through Setup, *Comp rules ·
+  its scroll bar inside its edge. A Setup item's dialog is always as tall as the screen allows, so it keeps its size
+  whatever opens or folds inside it. The title names what's open (*Comp rules*; while walking through Setup, *Comp rules ·
   6 of 7*), so the sheet needn't.
 - **D22 · Scroll bars.** Every scroll bar is Windows 2000's: raised bevelled arrows and thumb in the buttons' grey,
   on a dotted track.

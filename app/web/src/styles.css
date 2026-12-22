@@ -10001,7 +10001,7 @@ table.grid .grid-adjusted td {
 }
 .setup-row {
   display: grid;
-  grid-template-columns: 2.2rem 10rem minmax(0, 1fr) 7.5rem;
+  grid-template-columns: 2.2rem 10rem minmax(0, 1fr) 8.5rem;
   align-items: center;
   gap: calc(0.8 * var(--sp));
   padding: calc(0.6 * var(--sp)) calc(0.9 * var(--sp));
@@ -10063,10 +10063,17 @@ table.grid .grid-adjusted td {
   align-items: center;
   gap: calc(0.6 * var(--sp));
   margin-top: calc(0.8 * var(--sp));
+  /* Find a parcel in line with the items' buttons above it: the list's border and its rows' padding */
+  padding-right: calc(calc(0.9 * var(--sp)) + 1px);
 }
-/* An item's dialog: the step's own page and its Back and Next. */
+.setup-foot > .button-primary {
+  min-width: 8.5rem;
+}
+/* An item's dialog: the step's own page and its Back and Next, as tall as the screen allows, always, so it keeps
+   its size whatever opens or folds inside it. */
 .modal.setup-modal {
   width: min(100%, 56rem);
+  height: calc(100vh - 2 * var(--sp));
 }
 .modal-body > .setup-step {
   padding: 0;
@@ -10471,11 +10478,9 @@ table.grid .grid-adjusted td {
 .rules-wide .field.choice {
   width: calc(14rem - 13px);
 }
-/* As tall as the screen allows, always: folding a section away leaves the window as it was. */
 .modal.setup-modal-rules {
   width: max-content;
   max-width: 100%;
-  height: calc(100vh - 2 * var(--sp));
 }
 /* Sized by its tables, so not a size container (.wiz-body is one, for the map's sake). */
 .modal.setup-modal-rules .wiz-body {
