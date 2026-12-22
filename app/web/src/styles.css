@@ -10152,6 +10152,12 @@ table.grid .grid-adjusted td {
 .lists-buttons .button + .button {
   margin-left: 4px;
 }
+/* Add a protest list: under the lists, its right edge the ⋯ buttons' (the last cell's padding and line in). */
+.lists-add {
+  display: flex;
+  margin-top: calc(0.6 * var(--sp));
+  padding-right: calc(calc(0.35 * var(--sp)) + 1px);
+}
 .add-list {
   display: grid;
   gap: calc(0.6 * var(--sp));

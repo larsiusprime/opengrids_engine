@@ -13,6 +13,7 @@ import {
   useRenameList,
   useRestoreList,
 } from "../api/lists";
+import { AddButton } from "../components/AddButton";
 import { MoreMenu } from "../components/Buttons";
 import { Choice, Field } from "../components/Form";
 import { ModalWindow } from "../components/ModalWindow";
@@ -39,9 +40,7 @@ export function ProjectHome({ projectId, summary }: { projectId: string; summary
   const [adding, setAdding] = useState(false);
   if (!lists.data) return <Waiting doing={t.project.opening} />;
   const add = (
-    <Button className="button button-primary" onPress={() => setAdding(true)}>
-      {l.add}
-    </Button>
+    <AddButton onPress={() => setAdding(true)}>{l.add}</AddButton>
   );
   return (
     <>
@@ -173,7 +172,6 @@ function ListsPage({
             />
           </>
         )}
-        {add}
       </header>
       <table className="tbl lists-table">
         <thead>
@@ -192,6 +190,7 @@ function ListsPage({
           ))}
         </tbody>
       </table>
+      <div className="lists-add">{add}</div>
       <p className="data-note">{l.about}</p>
     </section>
   );

@@ -71,7 +71,7 @@ with photos, for the file.
   on a dotted track.
 - **D23 · Add on the right.** Every **+ Add …** button sits at the right, under what it adds to, its right edge in
   line with the red − buttons that take things away again (Comp rules' **Add a rule…** with the rules' −, Grid
-  rows' **Add a group** with an empty group's −).
+  rows' **Add a group** with an empty group's −, **Add a protest list…** under the lists with their ⋯).
 - **D18 · No extra icons.** Words only, on buttons and in menus, unless an icon is asked for. An icon stands alone
   only where there's no room for words (⌂, ⚙, ⋯).
 - **D20 · Labels, not paragraphs.** Short, plain labels and headers. Anything longer goes in a tooltip on hover
