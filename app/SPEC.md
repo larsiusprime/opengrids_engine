@@ -122,11 +122,12 @@ with photos, for the file.
 Agreed one small feature at a time (D14). Mockups of each are kept with the pull request that builds it.
 
 **Items:** 1 Model · 2 Parcels · 3 Sales · 4 Time adjustment · 5 Grid rows (G4, §6) · 6 Photos (optional). Each row
-of the checklist has its mark (✓ done, ! to look at, its number if not yet), its name, what it holds in a line, and a
-button: **Set up ›** (the next to do, in blue), **Change…**, or **Look…** for what comes from the project. Setting
-a project up (**Set up ›**, or anything before it's ready), each item's dialog has Back and **Next: …** to the next
-item; the last says **Done**. Changing one item of a project that's set up (**Change…**, **Look…**), its dialog has
-one button, **Close**. With an OAK box project, Parcels, Sales and
+of the checklist has, from the left, a button, its mark (✓ done, ! to look at, its number if not yet), its name and
+what it holds in a line. Setting a project up (**Set up ›**, the next to do, in blue; or anything before it's ready),
+each item opens in a dialog with Back and **Next: …** to the next item; the last says **Done**. On a project that's
+set up, the button is **› Change**, or **› Look** for what comes from the project: it unfolds the item in place,
+under its row, its chevron turning; one item is open at a time, and pressing it again folds it. Unfolded, an item has
+only its own buttons (Back to the defaults), no Close. With an OAK box project, Parcels, Sales and
 Time adjustment fill themselves: the user reads each and presses Next. (Until 2026-12 this was a wizard with an
 Overview and a Review page; the checklist replaced both.)
 

@@ -10001,7 +10001,7 @@ table.grid .grid-adjusted td {
 }
 .setup-row {
   display: grid;
-  grid-template-columns: 2.2rem 10rem minmax(0, 1fr) 8.5rem;
+  grid-template-columns: 8.5rem 2.2rem 10rem minmax(0, 1fr);
   align-items: center;
   gap: calc(0.8 * var(--sp));
   padding: calc(0.6 * var(--sp)) calc(0.9 * var(--sp));
@@ -10068,6 +10068,30 @@ table.grid .grid-adjusted td {
 }
 .setup-foot > .button-primary {
   min-width: 8.5rem;
+}
+/* An item unfolded in place (a project that's set up): Change or Look at the row's left, a chevron that turns when
+   it's open; under the row, the item's own page on the full width, set off by a line, with its own buttons if any. */
+.setup-fold {
+  justify-content: flex-start;
+}
+.setup-fold[aria-expanded="true"] .disclose-icon {
+  transform: rotate(90deg);
+}
+.setup-row.open {
+  background: var(--select);
+}
+.setup-panel {
+  grid-column: 1 / -1;
+  margin: calc(0.2 * var(--sp)) 0 calc(0.1 * var(--sp));
+  background: var(--paper);
+  border: 1px solid var(--cell-line);
+  border-radius: 2px;
+}
+.setup-panel .wiz-q {
+  display: none;
+}
+.setup-panel .wiz-foot {
+  border-top: 1px solid var(--cell-line);
 }
 /* An item's dialog: the step's own page and its Back and Next, as tall as the screen allows, always, so it keeps
    its size whatever opens or folds inside it. */

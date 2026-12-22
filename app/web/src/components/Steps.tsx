@@ -109,6 +109,8 @@ export function StepFoot({
   /** A button of the page's own at the left (Back to the defaults). */
   left?: ReactNode;
 }) {
+  // Nothing to put in it (an item unfolded in Setup's list, with no buttons of its own): no bar at all.
+  if (!left && !note && !back && !next && !extra.length) return null;
   return (
     <div className="wiz-foot">
       {left}

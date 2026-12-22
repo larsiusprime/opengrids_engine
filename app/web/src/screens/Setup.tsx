@@ -1,6 +1,8 @@
 /** A project's setup (SPEC §5, D14): a checklist of what the grids use, the model, the parcels, the sales, the time
- * adjustment, how a grid groups its rows and photos, each opened in a dialog one at a time. The model comes first;
- * the rest open once it's in. With everything in, the same page is the project's settings. */
+ * adjustment, how a grid groups its rows and photos. Until it's set up, each opens in a dialog, one after another;
+ * the model comes first and the rest open once it's in. With everything in, the same page is the project's settings:
+ * an item's Change or Look unfolds it in place, one at a time. */
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button, Radio, RadioGroup } from "react-aria-components";
 import {
@@ -81,6 +83,8 @@ export function Setup({
   // Set up ›, or a project not yet ready: Back and Next through the items. Change… or Look… on a project that's set
   // up: just that item, and Close.
   const [walking, setWalking] = useState(false);
+  // Set up, and not walking through: an item unfolds in the list, not in a dialog.
+  const inline = ready && !(walking && step !== null);
   return (
     <div className="setup">
       <section className="panel setup-sheet" aria-labelledby="setup-title">
@@ -91,11 +95,44 @@ export function Setup({
             const status = statusOf(k, summary);
             const locked = k !== "model" && !has;
             const now = k === next && !locked;
+            const fold = inline && status !== "blank";
+            const open = fold && step === k;
             return (
               <li
                 key={k}
-                className={["setup-row", status, now ? "now" : "", locked ? "locked" : ""].join(" ")}
+                className={[
+                  "setup-row",
+                  status,
+                  now ? "now" : "",
+                  locked ? "locked" : "",
+                  open ? "open" : "",
+                ].join(" ")}
               >
+                {locked ? (
+                  <span />
+                ) : fold ? (
+                  <Button
+                    className="button setup-fold"
+                    aria-expanded={open}
+                    onPress={() => {
+                      setWalking(false);
+                      go(open ? null : k);
+                    }}
+                  >
+                    <ChevronRight aria-hidden="true" size="1em" className="disclose-icon" />
+                    {k === "sales" || k === "time" ? u.look : u.change}
+                  </Button>
+                ) : (
+                  <Button
+                    className={now ? "button button-primary" : "button"}
+                    onPress={() => {
+                      setWalking(true);
+                      go(k);
+                    }}
+                  >
+                    {status === "blank" ? u.setUp : k === "sales" || k === "time" ? u.look : u.change}
+                  </Button>
+                )}
                 <span className="setup-dot" aria-hidden="true">
                   {status === "done" ? "✓" : status === "attention" ? "!" : i + 1}
                 </span>
@@ -103,16 +140,10 @@ export function Setup({
                 <span className="setup-value">
                   {locked ? u.locked : <ItemValue projectId={projectId} summary={summary} k={k} />}
                 </span>
-                {!locked && (
-                  <Button
-                    className={now ? "button button-primary" : "button"}
-                    onPress={() => {
-                      setWalking(status === "blank" || !ready);
-                      go(k);
-                    }}
-                  >
-                    {status === "blank" ? u.setUp : k === "sales" || k === "time" ? u.look : u.change}
-                  </Button>
+                {open && (
+                  <div className="setup-panel">
+                    <Item projectId={projectId} summary={summary} step={k} go={go} walking={false} inline />
+                  </div>
                 )}
               </li>
             );
@@ -145,8 +176,11 @@ export function Setup({
               ? `${d.step[step]} · ${u.of({ n: ORDER.indexOf(step) + 1, all: ORDER.length })}`
               : d.step[step]
         }
-        isOpen={step !== null}
-        onClose={() => go(null)}
+        isOpen={step !== null && !inline}
+        onClose={() => {
+          setWalking(false);
+          go(null);
+        }}
         className={step ? `setup-modal setup-modal-${step}` : "setup-modal"}
         dismissable={false}
       >
@@ -160,37 +194,41 @@ export function Setup({
   );
 }
 
-/** One item's dialog. Walking through: Back goes to the item before; Next to the one after, Done (the last) back to
- * the list. Otherwise (Change… on a project that's set up) one Close. Before the model is in, only the model's item
- * opens. */
+/** One item's page. In a dialog, walking through: Back goes to the item before; Next to the one after, Done (the
+ * last) back to the list. Unfolded in the list (`inline`), neither: only the page's own buttons. Before the model is
+ * in, only the model's item opens. */
 function Item({
   projectId,
   summary,
   step,
   go,
   walking,
+  inline = false,
 }: {
   projectId: string;
   summary: DataSummary;
   step: Key;
   go: (k: Key | null) => void;
   walking: boolean;
+  inline?: boolean;
 }) {
   const has = summary.groups.length > 0;
   const at = ORDER.indexOf(step);
   const prev = ORDER[at - 1];
   const after = ORDER[at + 1];
   const close = () => go(null);
-  const nav: Nav = !walking
-    ? { back: close, backLabel: u.close, next: null, go: close }
-    : {
-        back: prev && has ? () => go(prev) : () => go(null),
-        backLabel: prev && has ? undefined : u.close,
-        next: after
-          ? { label: d.next({ step: d.step[after] }), onPress: () => go(after) }
-          : { label: u.done, onPress: () => go(null) },
-        go,
-      };
+  const nav: Nav = inline
+    ? { back: null, next: null, go }
+    : !walking
+      ? { back: close, backLabel: u.close, next: null, go: close }
+      : {
+          back: prev && has ? () => go(prev) : () => go(null),
+          backLabel: prev && has ? undefined : u.close,
+          next: after
+            ? { label: d.next({ step: d.step[after] }), onPress: () => go(after) }
+            : { label: u.done, onPress: () => go(null) },
+          go,
+        };
   if (step !== "model" && !has) return <ModelStep projectId={projectId} summary={summary} nav={nav} />;
   return {
     model: <ModelStep projectId={projectId} summary={summary} nav={nav} />,
@@ -204,7 +242,8 @@ function Item({
 }
 
 type Nav = {
-  back: () => void;
+  /** None when the item's unfolded in the list. */
+  back: (() => void) | null;
   /** Back's words, if not Back: Close, on the first. */
   backLabel?: string | undefined;
   next: { label: string; onPress: () => void } | null;
