@@ -10390,6 +10390,8 @@ table.grid .grid-adjusted td {
   display: grid;
   justify-items: start;
   width: max-content;
+  /* a table's width even with both folded away, so the window keeps its size */
+  min-width: calc(var(--rules-gut-l) + 40rem + var(--rules-gut-r));
   max-width: 100%;
   margin: 0 auto;
 }
@@ -10469,9 +10471,11 @@ table.grid .grid-adjusted td {
 .rules-wide .field.choice {
   width: calc(14rem - 13px);
 }
+/* As tall as the screen allows, always: folding a section away leaves the window as it was. */
 .modal.setup-modal-rules {
   width: max-content;
   max-width: 100%;
+  height: calc(100vh - 2 * var(--sp));
 }
 /* Sized by its tables, so not a size container (.wiz-body is one, for the map's sake). */
 .modal.setup-modal-rules .wiz-body {
