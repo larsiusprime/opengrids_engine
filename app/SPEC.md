@@ -69,6 +69,9 @@ with photos, for the file.
   6 of 7*), so the sheet needn't.
 - **D22 · Scroll bars.** Every scroll bar is Windows 2000's: raised bevelled arrows and thumb in the buttons' grey,
   on a dotted track.
+- **D23 · Add on the right.** Every **+ Add …** button sits at the right, under what it adds to, its right edge in
+  line with the red − buttons that take things away again (Comp rules' **Add a rule…** with the rules' −, Grid
+  rows' **Add a group** with an empty group's −).
 - **D18 · No extra icons.** Words only, on buttons and in menus, unless an icon is asked for. An icon stands alone
   only where there's no room for words (⌂, ⚙, ⋯).
 - **D20 · Labels, not paragraphs.** Short, plain labels and headers. Anything longer goes in a tooltip on hover
@@ -282,7 +285,7 @@ The defender changes which comps a grid shows, never the rules.
   chevron button that folds it away, as Grid rows' groups (one `FoldBar`); lined up and centred:
   - **Match criteria:** *Field · Start · Widen to*. *Same area* (a spatial level, or off) and *Distance*, *Living
     area*, *Year built*, each with where it starts and how far it may **widen to** (a limit, never passed; widening
-    to the start holds it). **Add a rule…** under the table, on any field in both the sales and the parcels: within
+    to the start holds it). **Add a rule…** under the table at the right (D23), on any field in both the sales and the parcels: within
     a percent, within so much, or the same. A rule's ↑ ↓ are in a column of their own at the table's left edge, its red − in one at the right; both
     columns are inside the table's box, each button square.
   - **Order matters:** short of sales, the bottom rule widens step by step all the way to its limit (an area

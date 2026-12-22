@@ -500,20 +500,15 @@ a.row-title:hover {
   flex: none;
 }
 
-/* Add something (components/AddButton.tsx): on its own line, as wide as its words. */
+/* Add something (components/AddButton.tsx): on its own line, as wide as its words, at the right, where what it
+   adds is taken away again: its right edge is the − buttons' (lined up with them where there are any). A row of
+   buttons after a list (Add, and another way to add) is .add-row, at the right edge too. */
 .add-button {
-  justify-self: start;
-  align-self: start;
-}
-
-/* After the list it adds to: at the list's right edge, outside any frame (AddButton end). A row of buttons after a
-   list (Add, and another way to add) is .add-row, at the right edge too. */
-.add-button.add-end {
   display: flex;
   width: fit-content;
   margin-left: auto;
   justify-self: end;
-  align-self: end;
+  align-self: start;
 }
 .add-row {
   display: flex;
@@ -634,7 +629,7 @@ a.row-title:hover {
   border-radius: 0 0 2px 2px;
 }
 /* Adding to the file (an ID, a field) is inside it, below its rows, at its right edge. */
-.entry-body > .add-button.add-end {
+.entry-body > .add-button {
   margin-top: 0;
 }
 /* A list of entries (More files, Shapefiles): one width, the widest entry's, and its Add button at that right edge. */
@@ -10427,7 +10422,7 @@ table.grid .grid-adjusted td {
   background: var(--zebra);
 }
 /* A rule's ↑ ↓ and its −: cells of their own at the table's two edges, tinted in the header row; none beside Add a
-   rule. */
+   */
 .rules-gut {
   display: flex;
   align-items: center;
@@ -10444,15 +10439,13 @@ table.grid .grid-adjusted td {
 .rules-table > .rules-gut {
   background: var(--head);
 }
-.rules-table > .rules-gut:has(+ .rules-float),
-.rules-float + .rules-gut {
-  background: none;
-  border: 0;
-}
+
+/* Add a rule: under the table, its right edge the −'s (the − column's line and padding in from the table's). */
 .rules-float {
-  grid-column: 2 / 5;
+  grid-column: 1 / -1;
   display: flex;
-  padding: 6px 0 0;
+  justify-content: flex-end;
+  padding: 6px 7px 0 0;
 }
 .rules-cell .field.choice {
   width: 100%;
@@ -10593,11 +10586,11 @@ table.grid .grid-adjusted td {
 .rows-table > .rules-row > .rules-cell:first-child {
   border-left: 1px solid var(--rules-line);
 }
-/* Add a group: under the groups, on their left edge. */
+/* Add a group: under the groups, its right edge an empty group's −'s (the bar's line and padding in). */
 /* biome-ignore lint/style/noDescendingSpecificity: only Grid rows' Add a group */
 .rows-setup > .add-button {
   display: flex;
-  margin-left: max(0px, calc((100% - 43rem - 2px) / 2));
+  margin-right: max(7px, calc((100% - 43rem - 2px) / 2 + 7px));
 }
 .rows-empty {
   margin: 0;

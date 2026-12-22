@@ -347,7 +347,6 @@ function Form({
                 </div>
               );
             })}
-            <Gutter side="left" />
             <div className="rules-float">
               {adding ? (
                 <NewRule
@@ -363,7 +362,6 @@ function Form({
                 <AddButton onPress={() => setAdding(true)}>{r.addRule}</AddButton>
               )}
             </div>
-            <Gutter side="right" />
           </>
         )}
       </div>
