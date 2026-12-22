@@ -79,7 +79,7 @@ export function FindParcel({
                   ? g.matchesSome({ total: list.total, q: q.trim(), n: list.matches.length })
                   : g.matches({ total: list.total, q: q.trim() })}
               </p>
-              <table className="tbl grid-matches">
+              <table className="tbl house grid-matches">
                 <thead>
                   <tr>
                     <th>{g.address}</th>

@@ -113,7 +113,14 @@ function FindPage({
               {f.clear}
             </Button>
           </div>
-          <table className="tbl find-recent-table">
+          <table className="tbl house find-recent-table">
+            <thead>
+              <tr>
+                <th>{t.grid.address}</th>
+                <th>{t.grid.neighborhood}</th>
+                <th className="num">{t.grid.value}</th>
+              </tr>
+            </thead>
             <tbody>
               {recent.map((r) => (
                 <tr key={`${r.group}/${r.key}`}>
@@ -171,7 +178,7 @@ function ListsPage({
           </>
         )}
       </header>
-      <table className="tbl lists-table">
+      <table className="tbl house lists-table">
         <thead>
           <tr>
             <th>{l.list}</th>

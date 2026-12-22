@@ -10300,26 +10300,26 @@ table.grid .grid-adjusted td {
 .lists-table td:first-child {
   width: 55%;
 }
-/* The lists in Comp rules' and Grid rows' table style: a tinted header row in bold, every cell padded 6px on every
-   side and ruled all round. */
-.tbl.lists-table {
+/* The house table style (Comp rules', Grid rows', the protest lists', recent parcels'): a tinted header row in bold,
+   every cell padded 6px on every side and ruled all round, numbers at the right. */
+.tbl.house {
   font-size: inherit;
   border-collapse: collapse;
 }
-/* biome-ignore lint/style/noDescendingSpecificity: the lists' own cells */
-.tbl.lists-table :is(th, td) {
+/* biome-ignore lint/style/noDescendingSpecificity: the house tables' own cells */
+.tbl.house :is(th, td) {
   padding: 6px;
   border: 1px solid var(--cell-line);
 }
-/* biome-ignore lint/style/noDescendingSpecificity: the lists' own header */
-.tbl.lists-table th {
+/* biome-ignore lint/style/noDescendingSpecificity: the house tables' own header */
+.tbl.house th {
   min-height: 2rem;
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--text);
   background: var(--head);
 }
-.tbl.lists-table td.num {
+.tbl.house td.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
