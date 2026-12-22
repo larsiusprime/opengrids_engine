@@ -10554,9 +10554,13 @@ table.grid .grid-adjusted td {
   min-width: 0;
   font-weight: 650;
 }
+/* The pencil points down to the left, the way a hand holds one to write, drawn round with a dark line. */
 .rows-pencil img {
   width: 14px;
   height: 14px;
+  transform: scaleX(-1);
+  filter: drop-shadow(1px 0 0 var(--btn-text)) drop-shadow(-1px 0 0 var(--btn-text))
+    drop-shadow(0 1px 0 var(--btn-text)) drop-shadow(0 -1px 0 var(--btn-text));
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the name box, wider than a box by default */
 .rows-name-edit .input {
