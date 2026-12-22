@@ -397,6 +397,8 @@ export type Wording = {
     subject: string;
     comp: (a: { n: string | number }) => string;
     noPhoto: string;
+    photoOf: (a: { name: string | number }) => string;
+    adjustment: string;
     distance: string;
     miles: (a: { miles: string | number }) => string;
     sold: string;

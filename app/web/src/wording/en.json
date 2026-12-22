@@ -401,6 +401,8 @@
     "subject": "Subject",
     "comp": "Comp {n}",
     "noPhoto": "No photo",
+    "photoOf": "Show the photo of {name} bigger",
+    "adjustment": "Adjustment",
     "distance": "Distance",
     "miles": "{miles} mi",
     "sold": "Sold",

@@ -254,12 +254,15 @@ neighborhood and model value; the first 8 are listed and the page says how many 
 ### G3. The grid
 - **Its title:** the subject's address, parcel ID and neighborhood (*101 Drake Ct #1018 · neighborhood 1001*); the
   **Any parcel** box and **Rows…** (Setup's Grid rows, G4).
-- **Columns:** the subject, then the engine's comps (4 by default), newest sale first. Each with its photo (or a plain
-  "No photo" frame, D11), address and parcel ID.
+- **Columns:** the subject, then the engine's comps (4 by default), newest sale first, all one width (the names'
+  column as wide as it needs). Each with its photo filling the column (or a plain "No photo" frame, D11; a click shows
+  the photo bigger, in a dialog), address and parcel ID. The subject's column has a solid black outline from its
+  photo to the adjusted price, and is otherwise styled like the comps'.
 - **Rows:** distance; sale date; sale price; then, when the project's prices are adjusted for time, the time
   adjustment and the time-adjusted price (when they aren't, a line under the grid says so). Then each group of fields
-  (G4): a field row shows the subject's value, and each comp's value with its dollar adjustment. Then the net
-  adjustment and the adjusted price.
+  (G4): a field shows the subject's value and each comp's on one line, and the comps' dollar adjustments on an
+  **Adjustment** line under it; the two lines share one stripe, so they read as one. Then the net adjustment and the
+  adjusted price.
 - **Under it:** the comps' adjusted range (lowest to highest) beside the subject's model value. The app doesn't pick
   one value from them.
 - **On hover (D20):** the neighborhood in the title says how the comps were found (how many sales passed the rules,

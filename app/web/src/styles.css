@@ -53,6 +53,7 @@
   --primary-edge: #1f4b8e;
   --focus: #1f6fe0;
   --link: #1d5bb8;
+  --subj-line: #000; /* the outline round the comp grid's subject column */
 
   --well: #e3e3e3;
   --well-edge: #a3a6aa;
@@ -861,11 +862,6 @@ a.row-title:hover {
   .disclose-icon {
     transition: none;
   }
-}
-/* A sortable column that isn't sorted by yet: a faint ↕ says it can be. */
-.sort-hint {
-  color: var(--muted);
-  opacity: 0.55;
 }
 /* A link that leaves the app (components/ExternalLink.tsx): its ↗. */
 .link-out-icon {
@@ -3383,38 +3379,6 @@ ul.mg-checks {
   flex: none;
   opacity: 0.45;
 }
-/* "4 values ˅": a small button (.button.button-small), a little apart from what it follows. */
-.vals-button {
-  margin-left: calc(0.4 * var(--sp));
-}
-/* The popover is never taller than the room it has (react-aria sets its max-height): the list scrolls inside. */
-.vals-popover {
-  display: flex;
-  flex-direction: column;
-  width: 24rem;
-  max-width: 92vw;
-}
-.vals-body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: max(calc(0.4 * var(--sp)), min(0.4rem, var(--gap-min)));
-  min-height: 0;
-  padding: calc(0.6 * var(--sp)) calc(0.7 * var(--sp));
-  overflow: hidden;
-  outline: none;
-}
-.vals-body > * {
-  flex: none;
-}
-.vals-title {
-  margin: 0;
-  font-size: 0.95rem;
-}
-.vals-file {
-  color: var(--muted);
-  font-weight: 400;
-}
 .vals-sub {
   margin: 0;
   color: var(--muted);
@@ -3422,70 +3386,6 @@ ul.mg-checks {
 }
 .vals-search-input {
   width: 100%;
-}
-/* The list is the one part that shrinks. */
-.vals-body > .vals-scroll {
-  flex: 1 1 auto;
-  min-height: 4rem;
-  max-height: 20rem;
-  overflow-y: auto;
-  border-top: 1px solid var(--rule);
-}
-.vals-sort {
-  display: inline-flex;
-  gap: max(calc(0.2 * var(--sp)), min(0.2rem, var(--gap-min)));
-  align-items: center;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  background: none;
-  border: 0;
-}
-.vals-sort:hover {
-  color: var(--text);
-  text-decoration: underline;
-}
-.vals-n .vals-sort {
-  justify-content: flex-end;
-  width: 100%;
-}
-.vals-tbl {
-  width: 100%;
-  font-size: 0.85rem;
-}
-.vals-th {
-  position: sticky;
-  top: 0;
-  padding: calc(0.15 * var(--sp)) calc(0.3 * var(--sp));
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-align: left;
-  background: var(--panel);
-}
-.vals-td {
-  padding: calc(0.1 * var(--sp)) calc(0.3 * var(--sp));
-  border-bottom: 1px solid var(--cell-line);
-}
-.vals-v {
-  overflow-wrap: anywhere;
-}
-.vals-n {
-  position: relative;
-  isolation: isolate;
-  width: 6rem;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.vals-bar {
-  position: absolute;
-  top: 0.25rem;
-  bottom: 0.25rem;
-  left: 0;
-  z-index: -1;
-  background: var(--select);
-  border-radius: 2px;
 }
 
 /* Your own fields (Land use & building type): one table, the add row last. */
@@ -4928,48 +4828,6 @@ tr.vt-level > td:first-child {
   border: 1px dashed var(--rule);
   border-radius: var(--radius);
 }
-.dt-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-}
-/* Fixed: columns take their set widths, or share what's left equally, whatever is in them; so tables with the
-   same columns line up. */
-table.dt {
-  table-layout: fixed;
-}
-table.tbl.dt > * > tr > :is(th, td) {
-  border: 1px solid var(--rule);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dt-th {
-  position: relative;
-}
-.dt-sort {
-  width: 100%;
-}
-.cs-n .dt-sort {
-  justify-content: flex-end;
-}
-.dt-arrow {
-  font-size: 0.65rem;
-  color: var(--muted);
-  min-width: 0.6rem;
-}
-.dt-grip {
-  position: absolute;
-  top: 0;
-  right: -3px;
-  width: 7px;
-  height: 100%;
-  cursor: col-resize;
-  z-index: 1;
-  touch-action: none;
-}
-.dt-grip:hover {
-  background: rgba(26, 86, 184, 0.25);
-}
 .tbl tbody tr.md-roll :where(td) {
   background: var(--info-tint);
 }
@@ -6024,12 +5882,6 @@ under what it's about; a file appended as rows {
 }
 .field-tools > .button.button-small {
   margin-left: 0;
-}
-/* "13,053 values ▾": one width on every row, its words to the right, so the counts line up. */
-.field-tools > .button.vals-button {
-  display: inline-flex;
-  justify-content: flex-end;
-  width: 8.5rem;
 }
 .as-cap .field-tools > :first-child {
   flex: 0 1 11rem;
@@ -7825,9 +7677,6 @@ div.map-wait-ask small {
   min-width: 0;
 }
 .wiz-samples > .field-tools,
-.wiz-samples > .vals-button {
-  max-width: 100%;
-}
 /* First in its cell, the values button needs no gap before it (the gap pushed it past the row). */
 .wiz-samples > .button-small:first-child {
   margin-left: 0;
@@ -8454,9 +8303,6 @@ section.wiz-section:has(> .cf-tbl),
   width: max-content;
   max-width: 100%;
 }
-.wiz-loc > .vals-button {
-  margin-left: auto;
-}
 .wiz-loc > .show-on-map {
   min-width: 8.5rem;
   justify-content: center;
@@ -8795,16 +8641,9 @@ tr.rv-picked > td {
   }
 }
 
-/* A values button's count alone, and a Map button's icon alone, where there's no room for their words. */
-.vals-button .vals-short {
-  display: none;
-}
 .as-cap.cap-narrow .vals-button .vals-long,
 .as-cap.cap-narrow .show-on-map .som-label {
   display: none;
-}
-.as-cap.cap-narrow .vals-button .vals-short {
-  display: inline;
 }
 .as-cap.cap-narrow .wiz-samples > .button.vals-button,
 .as-cap.cap-narrow .wiz-samples > .show-on-map {
@@ -9679,10 +9518,20 @@ th.vt-map {
 .grid-scroll {
   overflow-x: auto;
 }
+/* The names' column as wide as the longest, the subject and comps sharing the rest equally (fixed layout). */
 table.grid {
   border-collapse: collapse;
   width: 100%;
   font-size: 0.9rem;
+  table-layout: fixed;
+}
+.grid-label-col {
+  width: 17em;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid th[scope="row"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid th {
@@ -9712,8 +9561,43 @@ table.grid tfoot th {
 table.grid td {
   text-align: right;
 }
+/* The grid's own stripes: a field and its adjustment line share one (GroupRows), so they read as one. */
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr > td {
+  background: var(--paper);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr.grid-band > td {
+  background: var(--zebra);
+}
+table.grid tr > td.grid-owner {
+  background: var(--warn-tint);
+}
+/* The subject: a solid outline down its whole column, photo to adjusted price. */
 table.grid .grid-subj {
-  background: #eef3fa;
+  border-left: 2px solid var(--subj-line);
+  border-right: 2px solid var(--subj-line);
+}
+table.grid .grid-photos .grid-subj {
+  border-top: 2px solid var(--subj-line);
+}
+table.grid tfoot tr:last-child .grid-subj {
+  border-bottom: 2px solid var(--subj-line);
+}
+/* A field's adjustment line: under its values, its name indented and small; no line between the two. */
+table.grid tr.grid-field > :is(th, td) {
+  border-bottom: 0;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr.grid-adj > th {
+  padding-left: 1.4rem;
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr.grid-inner.grid-adj > th {
+  padding-left: 2.6rem;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-photos td {
@@ -9729,22 +9613,49 @@ table.grid .grid-who th {
   line-height: 1.3;
   border-bottom: 0;
 }
+/* A photo fills its column (up to a size), and opens bigger on a click. */
+.grid-photo {
+  all: unset;
+  display: block;
+  cursor: zoom-in;
+}
+.grid-photo[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 .grid-photos img,
 .grid-nophoto {
-  display: inline-block;
-  width: 9.5rem;
-  height: 6.6rem;
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
   object-fit: cover;
   border-radius: 4px;
 }
 .grid-nophoto {
+  box-sizing: border-box;
   border: 1px dashed var(--frame);
   color: var(--muted);
-  line-height: 6.6rem;
+  display: grid;
+  place-items: center;
   font-size: 0.85rem;
 }
+.photo-modal {
+  width: min(100%, 70rem);
+}
+.photo-big {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.photo-big img {
+  max-width: 100%;
+  max-height: calc(100vh - 14rem);
+  object-fit: contain;
+}
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
-table.grid .grid-sec th {
+table.grid .grid-sec > :is(th, td) {
   padding-top: calc(0.7 * var(--sp));
   border-bottom: 2px solid var(--frame);
   font-size: 0.95rem;

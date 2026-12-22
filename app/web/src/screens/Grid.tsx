@@ -14,6 +14,7 @@ import {
 } from "react-aria-components";
 import { type Grid, type GridGroup, type GridRow, useFind, useFindNow, useGrid } from "../api/grids";
 import { MoreMenu, SmallButton } from "../components/Buttons";
+import { ModalWindow } from "../components/ModalWindow";
 import { TipOn } from "../components/Tip";
 import { Waiting } from "../components/Waiting";
 import { fieldValue, money, num, signedWhole } from "../lib/format";
@@ -296,20 +297,28 @@ function GridTable({
 }) {
   const comps = grid.comps;
   const e = t.defend;
+  // The lines above the groups, striped in turn (a field and its adjustment share a stripe: GroupRows).
+  const tops = [g.distance, g.sold, g.salePrice, ...(grid.time_adjusted ? [g.timeAdj, g.timePrice] : [])];
+  const band = (label: string) => (tops.indexOf(label) % 2 === 1 ? "grid-band" : undefined);
   const menu = (i: number): (readonly [Action, string])[] => [
     ["swap", e.swap],
     ...(i > 0 ? [["left", e.left] as const] : []),
     ...(i < comps.length - 1 ? [["right", e.right] as const] : []),
     ["remove", e.remove],
   ];
-  const photo = (key: string, has: boolean) =>
+  const [big, setBig] = useState<{ key: string; name: string } | null>(null);
+  const src = (key: string) => `/api/projects/${projectId}/photos/${encodeURIComponent(key)}`;
+  const photo = (key: string, has: boolean, name: string) =>
     has ? (
-      <img src={`/api/projects/${projectId}/photos/${encodeURIComponent(key)}`} alt="" />
+      <Button className="grid-photo" aria-label={g.photoOf({ name })} onPress={() => setBig({ key, name })}>
+        <img src={src(key)} alt="" />
+      </Button>
     ) : (
       <span className="grid-nophoto">{g.noPhoto}</span>
     );
+  const subjName = grid.subject.address ?? g.id({ key: grid.subject.key });
   const line = (label: string, cells: React.ReactNode[], className?: string) => (
-    <tr className={className}>
+    <tr className={[className, band(label)].filter(Boolean).join(" ") || undefined}>
       <th scope="row">{label}</th>
       <td className="grid-subj" />
       {cells.map((c, i) => (
@@ -323,13 +332,17 @@ function GridTable({
   return (
     <div className="grid-scroll">
       <table className="grid">
+        <colgroup>
+          <col className="grid-label-col" />
+          <col span={comps.length + 1} />
+        </colgroup>
         <thead>
           <tr className="grid-photos">
             <td />
-            <td className="grid-subj">{photo(grid.subject.key, grid.subject.photo)}</td>
+            <td className="grid-subj">{photo(grid.subject.key, grid.subject.photo, subjName)}</td>
             {comps.map((c) => (
               <td key={c.key} className={c.by === "owner" ? "grid-owner" : undefined}>
-                {photo(c.key, c.photo)}
+                {photo(c.key, c.photo, c.address ?? g.id({ key: c.key }))}
               </td>
             ))}
           </tr>
@@ -420,6 +433,19 @@ function GridTable({
           )}
         </tfoot>
       </table>
+      {big && (
+        <ModalWindow title={big.name} onClose={() => setBig(null)} className="photo-modal">
+          <div className="photo-big">
+            <img src={src(big.key)} alt="" />
+          </div>
+          <div className="form-actions">
+            <span className="wiz-grow" />
+            <Button className="button button-primary" onPress={() => setBig(null)}>
+              {t.buttons.close}
+            </Button>
+          </div>
+        </ModalWindow>
+      )}
     </div>
   );
 }
@@ -432,24 +458,48 @@ function rateTip(row: GridRow): string {
     : t.defend.rate({ rate: money(row.rate, CURRENCY), source });
 }
 
-function FieldRow({ row, className, owners }: { row: GridRow; className?: string; owners: boolean[] }) {
+/** A field: its values on one line, the comps' adjustments for it on the line under, both on the same stripe. */
+function FieldRow({
+  row,
+  className,
+  owners,
+  band,
+}: {
+  row: GridRow;
+  className?: string;
+  owners: boolean[];
+  band: boolean;
+}) {
+  const cls = (extra: string) => [className, extra, band ? "grid-band" : ""].filter(Boolean).join(" ");
   return (
-    <tr className={className}>
-      <th scope="row">
-        <TipOn text={rateTip(row)}>
-          <span className={row.source === "model" ? undefined : "grid-ruled"}>
-            {say.fields.names(row.field)}
-          </span>
-        </TipOn>
-      </th>
-      <td className="grid-subj">{fieldValue(row.subject)}</td>
-      {row.values.map((v, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
-        <td key={i} className={owners[i] ? "grid-owner" : undefined}>
-          <span className="grid-val">{fieldValue(v)}</span> {adjustment(row.adjustments[i] ?? 0)}
-        </td>
-      ))}
-    </tr>
+    <>
+      <tr className={cls("grid-field")}>
+        <th scope="row">
+          <TipOn text={rateTip(row)}>
+            <span className={row.source === "model" ? undefined : "grid-ruled"}>
+              {say.fields.names(row.field)}
+            </span>
+          </TipOn>
+        </th>
+        <td className="grid-subj">{fieldValue(row.subject)}</td>
+        {row.values.map((v, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
+          <td key={i} className={owners[i] ? "grid-owner" : undefined}>
+            {fieldValue(v)}
+          </td>
+        ))}
+      </tr>
+      <tr className={cls("grid-adj")}>
+        <th scope="row">{g.adjustment}</th>
+        <td className="grid-subj" />
+        {row.values.map((_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
+          <td key={i} className={owners[i] ? "grid-owner" : undefined}>
+            {adjustment(row.adjustments[i] ?? 0)}
+          </td>
+        ))}
+      </tr>
+    </>
   );
 }
 
@@ -462,12 +512,12 @@ function GroupRows({ group, owners }: { group: GridGroup; owners: boolean[] }) {
   return (
     <tbody>
       <tr className="grid-sec">
-        <th colSpan={2 + group.totals.length} scope="rowgroup">
-          {say.grid.groups(group)}
-        </th>
+        <th scope="rowgroup">{say.grid.groups(group)}</th>
+        <td className="grid-subj" />
+        <td colSpan={group.totals.length} />
       </tr>
       {group.each ? (
-        rows.map((r) => <FieldRow key={r.field} row={r} owners={owners} />)
+        rows.map((r, i) => <FieldRow key={r.field} row={r} owners={owners} band={i % 2 === 1} />)
       ) : (
         <>
           <tr className="grid-together">
@@ -484,7 +534,10 @@ function GroupRows({ group, owners }: { group: GridGroup; owners: boolean[] }) {
               </td>
             ))}
           </tr>
-          {open && rows.map((r) => <FieldRow key={r.field} row={r} className="grid-inner" owners={owners} />)}
+          {open &&
+            rows.map((r, i) => (
+              <FieldRow key={r.field} row={r} className="grid-inner" owners={owners} band={i % 2 === 0} />
+            ))}
         </>
       )}
     </tbody>
