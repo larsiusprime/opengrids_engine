@@ -278,12 +278,13 @@ The defender changes which comps a grid shows, never the rules.
   in a protest list so prepared is tagged **edited**.
 
 ### G6. Comp rules and field rules (Setup, per model group, D21)
-- **Comp rules,** two tables that fold, under **Match criteria** and **Settings** (both open), lined up and centred
-  in a window as wide as they are:
+- **Comp rules,** two tables, **Match criteria** and **Settings** (both open), each under a tinted bar with a
+  chevron button that folds it away, as Grid rows' groups (one `FoldBar`); lined up and centred:
   - **Match criteria:** *Field · Start · Widen to*. *Same area* (a spatial level, or off) and *Distance*, *Living
     area*, *Year built*, each with where it starts and how far it may **widen to** (a limit, never passed; widening
     to the start holds it). **Add a rule…** under the table, on any field in both the sales and the parcels: within
-    a percent, within so much, or the same. A rule's red − is in a gutter to the table's left, its ↑ ↓ to its right.
+    a percent, within so much, or the same. A rule's ↑ ↓ are in a column of their own at the table's left edge, its red − in one at the right; both
+    columns are inside the table's box, each button square.
   - **Order matters:** short of sales, the bottom rule widens step by step all the way to its limit (an area
     widening to anywhere is then dropped), then the rule above it, and so on. The top rule is held longest. The order
     is saved with the rules.

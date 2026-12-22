@@ -504,6 +504,8 @@ export type Wording = {
     label: (a: { name: string | number }) => string;
   };
   rules: {
+    fold: (a: { name: string | number }) => string;
+    unfold: (a: { name: string | number }) => string;
     group: string;
     start: string;
     widen: string;

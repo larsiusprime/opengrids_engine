@@ -10377,8 +10377,10 @@ table.grid .grid-adjusted td {
    they are. Each table's cells are padded the same on every side, every box one height (D20). A rule's − and its
    ↑ ↓ sit outside the table, in gutters that keep their rows but draw no cells. */
 .rules {
-  --rules-gut-l: 2.3rem;
-  --rules-gut-r: 4.4rem;
+  /* a cell's padding round its square buttons (↑ ↓ on the left, − on the right) and its lines (two on the left: the
+     table's edge) */
+  --rules-gut-l: calc(2 * 1.5714rem + 3px + 14px);
+  --rules-gut-r: calc(1.5714rem + 13px);
   --rules-line: var(--cell-line);
   display: grid;
   justify-items: start;
@@ -10389,13 +10391,7 @@ table.grid .grid-adjusted td {
   margin: 0 auto;
 }
 .rules > .field.choice {
-  margin: 0 0 calc(0.6 * var(--sp)) var(--rules-gut-l);
-}
-.rules-sec {
-  margin: 0 0 0.35rem var(--rules-gut-l);
-}
-.rules-table + .rules-sec {
-  margin-top: 1.4rem;
+  margin: 0 0 calc(0.6 * var(--sp));
 }
 .rules-table {
   display: grid;
@@ -10414,18 +10410,11 @@ table.grid .grid-adjusted td {
   border-right: 1px solid var(--rules-line);
   border-bottom: 1px solid var(--rules-line);
 }
-.rules-gut-left + .rules-cell {
-  border-left: 1px solid var(--rules-line);
-}
 .rules-th {
   min-height: 2rem;
   font-size: 0.9rem;
   font-weight: 700;
   background: var(--head);
-  border-top: 1px solid var(--rules-line);
-}
-.rules-settings > .rules-row:first-child > .rules-cell {
-  border-top: 1px solid var(--rules-line);
 }
 .rules-wide {
   grid-column: span 2;
@@ -10437,14 +10426,28 @@ table.grid .grid-adjusted td {
 .rules-label:focus-visible {
   background: var(--zebra);
 }
+/* A rule's ↑ ↓ and its −: cells of their own at the table's two edges, tinted in the header row; none beside Add a
+   rule. */
 .rules-gut {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 3px;
-  padding: 6px 0;
+  padding: 6px;
+  background: var(--paper);
+  border-right: 1px solid var(--rules-line);
+  border-bottom: 1px solid var(--rules-line);
 }
-.rules-gut-right {
-  padding-left: 6px;
+.rules-gut-left {
+  border-left: 1px solid var(--rules-line);
+}
+.rules-table > .rules-gut {
+  background: var(--head);
+}
+.rules-table > .rules-gut:has(+ .rules-float),
+.rules-float + .rules-gut {
+  background: none;
+  border: 0;
 }
 .rules-float {
   grid-column: 2 / 5;
@@ -10531,7 +10534,7 @@ table.grid .grid-adjusted td {
   max-width: 100%;
   margin: 0 auto var(--sp);
 }
-.rows-bar {
+.fold-bar {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -10541,11 +10544,25 @@ table.grid .grid-adjusted td {
   border: 1px solid var(--cell-line);
   border-radius: 2px 2px 0 0;
 }
-.rows-group.shut .rows-bar {
+.fold-bar.shut {
   border-radius: 2px;
 }
-.rows-fold[aria-expanded="true"] .disclose-icon {
+.fold-bar-x[aria-expanded="true"] .disclose-icon {
   transform: rotate(90deg);
+}
+.fold-bar-title {
+  font-weight: 650;
+}
+.fold-bar-grow {
+  flex: 1;
+}
+/* Comp rules' two sections, one under the other. */
+.rules-table + .rules-table {
+  margin-top: 1.2rem;
+}
+/* A section's bar across the whole table, its gutters too. */
+.rules-table > .fold-bar {
+  grid-column: 1 / -1;
 }
 .rows-name {
   display: inline-flex;
@@ -10570,10 +10587,7 @@ table.grid .grid-adjusted td {
 .rows-table {
   --rules-line: var(--cell-line);
   display: grid;
-  grid-template-columns: 12rem 13rem 10rem 8rem;
-}
-.rows-table > .rules-th {
-  border-top: 0;
+  grid-template-columns: 12rem 13rem 10rem minmax(8rem, 1fr);
 }
 .rows-table > .rules-th:first-child,
 .rows-table > .rules-row > .rules-cell:first-child {

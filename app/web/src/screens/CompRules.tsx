@@ -6,7 +6,7 @@ import { type ReactNode, useState } from "react";
 import { Button, Checkbox, Focusable, Input, TextField } from "react-aria-components";
 import { type Band, type CompRules as Rules, useResetRules, useRules, useSaveRules } from "../api/rules";
 import { AddButton } from "../components/AddButton";
-import { Disclose } from "../components/Disclose";
+import { FoldBar } from "../components/FoldBar";
 import { Choice } from "../components/Form";
 import { RemoveButton } from "../components/RemoveButton";
 import { Seg } from "../components/Seg";
@@ -96,7 +96,7 @@ function Cell({ children, wide = false }: { children?: ReactNode; wide?: boolean
   return <div className={wide ? "rules-cell rules-wide" : "rules-cell"}>{children}</div>;
 }
 
-/** Outside the table, beside a row: a rule's − on the left, its ↑ ↓ on the right. */
+/** A cell at the table's edge, beside a row: a rule's ↑ ↓ on the left, its − on the right. */
 function Gutter({ side, children }: { side: "left" | "right"; children?: ReactNode }) {
   return <div className={`rules-gut rules-gut-${side}`}>{children}</div>;
 }
@@ -296,74 +296,87 @@ function Form({
   return (
     <div className="rules">
       {save.error && <p className="error">{save.error.message}</p>}
-      <Disclose className="rules-sec" open={matchOpen} onPress={() => setMatchOpen(!matchOpen)}>
-        {r.match}
-      </Disclose>
-      {matchOpen && (
-        <div className="rules-table">
-          <Gutter side="left" />
-          <div className="rules-cell rules-th">{r.field}</div>
-          <div className="rules-cell rules-th">{r.start}</div>
-          <div className="rules-cell rules-th">{r.widen}</div>
-          <Gutter side="right" />
-          {order.map((id, i) => {
-            const band = id !== "area" && id !== "distance";
-            const name = nameOf(id);
-            return (
-              <div key={id} className="rules-row">
-                <Gutter side="left">
-                  {band && (
-                    <RemoveButton
-                      what={r.ruleOn({ field: name })}
-                      onPress={() =>
-                        change({
-                          ...rules,
-                          bands: rules.bands.filter((x) => x.field !== id),
-                          order: order.filter((x) => x !== id),
-                        })
-                      }
+      <div className="rules-table">
+        <FoldBar
+          open={matchOpen}
+          onToggle={() => setMatchOpen(!matchOpen)}
+          label={matchOpen ? r.fold({ name: r.match }) : r.unfold({ name: r.match })}
+          title={<span className="fold-bar-title">{r.match}</span>}
+        />
+        {matchOpen && (
+          <>
+            <Gutter side="left" />
+            <div className="rules-cell rules-th">{r.field}</div>
+            <div className="rules-cell rules-th">{r.start}</div>
+            <div className="rules-cell rules-th">{r.widen}</div>
+            <Gutter side="right" />
+            {order.map((id, i) => {
+              const band = id !== "area" && id !== "distance";
+              const name = nameOf(id);
+              return (
+                <div key={id} className="rules-row">
+                  <Gutter side="left">
+                    <Move
+                      label={r.moveUp({ rule: name })}
+                      up
+                      disabled={i === 0}
+                      onPress={() => move(i, -1)}
                     />
-                  )}
-                </Gutter>
-                {ruleCells(id)}
-                <Gutter side="right">
-                  <Move label={r.moveUp({ rule: name })} up disabled={i === 0} onPress={() => move(i, -1)} />
-                  <Move
-                    label={r.moveDown({ rule: name })}
-                    up={false}
-                    disabled={i === order.length - 1}
-                    onPress={() => move(i, 1)}
-                  />
-                </Gutter>
-              </div>
-            );
-          })}
-          <Gutter side="left" />
-          <div className="rules-float">
-            {adding ? (
-              <NewRule
-                fields={fields.filter((f) => !used.has(f))}
-                numeric={numeric}
-                onAdd={(b) => {
-                  setAdding(false);
-                  change({ ...rules, bands: [...rules.bands, b], order: [...order, b.field] });
-                }}
-                onCancel={() => setAdding(false)}
-              />
-            ) : (
-              <AddButton onPress={() => setAdding(true)}>{r.addRule}</AddButton>
-            )}
-          </div>
-          <Gutter side="right" />
-        </div>
-      )}
+                    <Move
+                      label={r.moveDown({ rule: name })}
+                      up={false}
+                      disabled={i === order.length - 1}
+                      onPress={() => move(i, 1)}
+                    />
+                  </Gutter>
+                  {ruleCells(id)}
+                  <Gutter side="right">
+                    {band && (
+                      <RemoveButton
+                        what={r.ruleOn({ field: name })}
+                        onPress={() =>
+                          change({
+                            ...rules,
+                            bands: rules.bands.filter((x) => x.field !== id),
+                            order: order.filter((x) => x !== id),
+                          })
+                        }
+                      />
+                    )}
+                  </Gutter>
+                </div>
+              );
+            })}
+            <Gutter side="left" />
+            <div className="rules-float">
+              {adding ? (
+                <NewRule
+                  fields={fields.filter((f) => !used.has(f))}
+                  numeric={numeric}
+                  onAdd={(b) => {
+                    setAdding(false);
+                    change({ ...rules, bands: [...rules.bands, b], order: [...order, b.field] });
+                  }}
+                  onCancel={() => setAdding(false)}
+                />
+              ) : (
+                <AddButton onPress={() => setAdding(true)}>{r.addRule}</AddButton>
+              )}
+            </div>
+            <Gutter side="right" />
+          </>
+        )}
+      </div>
 
-      <Disclose className="rules-sec" open={settingsOpen} onPress={() => setSettingsOpen(!settingsOpen)}>
-        {r.settings}
-      </Disclose>
-      {settingsOpen && (
-        <div className="rules-table rules-settings">
-          {(
+      <div className="rules-table rules-settings">
+        <FoldBar
+          open={settingsOpen}
+          onToggle={() => setSettingsOpen(!settingsOpen)}
+          label={settingsOpen ? r.fold({ name: r.settings }) : r.unfold({ name: r.settings })}
+          title={<span className="fold-bar-title">{r.settings}</span>}
+        />
+        {settingsOpen &&
+          (
             [
               [
                 r.widenBelow,
@@ -465,8 +478,7 @@ function Form({
               <Gutter side="right" />
             </div>
           ))}
-        </div>
-      )}
+      </div>
     </div>
   );
 }

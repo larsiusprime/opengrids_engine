@@ -2,13 +2,13 @@
  * group; a group shows its fields one row each, or as one row with their adjustments summed. The suggestion comes from
  * the fields' names; the user has the final say. Each change is saved at once. A suggested group the user hasn't
  * renamed is named by the catalog (`say.grid.groups`). */
-import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button, Input, TextField } from "react-aria-components";
 import { type FieldGroup, useGridSetup, useSaveGridSetup } from "../api/grids";
 import { type FieldRule, useFieldRules, useSaveFieldRules } from "../api/rules";
 import pencilIcon from "../assets/noto/emoji_u270f.svg";
 import { AddButton } from "../components/AddButton";
+import { FoldBar } from "../components/FoldBar";
 import { Choice } from "../components/Form";
 import { RemoveButton } from "../components/RemoveButton";
 import { Seg } from "../components/Seg";
@@ -114,25 +114,22 @@ function Groups({
           setOpen(next);
         };
         return (
-          <section className={isOpen ? "rows-group" : "rows-group shut"} key={label} aria-label={label}>
-            <div className="rows-bar">
-              <Button
-                className="tool-button rows-fold"
-                aria-expanded={isOpen}
-                aria-label={isOpen ? r.fold({ name: label }) : r.unfold({ name: label })}
-                onPress={fold}
-              >
-                <ChevronRight aria-hidden="true" size="1em" className="disclose-icon" />
-              </Button>
-              <GroupName
-                group={g}
-                onSave={(name) => {
-                  const typed = name ?? (g.key ? t.grid.groups[g.key] : label);
-                  if (isOpen && typed) setOpen(new Set([...open].map((x) => (x === label ? typed : x))));
-                  change(groups.map((x, j) => (j === i ? { ...x, name } : x)));
-                }}
-              />
-              <span className="wiz-grow" />
+          <section className="rows-group" key={label} aria-label={label}>
+            <FoldBar
+              open={isOpen}
+              onToggle={fold}
+              label={isOpen ? r.fold({ name: label }) : r.unfold({ name: label })}
+              title={
+                <GroupName
+                  group={g}
+                  onSave={(name) => {
+                    const typed = name ?? (g.key ? t.grid.groups[g.key] : label);
+                    if (isOpen && typed) setOpen(new Set([...open].map((x) => (x === label ? typed : x))));
+                    change(groups.map((x, j) => (j === i ? { ...x, name } : x)));
+                  }}
+                />
+              }
+            >
               <Seg
                 label={label}
                 value={g.each ? "each" : "total"}
@@ -145,7 +142,7 @@ function Groups({
               {g.fields.length === 0 && groups.length > 1 && (
                 <RemoveButton what={label} onPress={() => change(groups.filter((_, j) => j !== i))} />
               )}
-            </div>
+            </FoldBar>
             {isOpen &&
               (g.fields.length === 0 ? (
                 <p className="rows-empty">{r.empty}</p>

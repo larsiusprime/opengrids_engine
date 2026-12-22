@@ -538,6 +538,8 @@
     "label": "Present: {name}"
   },
   "rules": {
+    "fold": "Fold {name} away",
+    "unfold": "Show {name}",
     "group": "Model group",
     "start": "Start",
     "widen": "Widen to",
