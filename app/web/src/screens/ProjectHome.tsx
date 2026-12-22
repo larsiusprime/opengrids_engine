@@ -39,9 +39,7 @@ export function ProjectHome({ projectId, summary }: { projectId: string; summary
   const lists = useLists(projectId);
   const [adding, setAdding] = useState(false);
   if (!lists.data) return <Waiting doing={t.project.opening} />;
-  const add = (
-    <AddButton onPress={() => setAdding(true)}>{l.add}</AddButton>
-  );
+  const add = <AddButton onPress={() => setAdding(true)}>{l.add}</AddButton>;
   return (
     <>
       {lists.data.length ? (
