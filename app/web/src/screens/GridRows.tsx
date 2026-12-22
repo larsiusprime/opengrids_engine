@@ -5,11 +5,10 @@
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button, Input, TextField } from "react-aria-components";
-import { type FieldGroup, useGridSetup, useResetGridSetup, useSaveGridSetup } from "../api/grids";
+import { type FieldGroup, useGridSetup, useSaveGridSetup } from "../api/grids";
 import { type FieldRule, useFieldRules, useSaveFieldRules } from "../api/rules";
 import pencilIcon from "../assets/noto/emoji_u270f.svg";
 import { AddButton } from "../components/AddButton";
-import { SmallButton } from "../components/Buttons";
 import { Choice } from "../components/Form";
 import { RemoveButton } from "../components/RemoveButton";
 import { Seg } from "../components/Seg";
@@ -39,17 +38,16 @@ function Keyed({
 }: {
   projectId: string;
   group: string;
-  setup: { saved: boolean; groups: FieldGroup[] };
+  setup: { groups: FieldGroup[] };
   ways: { fields: Record<string, FieldRule>; numeric: string[] };
 }) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  // Keyed on what's saved, so a reset (or a change made elsewhere) starts the page afresh.
+  // Keyed on what's saved, so a change made elsewhere starts the page afresh.
   return (
     <Groups
       key={JSON.stringify(setup.groups)}
       projectId={projectId}
       group={group}
-      saved={setup.saved}
       start={setup.groups}
       rules={ways.fields}
       numeric={ways.numeric}
@@ -62,7 +60,6 @@ function Keyed({
 function Groups({
   projectId,
   group,
-  saved,
   start,
   rules: startRules,
   numeric,
@@ -71,7 +68,6 @@ function Groups({
 }: {
   projectId: string;
   group: string;
-  saved: boolean;
   start: FieldGroup[];
   rules: Record<string, FieldRule>;
   numeric: string[];
@@ -89,7 +85,6 @@ function Groups({
   };
   const counted = new Set(numeric);
   const save = useSaveGridSetup(projectId, group);
-  const reset = useResetGridSetup(projectId, group);
   const change = (next: FieldGroup[]) => {
     setGroups(next);
     save.mutate(next);
@@ -107,10 +102,6 @@ function Groups({
   while (names.has(r.newGroup({ n }))) n += 1;
   return (
     <div className="rows-setup">
-      <p className="data-from">
-        {saved ? r.yours : r.suggested}{" "}
-        {saved && <SmallButton onPress={() => reset.mutate(undefined)}>{r.reset}</SmallButton>}
-      </p>
       {save.error && <p className="data-why">{save.error.message}</p>}
       {saveRules.error && <p className="data-why">{saveRules.error.message}</p>}
       {groups.map((g, i) => {

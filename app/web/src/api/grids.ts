@@ -87,12 +87,6 @@ export function useSaveGridSetup(projectId: string, group: string) {
   );
 }
 
-export function useResetGridSetup(projectId: string, group: string) {
-  return useSetupChange(projectId, group, async (_: undefined) =>
-    unwrap(await api.DELETE("/api/projects/{project_id}/grid/{group}/setup", path(projectId, group))),
-  );
-}
-
 export type Comp = components["schemas"]["Comp"];
 export type Bench = components["schemas"]["Bench"];
 export type Pick = components["schemas"]["Pick"];

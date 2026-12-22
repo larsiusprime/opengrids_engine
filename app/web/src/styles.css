@@ -10579,6 +10579,12 @@ table.grid .grid-adjusted td {
 .rows-table > .rules-row > .rules-cell:first-child {
   border-left: 1px solid var(--rules-line);
 }
+/* Add a group: under the groups, on their left edge. */
+/* biome-ignore lint/style/noDescendingSpecificity: only Grid rows' Add a group */
+.rows-setup > .add-button {
+  display: flex;
+  margin-left: max(0px, calc((100% - 43rem - 2px) / 2));
+}
 .rows-empty {
   margin: 0;
   padding: 6px;

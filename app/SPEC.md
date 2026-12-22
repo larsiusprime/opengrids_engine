@@ -299,12 +299,12 @@ The defender changes which comps a grid shows, never the rules.
 Every field the model uses gets an adjustment, so every one is in the grid (47 in the test county). The user groups
 them in Setup's **Grid rows** item, per model group; the app only suggests.
 - **The suggestion,** from the fields' names: **House and lot** (one row each) and **Location and surroundings**
-  (spatial lags, proximities, census, elevation, slope, coordinates, lot geometry: one row, summed). The page says
-  it's a suggestion. Suggested names, field names and model names come from the wording catalog, so a saved group
+  (spatial lags, proximities, census, elevation, slope, coordinates, lot geometry: one row, summed): where a
+  project starts, and from then on it's the user's, as it is (no way back to the suggestion). Suggested names, field names and model names come from the wording catalog, so a saved group
   whose name is still the suggested one keeps no name of its own and follows the catalog.
 - **A group** has a name, shows its fields **one row each** or as **one row, summed** (it opens to show each field,
   the largest adjustment first), and its fields. Each field has a **Move to** dropdown; **Add a group**; an empty
-  group can be removed. Every change saves at once; **Back to the suggestion** undoes them all.
+  group can be removed. Every change saves at once.
 - **On the page,** each group is a tinted bar over a table in Comp rules' style (Field, Group, Direction, Fixed
   rate). The bar holds a chevron button that folds the table away (groups start folded, and stay as they are while
   things change), the group's name with a pencil (✏️) that turns it into a box to type in (Enter keeps, Escape

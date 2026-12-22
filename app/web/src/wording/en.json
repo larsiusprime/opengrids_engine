@@ -337,9 +337,6 @@
     },
     "rows": {
       "title": "How should a grid group its rows?",
-      "suggested": "Suggested from the fields’ names.",
-      "yours": "Your grouping.",
-      "reset": "Back to the suggestion",
       "name": "Group name",
       "rename": "Rename {name}",
       "fold": "Fold {name} away",

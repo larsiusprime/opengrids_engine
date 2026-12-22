@@ -333,9 +333,6 @@ export type Wording = {
     };
     rows: {
       title: string;
-      suggested: string;
-      yours: string;
-      reset: string;
       name: string;
       rename: (a: { name: string | number }) => string;
       fold: (a: { name: string | number }) => string;
