@@ -125,7 +125,7 @@ Agreed one small feature at a time (D14). Mockups of each are kept with the pull
 of the checklist has, from the left, a button, its mark (✓ done, ! to look at, its number if not yet), its name and
 what it holds in a line. Setting a project up (**Set up ›**, the next to do, in blue; or anything before it's ready),
 each item opens in a dialog with Back and **Next: …** to the next item; the last says **Done**. On a project that's
-set up, the button is **› Change**, or **› Look** for what comes from the project: it unfolds the item in place,
+set up, the button is **› Change…**, or **› Look…** for what comes from the project: it unfolds the item in place,
 under its row, its chevron turning; one item is open at a time, and pressing it again folds it. Unfolded, an item has
 only its own buttons (Back to the defaults), no Close. With an OAK box project, Parcels, Sales and
 Time adjustment fill themselves: the user reads each and presses Next. (Until 2026-12 this was a wizard with an
