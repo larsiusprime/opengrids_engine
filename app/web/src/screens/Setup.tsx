@@ -322,7 +322,7 @@ function FromProject({ children }: { children?: React.ReactNode }) {
 
 function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
-    <table className="tbl data-facts">
+    <table className="tbl house data-facts">
       <tbody>
         {rows.map(([name, value]) => (
           <tr key={name}>
@@ -526,7 +526,7 @@ function ModelChooser({
           <FileName filename={info.name} path={info.folder} />
           <SmallButton onPress={() => inspect.reset()}>{d.change}</SmallButton>
         </p>
-        <table className="tbl data-groups" aria-label={m.groups}>
+        <table className="tbl house data-groups" aria-label={m.groups}>
           <thead>
             <tr>
               <th>{m.group}</th>

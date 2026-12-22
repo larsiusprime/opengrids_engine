@@ -152,7 +152,7 @@ function SwapDialog({
       onClose={onClose}
       className="swap-modal"
     >
-      <table className="tbl swap-bench">
+      <table className="tbl house swap-bench">
         <thead>
           <tr>
             <th>{g.parcel}</th>
