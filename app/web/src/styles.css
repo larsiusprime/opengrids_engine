@@ -9533,9 +9533,8 @@ table.grid > tbody.grid-top {
   top: var(--grid-head);
   z-index: 2;
 }
-/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid > tbody.grid-top > tr:last-child > :is(th, td) {
-  border-bottom: 2px solid var(--frame);
+  border-bottom: 2px solid var(--rule);
 }
 table.grid > tfoot {
   position: sticky;
@@ -9584,7 +9583,6 @@ table.grid {
 .grid-label-col {
   width: 17em;
 }
-/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid th[scope="row"] {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -9727,21 +9725,40 @@ table.grid .grid-who th {
   object-fit: contain;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
-table.grid .grid-sec > :is(th, td) {
-  padding-top: calc(0.7 * var(--sp));
-  border-bottom: 2px solid var(--frame);
+table.grid tr.grid-sec > :is(th, td) {
   font-size: 1.05em;
+  background: var(--head);
+}
+/* Each group in one outline, the tan of the frames: its blue heading, and its fields or its one summed line. */
+table.grid > tbody.grid-group > tr:first-child > :is(th, td) {
+  border-top: 2px solid var(--frame);
+}
+table.grid > tbody.grid-group > tr:last-child > :is(th, td) {
+  border-bottom: 2px solid var(--frame);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid > tbody.grid-group > tr > :first-child {
+  border-left: 2px solid var(--frame);
+}
+table.grid > tbody.grid-group > tr > :last-child {
+  border-right: 2px solid var(--frame);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid > tbody.grid-gap td {
+  height: 0.6rem;
+  padding: 0;
+  border-bottom: 0;
 }
 .grid-val {
   margin-right: 0.35rem;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-net th {
-  border-top: 2px solid var(--frame);
+  border-top: 2px solid var(--rule);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-net td {
-  border-top: 2px solid var(--frame);
+  border-top: 2px solid var(--rule);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-adjusted td {
