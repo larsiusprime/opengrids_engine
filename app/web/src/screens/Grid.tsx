@@ -1,7 +1,8 @@
 /** A parcel's grid (SPEC §6): find a parcel in a model group by its address or ID (D12), then its grid: the subject
  * and its comps, each adjustment in the rows the user grouped (G4), and the comps' adjusted range beside the model's
  * value. Present shows the same grid across the window, in larger type. Values are shown as the model has them (D15). */
-import { useEffect, useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Button,
   Dialog,
@@ -17,7 +18,7 @@ import { MoreMenu, SmallButton } from "../components/Buttons";
 import { ModalWindow } from "../components/ModalWindow";
 import { TipOn } from "../components/Tip";
 import { Waiting } from "../components/Waiting";
-import { fieldValue, money, num, signedWhole } from "../lib/format";
+import { fieldValue, money, num, signedMoney } from "../lib/format";
 import { rememberParcel } from "../lib/recent";
 import { say, t } from "../wording";
 import { type Action, Edited, searchTip, useEdit } from "./Defend";
@@ -279,10 +280,45 @@ export function Present({
   );
 }
 
-/** An adjustment: whole dollars with its sign, coloured. */
+/** An adjustment: whole dollars with its sign and the currency's symbol, coloured. */
 function adjustment(v: number) {
   const r = Math.round(v);
-  return <span className={r === 0 ? "adj-zero" : r > 0 ? "adj-up" : "adj-down"}>{signedWhole(r)}</span>;
+  return (
+    <span className={r === 0 ? "adj-zero" : r > 0 ? "adj-up" : "adj-down"}>{signedMoney(r, CURRENCY)}</span>
+  );
+}
+
+/** A square button that shows or hides what's under it: its chevron points down when open. */
+function Fold({ open, label, onToggle }: { open: boolean; label: string; onToggle: () => void }) {
+  return (
+    <Button className="tool-button grid-fold" aria-expanded={open} aria-label={label} onPress={onToggle}>
+      <ChevronRight aria-hidden="true" size="1em" className="disclose-icon" />
+    </Button>
+  );
+}
+
+/** What the grid shows and hides: a field's adjustment line, a group field by field. Kept for the grid's life. */
+type Shown = {
+  hidden: Set<string>;
+  toggleAdj: (field: string) => void;
+  folded: Set<string>;
+  toggleGroup: (name: string) => void;
+};
+
+function useShown(): Shown {
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const [folded, setFolded] = useState<Set<string>>(new Set());
+  const flip = (set: Set<string>, k: string) => {
+    const next = new Set(set);
+    if (!next.delete(k)) next.add(k);
+    return next;
+  };
+  return {
+    hidden,
+    toggleAdj: (f) => setHidden((h) => flip(h, f)),
+    folded,
+    toggleGroup: (n) => setFolded((f) => flip(f, n)),
+  };
 }
 
 function GridTable({
@@ -297,7 +333,21 @@ function GridTable({
 }) {
   const comps = grid.comps;
   const e = t.defend;
-  // The lines above the groups, striped in turn (a field and its adjustment share a stripe: GroupRows).
+  const shown = useShown();
+  // The names row stays at the top as the grid scrolls, and the price lines stay under it: they sit as far down as
+  // the names row is tall.
+  const head = useRef<HTMLTableRowElement>(null);
+  const [headH, setHeadH] = useState(0);
+  useLayoutEffect(() => {
+    const row = head.current;
+    if (!row) return;
+    const measure = () => setHeadH(row.getBoundingClientRect().height);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(row);
+    return () => watch.disconnect();
+  }, []);
+  // The lines above the groups, striped in turn (a field and its adjustment share a stripe: FieldRow).
   const tops = [g.distance, g.sold, g.salePrice, ...(grid.time_adjusted ? [g.timeAdj, g.timePrice] : [])];
   const band = (label: string) => (tops.indexOf(label) % 2 === 1 ? "grid-band" : undefined);
   const menu = (i: number): (readonly [Action, string])[] => [
@@ -317,13 +367,14 @@ function GridTable({
       <span className="grid-nophoto">{g.noPhoto}</span>
     );
   const subjName = grid.subject.address ?? g.id({ key: grid.subject.key });
+  const owners = comps.map((c) => c.by === "owner");
   const line = (label: string, cells: React.ReactNode[], className?: string) => (
     <tr className={[className, band(label)].filter(Boolean).join(" ") || undefined}>
       <th scope="row">{label}</th>
       <td className="grid-subj" />
       {cells.map((c, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
-        <td key={i} className={comps[i]?.by === "owner" ? "grid-owner" : undefined}>
+        <td key={i} className={owners[i] ? "grid-owner" : undefined}>
           {c}
         </td>
       ))}
@@ -331,22 +382,13 @@ function GridTable({
   );
   return (
     <div className="grid-scroll">
-      <table className="grid">
+      <table className="grid" style={{ "--grid-head": `${headH}px` } as React.CSSProperties}>
         <colgroup>
           <col className="grid-label-col" />
           <col span={comps.length + 1} />
         </colgroup>
         <thead>
-          <tr className="grid-photos">
-            <td />
-            <td className="grid-subj">{photo(grid.subject.key, grid.subject.photo, subjName)}</td>
-            {comps.map((c) => (
-              <td key={c.key} className={c.by === "owner" ? "grid-owner" : undefined}>
-                {photo(c.key, c.photo, c.address ?? g.id({ key: c.key }))}
-              </td>
-            ))}
-          </tr>
-          <tr className="grid-who">
+          <tr className="grid-who" ref={head}>
             <td />
             <th scope="col" className="grid-subj">
               <b>{g.subject}</b>
@@ -387,6 +429,17 @@ function GridTable({
           </tr>
         </thead>
         <tbody>
+          <tr className="grid-photos">
+            <td />
+            <td className="grid-subj">{photo(grid.subject.key, grid.subject.photo, subjName)}</td>
+            {comps.map((c) => (
+              <td key={c.key} className={c.by === "owner" ? "grid-owner" : undefined}>
+                {photo(c.key, c.photo, c.address ?? g.id({ key: c.key }))}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+        <tbody className="grid-top">
           {line(
             g.distance,
             comps.map((c) =>
@@ -418,7 +471,7 @@ function GridTable({
             )}
         </tbody>
         {grid.groups.map((group) => (
-          <GroupRows key={say.grid.groups(group)} group={group} owners={comps.map((c) => c.by === "owner")} />
+          <GroupRows key={say.grid.groups(group)} group={group} owners={owners} shown={shown} />
         ))}
         <tfoot>
           {line(
@@ -458,28 +511,41 @@ function rateTip(row: GridRow): string {
     : t.defend.rate({ rate: money(row.rate, CURRENCY), source });
 }
 
-/** A field: its values on one line, the comps' adjustments for it on the line under, both on the same stripe. */
+/** A field: its values on one line, and the comps' adjustments for it on the line under (both on the same stripe),
+ * which its button hides and shows. A field no comp is adjusted for has no adjustment line, and no button. */
 function FieldRow({
   row,
-  className,
   owners,
   band,
+  shown,
 }: {
   row: GridRow;
-  className?: string;
   owners: boolean[];
   band: boolean;
+  shown: Shown;
 }) {
-  const cls = (extra: string) => [className, extra, band ? "grid-band" : ""].filter(Boolean).join(" ");
+  const name = say.fields.names(row.field);
+  const adjusted = row.adjustments.some((a) => Math.round(a ?? 0) !== 0);
+  const open = adjusted && !shown.hidden.has(row.field);
+  const cls = (extra: string) => [extra, band ? "grid-band" : ""].filter(Boolean).join(" ");
   return (
     <>
-      <tr className={cls("grid-field")}>
+      <tr className={cls(open ? "grid-field" : "grid-field grid-alone")}>
         <th scope="row">
-          <TipOn text={rateTip(row)}>
-            <span className={row.source === "model" ? undefined : "grid-ruled"}>
-              {say.fields.names(row.field)}
-            </span>
-          </TipOn>
+          <span className="grid-name">
+            {adjusted ? (
+              <Fold
+                open={open}
+                label={open ? g.hideAdj({ name }) : g.showAdj({ name })}
+                onToggle={() => shown.toggleAdj(row.field)}
+              />
+            ) : (
+              <span className="grid-fold-space" />
+            )}
+            <TipOn text={rateTip(row)}>
+              <span className={row.source === "model" ? undefined : "grid-ruled"}>{name}</span>
+            </TipOn>
+          </span>
         </th>
         <td className="grid-subj">{fieldValue(row.subject)}</td>
         {row.values.map((v, i) => (
@@ -489,56 +555,67 @@ function FieldRow({
           </td>
         ))}
       </tr>
-      <tr className={cls("grid-adj")}>
-        <th scope="row">{g.adjustment}</th>
-        <td className="grid-subj" />
-        {row.values.map((_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
-          <td key={i} className={owners[i] ? "grid-owner" : undefined}>
-            {adjustment(row.adjustments[i] ?? 0)}
-          </td>
-        ))}
-      </tr>
+      {open && (
+        <tr className={cls("grid-adj")}>
+          <th scope="row">{g.adjustment}</th>
+          <td className="grid-subj" />
+          {row.values.map((_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
+            <td key={i} className={owners[i] ? "grid-owner" : undefined}>
+              {adjustment(row.adjustments[i] ?? 0)}
+            </td>
+          ))}
+        </tr>
+      )}
     </>
   );
 }
 
-/** A group: its fields one row each, or one row of their summed adjustments that opens to show each, the largest
- * first. */
-function GroupRows({ group, owners }: { group: GridGroup; owners: boolean[] }) {
-  const [open, setOpen] = useState(false);
-  const biggest = (r: GridRow) => Math.max(...r.adjustments.map(Math.abs));
-  const rows = group.each ? group.rows : [...group.rows].sort((a, b) => biggest(b) - biggest(a));
+/** A group: its name, then its fields one by one; or one line of their summed adjustments. A group set to "one row,
+ * summed" (G4) is always that one line; any other folds to it and opens again. */
+function GroupRows({ group, owners, shown }: { group: GridGroup; owners: boolean[]; shown: Shown }) {
+  const name = say.grid.groups(group);
+  const open = group.each && !shown.folded.has(name);
   return (
     <tbody>
       <tr className="grid-sec">
-        <th scope="rowgroup">{say.grid.groups(group)}</th>
+        <th scope="rowgroup">
+          <span className="grid-name">
+            {group.each ? (
+              <Fold
+                open={open}
+                label={open ? g.foldGroup({ name }) : g.openGroup({ name })}
+                onToggle={() => shown.toggleGroup(name)}
+              />
+            ) : (
+              <span className="grid-fold-space" />
+            )}
+            {name}
+          </span>
+        </th>
         <td className="grid-subj" />
         <td colSpan={group.totals.length} />
       </tr>
-      {group.each ? (
-        rows.map((r, i) => <FieldRow key={r.field} row={r} owners={owners} band={i % 2 === 1} />)
+      {open ? (
+        group.rows.map((r, i) => (
+          <FieldRow key={r.field} row={r} owners={owners} band={i % 2 === 1} shown={shown} />
+        ))
       ) : (
-        <>
-          <tr className="grid-together">
-            <th scope="row">
-              <Button className="grid-open" aria-expanded={open} onPress={() => setOpen(!open)}>
-                <span aria-hidden="true">{open ? "▾" : "▸"}</span> {g.together({ n: group.rows.length })}
-              </Button>
-            </th>
-            <td className="grid-subj" />
-            {group.totals.map((v, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
-              <td key={i} className={owners[i] ? "grid-owner" : undefined}>
-                {adjustment(v)}
-              </td>
-            ))}
-          </tr>
-          {open &&
-            rows.map((r, i) => (
-              <FieldRow key={r.field} row={r} className="grid-inner" owners={owners} band={i % 2 === 0} />
-            ))}
-        </>
+        <tr className="grid-together">
+          <th scope="row">
+            <span className="grid-name">
+              <span className="grid-fold-space" />
+              {g.together({ n: group.rows.length })}
+            </span>
+          </th>
+          <td className="grid-subj" />
+          {group.totals.map((v, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
+            <td key={i} className={owners[i] ? "grid-owner" : undefined}>
+              {adjustment(v)}
+            </td>
+          ))}
+        </tr>
       )}
     </tbody>
   );

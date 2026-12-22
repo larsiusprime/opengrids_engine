@@ -9515,12 +9515,68 @@ th.vt-map {
   margin: 0;
   font-size: 1.2rem;
 }
+/* The grid scrolls in its own box, which fills the sheet: the names row and the price lines stay at its top (the
+   price lines under the names row, as far down as it is tall: --grid-head), net adjustment and adjusted price at its
+   foot, and the range and model value under the box. The photos scroll away. */
 .grid-scroll {
-  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+table.grid > thead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+table.grid > tbody.grid-top {
+  position: sticky;
+  top: var(--grid-head);
+  z-index: 2;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid > tbody.grid-top > tr:last-child > :is(th, td) {
+  border-bottom: 2px solid var(--frame);
+}
+table.grid > tfoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+/* The grid fills the page under the lid: its sheet as tall as the page, the grid's box what's left in it. */
+.project-page:has(> .panel > .grid-view) {
+  display: flex;
+  flex-direction: column;
+}
+.project-page > .panel:has(> .grid-view) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.list-split:has(.grid-view) {
+  height: 100%;
+  align-items: stretch;
+}
+.list-main:has(> .grid-view) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100vh - 7rem);
+}
+.grid-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.grid-view > :not(.grid-scroll) {
+  flex: none;
 }
 /* The names' column as wide as the longest, the subject and comps sharing the rest equally (fixed layout). */
+/* Separate borders, each cell drawing its own: collapsed ones stay behind when the pinned rows move. */
 table.grid {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   width: 100%;
   font-size: 0.9rem;
   table-layout: fixed;
@@ -9563,11 +9619,11 @@ table.grid td {
 }
 /* The grid's own stripes: a field and its adjustment line share one (GroupRows), so they read as one. */
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
-table.grid tr > td {
+table.grid tr > :is(th, td) {
   background: var(--paper);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
-table.grid tr.grid-band > td {
+table.grid tr.grid-band > :is(th, td) {
   background: var(--zebra);
 }
 table.grid tr > td.grid-owner {
@@ -9578,26 +9634,42 @@ table.grid .grid-subj {
   border-left: 2px solid var(--subj-line);
   border-right: 2px solid var(--subj-line);
 }
-table.grid .grid-photos .grid-subj {
+table.grid .grid-who .grid-subj {
   border-top: 2px solid var(--subj-line);
 }
 table.grid tfoot tr:last-child .grid-subj {
   border-bottom: 2px solid var(--subj-line);
 }
 /* A field's adjustment line: under its values, its name indented and small; no line between the two. */
-table.grid tr.grid-field > :is(th, td) {
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr.grid-field:not(.grid-alone) > :is(th, td) {
   border-bottom: 0;
+}
+/* A field's or a group's button, square, before its name; a name without one keeps its place. */
+.grid-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  vertical-align: middle;
+}
+.tool-button.grid-fold {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.grid-fold-space {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+.grid-fold[aria-expanded="true"] .disclose-icon {
+  transform: rotate(90deg);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid tr.grid-adj > th {
-  padding-left: 1.4rem;
+  padding-left: calc(0.55rem + 1.15rem + 0.4rem);
   font-weight: 400;
-  font-size: 0.82rem;
+  font-size: 0.9em;
   color: var(--muted);
-}
-/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
-table.grid tr.grid-inner.grid-adj > th {
-  padding-left: 2.6rem;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-photos td {
@@ -9658,27 +9730,10 @@ table.grid .grid-who th {
 table.grid .grid-sec > :is(th, td) {
   padding-top: calc(0.7 * var(--sp));
   border-bottom: 2px solid var(--frame);
-  font-size: 0.95rem;
-}
-/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
-table.grid .grid-inner th {
-  font-weight: 400;
-  padding-left: 1.6rem;
-}
-/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
-table.grid .grid-inner td {
-  color: var(--muted);
+  font-size: 1.05em;
 }
 .grid-val {
   margin-right: 0.35rem;
-}
-.grid-open {
-  all: unset;
-  color: var(--link);
-  cursor: pointer;
-}
-.grid-open[data-focus-visible] {
-  outline: 2px solid var(--focus);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-net th {
@@ -9691,7 +9746,7 @@ table.grid .grid-net td {
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-adjusted td {
   background: var(--select);
-  font-size: 0.95rem;
+  font-size: 1.05em;
 }
 .adj-up {
   color: var(--ok);
@@ -10150,12 +10205,20 @@ table.grid .grid-adjusted td {
 }
 .present {
   height: 100%;
-  overflow: auto;
+  overflow: hidden;
   outline: none;
 }
+/* The grid's box fills the window over the range and model value fixed at its foot (the grid scrolls inside it). */
 .present-body {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   padding: 1.4rem 2rem 7rem;
   outline: none;
+}
+.present-body > :not(.grid-scroll) {
+  flex: none;
 }
 .present-title {
   display: flex;

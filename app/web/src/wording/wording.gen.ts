@@ -407,6 +407,10 @@ export type Wording = {
     timePrice: string;
     asSold: string;
     together: (a: { n: number }) => string;
+    foldGroup: (a: { name: string | number }) => string;
+    openGroup: (a: { name: string | number }) => string;
+    hideAdj: (a: { name: string | number }) => string;
+    showAdj: (a: { name: string | number }) => string;
     net: string;
     adjusted: string;
     range: (a: { n: number }) => string;
