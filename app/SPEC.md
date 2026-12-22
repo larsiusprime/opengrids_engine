@@ -256,8 +256,8 @@ neighborhood and model value; the first 8 are listed and the page says how many 
   **Any parcel** box and **Rows…** (Setup's Grid rows, G4).
 - **Columns:** the subject, then the engine's comps (4 by default), newest sale first, all one width (the names'
   column as wide as it needs). Each headed *Subject* or *Comp 1…*, its address and parcel ID, above its photo filling the column (or a plain "No photo" frame, D11; a click shows
-  the photo bigger, in a dialog). The subject's column has a solid black outline from its
-  photo to the adjusted price, and is otherwise styled like the comps'.
+  the photo bigger, in a dialog). The subject's column is pale yellow, with its own darker
+  stripes and a thin gold line round it from its name to the adjusted price.
 - **Rows:** distance; sale date; sale price; then, when the project's prices are adjusted for time, the time
   adjustment and the time-adjusted price (when they aren't, a line under the grid says so). Then each group of fields
   (G4): a field shows the subject's value and each comp's on one line, and the comps' adjustments, in dollars
@@ -265,7 +265,7 @@ neighborhood and model value; the first 8 are listed and the page says how many 
   stripe, so they read as one. The field's square › button hides and shows its adjustment line (shown at first); a
   field no comp is adjusted for has no adjustment line and no button. A group set to *one row each* opens field by
   field, and its › button folds it to one line of the fields' summed adjustments; a group set to *one row, summed*
-  is always that one line. Each group starts with its name on a heading line in a deeper blue, and has one tan
+  is always that one line. Each group starts with its name on a heading line in a deeper blue, and has one black
   outline round its heading and its lines; the groups follow on without a gap. Then the net adjustment and the adjusted price.
 - **As it scrolls:** the grid scrolls in its own box. The names row and the lines down to the time-adjusted price
   stay at its top (the photos scroll away), net adjustment and adjusted price at its foot, and the comps' range and
@@ -283,7 +283,7 @@ The defender changes which comps a grid shows, never the rules.
   cap is marked) with **Use** on each not in the grid.
 - **Owner's comp…** (beside Rows…): type a parcel ID or address; each sale found shows its date, price, distance and,
   as warning tags, where it falls outside the comp rules (*Living area −62%*, *Other neighborhood*). **Add** puts it
-  in the grid as **Owner's comp**, in a tinted column, adjusted the same way as every comp.
+  in the grid as **Owner's comp**, in a pale green column, adjusted the same way as every comp.
 - **Marked:** a comp swapped in by hand is tagged **hand**; under the title, *Edited: 2 of 5 by hand*, who chose
   which on hover, and **Reset** (back to the rules' comps, undone from the toast). Present shows the same tags and
   column, without the menus.

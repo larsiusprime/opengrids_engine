@@ -54,7 +54,12 @@
   --focus: #1f6fe0;
   --link: #1d5bb8;
   --group-head: #c6d7ef; /* a comp grid group's heading: a deeper blue than a table's header row */
-  --subj-line: #000; /* the outline round the comp grid's subject column */
+  --group-line: #000; /* the outline round each group of a comp grid */
+  --subj-bg: #fff9db; /* the comp grid's subject column: pale yellow */
+  --subj-band: #f8f0c6; /* its stripes */
+  --subj-line: #c9b458; /* the thin gold line round it */
+  --owner-tint: #eaf5ea; /* the owner's comp column: pale green */
+  --owner-band: #dcefdc; /* its stripes */
 
   --well: #e3e3e3;
   --well-edge: #a3a6aa;
@@ -9625,19 +9630,35 @@ table.grid tr > :is(th, td) {
 table.grid tr.grid-band > :is(th, td) {
   background: var(--zebra);
 }
-table.grid tr > td.grid-owner {
-  background: var(--warn-tint);
+/* The owner's comp: a pale green column, striped like the rest. */
+table.grid tr > .grid-owner {
+  background: var(--owner-tint);
 }
-/* The subject: a solid outline down its whole column, photo to adjusted price. */
-table.grid .grid-subj {
-  border-left: 2px solid var(--subj-line);
-  border-right: 2px solid var(--subj-line);
+table.grid tr.grid-band > .grid-owner {
+  background: var(--owner-band);
 }
+/* The subject: a pale yellow column with its own stripes, a thin gold line round it from its name to the adjusted
+   price; a group's heading runs blue across it. */
+table.grid tr > .grid-subj {
+  background: var(--subj-bg);
+  border-left: 1px solid var(--subj-line);
+  border-right: 1px solid var(--subj-line);
+}
+table.grid tr.grid-band > .grid-subj {
+  background: var(--subj-band);
+}
+table.grid tr.grid-adjusted > .grid-subj {
+  background: var(--subj-band);
+}
+table.grid tr.grid-sec > .grid-subj {
+  background: var(--group-head);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-who .grid-subj {
-  border-top: 2px solid var(--subj-line);
+  border-top: 1px solid var(--subj-line);
 }
 table.grid tfoot tr:last-child .grid-subj {
-  border-bottom: 2px solid var(--subj-line);
+  border-bottom: 1px solid var(--subj-line);
 }
 /* A field's adjustment line: under its values, its name indented and small; no line between the two. */
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
@@ -9730,20 +9751,20 @@ table.grid tr.grid-sec > :is(th, td) {
   font-size: 1.05em;
   background: var(--group-head);
 }
-/* Each group in one outline, the tan of the frames: its blue heading, and its fields or its one summed line. The
+/* Each group in one black outline: its blue heading, and its fields or its one summed line. The
    groups follow on without a gap: one shares its bottom line with the next one's top. */
 table.grid > tbody.grid-group > tr:first-child > :is(th, td) {
-  border-top: 2px solid var(--frame);
+  border-top: 2px solid var(--group-line);
 }
 table.grid > tbody.grid-group:has(+ tbody.grid-gap) > tr:last-child > :is(th, td) {
-  border-bottom: 2px solid var(--frame);
+  border-bottom: 2px solid var(--group-line);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid > tbody.grid-group > tr > :first-child {
-  border-left: 2px solid var(--frame);
+  border-left: 2px solid var(--group-line);
 }
 table.grid > tbody.grid-group > tr > :last-child {
-  border-right: 2px solid var(--frame);
+  border-right: 2px solid var(--group-line);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid > tbody.grid-gap td {
@@ -10665,9 +10686,6 @@ table.grid .grid-adjusted td {
   justify-self: start;
   align-self: start;
   margin-top: 0.15rem;
-}
-.grid .grid-owner {
-  background: var(--warn-tint);
 }
 .grid-edited {
   display: flex;
