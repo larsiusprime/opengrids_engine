@@ -10765,6 +10765,11 @@ table.grid tr.grid-range-row > td {
   flex: 1;
   min-width: 0;
 }
+.grid-star {
+  margin-left: 0.1em;
+  font-weight: 700;
+  color: var(--custom-dot);
+}
 .grid-tag {
   display: inline-block;
   padding: 0 0.35rem;

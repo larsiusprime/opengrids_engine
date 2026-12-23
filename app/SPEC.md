@@ -286,7 +286,8 @@ The defender changes which comps a grid shows, never the rules.
   cap is marked) with **Use** on each not in the grid.
 - **Custom comp…** (beside Rows…): type a parcel ID or address; each sale found shows its date, price, distance and,
   as warning tags, where it falls outside the comp rules (*Living area −62%*, *Other neighborhood*). **Add** puts it
-  in the grid as **Custom comp**, beside the others, in a pale green column, adjusted the same way as every comp.
+  in the grid beside the others, numbered on with an asterisk (*Comp 5\**, a footnote under the grid saying what
+  it means), in a pale green column, its dot on the range green, adjusted the same way as every comp.
 - **Marked:** a comp swapped in by hand is tagged **hand**; under the title, *Edited: 2 of 5 by hand*, who chose
   which on hover, and **Reset** (back to the rules' comps, undone from the toast). Present shows the same tags and
   column, without the menus.
