@@ -1,6 +1,8 @@
-/** A project's data, one question at a time (SPEC §5, D14): an overview, then the model, the parcel universe, the
- * sales record, the time adjustment, how a grid groups its rows, photos and a review. With an OAK box project, the
- * steps after the model fill themselves: each says what came in, and Next moves on. */
+/** A project's setup (SPEC §5, D14): a checklist of what the grids use, the model, the parcels, the sales, the time
+ * adjustment, how a grid groups its rows and photos. Until it's set up, each opens in a dialog, one after another;
+ * the model comes first and the rest open once it's in. With everything in, the same page is the project's settings:
+ * an item's Change or Look unfolds it in place, one at a time. */
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button, Radio, RadioGroup } from "react-aria-components";
 import {
@@ -20,50 +22,32 @@ import {
   useSkipAddresses,
 } from "../api/data";
 import { useGridSetup } from "../api/grids";
-import { AddButton } from "../components/AddButton";
+import { useRules } from "../api/rules";
 import { SmallButton } from "../components/Buttons";
 import { Disclose } from "../components/Disclose";
 import { FileEntry, FileName } from "../components/FileEntry";
 import { Choice, Tick } from "../components/Form";
+import { ModalWindow } from "../components/ModalWindow";
+import { PickPath } from "../components/PickPath";
 import { Pill } from "../components/Pill";
-import { type Step, StepFoot, StepFrame, StepPage, type StepStatus } from "../components/Steps";
-import { TipOn } from "../components/Tip";
+import { StepFoot, StepPage, type StepStatus } from "../components/Steps";
 import { Waiting } from "../components/Waiting";
-import { desktop, useCanPickFile } from "../desktop";
 import { day } from "../lib/format";
 import { useModelGroup } from "../lib/groups";
 import { say, t } from "../wording";
+import { CompRules, ResetRules, rulesSummary } from "./CompRules";
 import { GridRows } from "./GridRows";
 
 const d = t.data;
-const ORDER = ["overview", "model", "parcels", "sales", "time", "rows", "photos", "review"] as const;
+const u = t.setup;
+export const ORDER = ["model", "parcels", "sales", "time", "rows", "rules", "photos"] as const;
 export type Key = (typeof ORDER)[number];
 
-const stepStore = (projectId: string) => `oakshield.data.step.${projectId}`;
-
-/** Open the wizard at this step next time it shows (from the Grid tab: "Change how rows are grouped"). */
-export function rememberStep(projectId: string, key: Key) {
-  sessionStorage.setItem(stepStore(projectId), key);
-}
-
-/** Where the wizard was, kept for the session per project, so a reload opens the same step. */
-function useStep(projectId: string, start: Key): [Key, (k: Key) => void] {
-  const store = stepStore(projectId);
-  const [step, setStep] = useState<Key>(() => {
-    const saved = sessionStorage.getItem(store);
-    return ORDER.includes(saved as Key) ? (saved as Key) : start;
-  });
-  return [
-    step,
-    (k: Key) => {
-      sessionStorage.setItem(store, k);
-      setStep(k);
-    },
-  ];
+export function isKey(k: string | undefined): k is Key {
+  return ORDER.includes(k as Key);
 }
 
 function statusOf(key: Key, s: DataSummary): StepStatus {
-  if (key === "overview") return "blank";
   const groups = s.groups;
   if (key === "model") return groups.length ? "done" : "blank";
   if (!groups.length) return "blank";
@@ -72,111 +56,255 @@ function statusOf(key: Key, s: DataSummary): StepStatus {
   if (key === "time")
     return groups.some((g) => g.facts.time_adjusted && g.facts.older_more === false) ? "attention" : "done";
   if (key === "photos") return s.photos ? "done" : "blank";
-  if (key === "review") return groups.some((g) => g.readiness.errors > 0) ? "blocked" : "done";
   return "done";
 }
 
-export function DataWizard({
+/** The checklist, and the dialog of the item open (`step`, from the address: #/projects/<id>/setup/<step>). */
+export function Setup({
   projectId,
   summary,
+  step,
+  go,
   onFind,
 }: {
   projectId: string;
   summary: DataSummary;
-  /** Out of Data, to find a parcel and its grid (step 4). */
+  step: Key | null;
+  /** Open an item's dialog; null closes it. */
+  go: (k: Key | null) => void;
+  /** Out of setup, to find a parcel and its grid. */
   onFind: () => void;
 }) {
   const has = summary.groups.length > 0;
-  const [current, go] = useStep(projectId, has ? "review" : "overview");
-  const steps: Step[] = ORDER.map((key) => ({
-    key,
-    title: d.step[key],
-    status: statusOf(key, summary),
-    disabled: key !== "overview" && key !== "model" && !has,
-  }));
-  const at = ORDER.indexOf(current);
+  const errors = summary.groups.reduce((n, g) => n + g.readiness.errors, 0);
+  const ready = has && errors === 0;
+  // The next to do: the first left blank (photos are optional, so only once all the rest are in).
+  const next = ORDER.find((k) => statusOf(k, summary) === "blank");
+  // Set up ›, or a project not yet ready: Back and Next through the items. Change… or Look… on a project that's set
+  // up: just that item, and Close.
+  const [walking, setWalking] = useState(false);
+  // Set up, and not walking through: an item unfolds in the list, not in a dialog.
+  const inline = ready && !(walking && step !== null);
+  return (
+    <div className="setup">
+      <section className="panel setup-sheet" aria-labelledby="setup-title">
+        <h2 id="setup-title">{ready ? u.title : u.first}</h2>
+        <p className="setup-lede">{ready ? u.lede : u.firstLede}</p>
+        <ol className="setup-list">
+          {ORDER.map((k, i) => {
+            const status = statusOf(k, summary);
+            const locked = k !== "model" && !has;
+            const now = k === next && !locked;
+            const fold = inline && status !== "blank";
+            const open = fold && step === k;
+            return (
+              <li
+                key={k}
+                className={[
+                  "setup-row",
+                  status,
+                  now ? "now" : "",
+                  locked ? "locked" : "",
+                  open ? "open" : "",
+                ].join(" ")}
+              >
+                {locked ? (
+                  <span />
+                ) : fold ? (
+                  <Button
+                    className="button setup-fold"
+                    aria-expanded={open}
+                    onPress={() => {
+                      setWalking(false);
+                      go(open ? null : k);
+                    }}
+                  >
+                    <ChevronRight aria-hidden="true" size="1em" className="disclose-icon" />
+                    {k === "sales" || k === "time" ? u.look : u.change}
+                  </Button>
+                ) : (
+                  <Button
+                    className={now ? "button button-primary" : "button"}
+                    onPress={() => {
+                      setWalking(true);
+                      go(k);
+                    }}
+                  >
+                    {status === "blank" ? u.setUp : k === "sales" || k === "time" ? u.look : u.change}
+                  </Button>
+                )}
+                <span className="setup-dot" aria-hidden="true">
+                  {status === "done" ? "✓" : status === "attention" ? "!" : i + 1}
+                </span>
+                <span className="setup-name">{d.step[k]}</span>
+                <span className="setup-value">
+                  {locked ? u.locked : <ItemValue projectId={projectId} summary={summary} k={k} />}
+                </span>
+                {open && (
+                  <div className="setup-panel">
+                    <Item projectId={projectId} summary={summary} step={k} go={go} walking={false} inline />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {has && (
+          <>
+            <ByGroup summary={summary}>
+              {(g) => <Notes summary={summary} group={g} many={summary.groups.length > 1} />}
+            </ByGroup>
+            <div className="setup-foot">
+              {errors > 0 && (
+                <span>
+                  <Pill v="bad" /> {d.review.notReady({ errors })}
+                </span>
+              )}
+              <span className="wiz-grow" />
+              <Button className="button button-primary" isDisabled={!ready} onPress={onFind}>
+                {u.findParcel}
+              </Button>
+            </div>
+          </>
+        )}
+      </section>
+      <ModalWindow
+        title={
+          step === null
+            ? u.title
+            : walking || !ready
+              ? `${d.step[step]} · ${u.of({ n: ORDER.indexOf(step) + 1, all: ORDER.length })}`
+              : d.step[step]
+        }
+        isOpen={step !== null && !inline}
+        onClose={() => {
+          setWalking(false);
+          go(null);
+        }}
+        className={step ? `setup-modal setup-modal-${step}` : "setup-modal"}
+        dismissable={false}
+      >
+        <div className="setup-step">
+          {step && (
+            <Item projectId={projectId} summary={summary} step={step} go={go} walking={walking || !ready} />
+          )}
+        </div>
+      </ModalWindow>
+    </div>
+  );
+}
+
+/** One item's page. In a dialog, walking through: Back goes to the item before; Next to the one after, Done (the
+ * last) back to the list. Unfolded in the list (`inline`), neither: only the page's own buttons. Before the model is
+ * in, only the model's item opens. */
+function Item({
+  projectId,
+  summary,
+  step,
+  go,
+  walking,
+  inline = false,
+}: {
+  projectId: string;
+  summary: DataSummary;
+  step: Key;
+  go: (k: Key | null) => void;
+  walking: boolean;
+  inline?: boolean;
+}) {
+  const has = summary.groups.length > 0;
+  const at = ORDER.indexOf(step);
   const prev = ORDER[at - 1];
   const after = ORDER[at + 1];
-  const nav: Nav = {
-    back: prev ? () => go(prev) : null,
-    next: after ? { label: d.next({ step: d.step[after] }), onPress: () => go(after) } : null,
-    go,
-  };
-  const page = {
-    overview: <Overview nav={nav} />,
+  const close = () => go(null);
+  const nav: Nav = inline
+    ? { back: null, next: null, go }
+    : !walking
+      ? { back: close, backLabel: u.close, next: null, go: close }
+      : {
+          back: prev && has ? () => go(prev) : () => go(null),
+          backLabel: prev && has ? undefined : u.close,
+          next: after
+            ? { label: d.next({ step: d.step[after] }), onPress: () => go(after) }
+            : { label: u.done, onPress: () => go(null) },
+          go,
+        };
+  if (step !== "model" && !has) return <ModelStep projectId={projectId} summary={summary} nav={nav} />;
+  return {
     model: <ModelStep projectId={projectId} summary={summary} nav={nav} />,
     parcels: <ParcelsStep projectId={projectId} summary={summary} nav={nav} />,
     sales: <SalesStep summary={summary} nav={nav} />,
     time: <TimeStep summary={summary} nav={nav} />,
     rows: <RowsStep projectId={projectId} summary={summary} nav={nav} />,
+    rules: <RulesStep projectId={projectId} summary={summary} nav={nav} />,
     photos: <PhotosStep projectId={projectId} summary={summary} nav={nav} />,
-    review: <Review projectId={projectId} summary={summary} nav={nav} onFind={onFind} />,
-  }[current];
-  return (
-    <section className="data" aria-label={d.steps}>
-      <StepFrame steps={steps} current={current} go={(k) => go(k as Key)} label={d.steps}>
-        {page}
-      </StepFrame>
-    </section>
-  );
+  }[step];
 }
 
 type Nav = {
+  /** None when the item's unfolded in the list. */
   back: (() => void) | null;
+  /** Back's words, if not Back: Close, on the first. */
+  backLabel?: string | undefined;
   next: { label: string; onPress: () => void } | null;
-  go: (k: Key) => void;
+  go: (k: Key | null) => void;
 };
 
-// ---------- Shared pieces ----------
-
-/** A folder or a file to bring in: the window's own dialog, or, in a browser, its path typed. */
-function PickPath({
-  kind,
-  label,
-  onPath,
-}: {
-  kind: "folder" | "file";
-  label: string;
-  onPath: (path: string) => void;
-}) {
-  const canPick = useCanPickFile();
-  const [typed, setTyped] = useState("");
-  if (canPick)
+/** What an item holds, in a line beside its name. */
+function ItemValue({ projectId, summary, k }: { projectId: string; summary: DataSummary; k: Key }) {
+  const r = d.review;
+  const gs = summary.groups;
+  const one = gs.length === 1 ? gs[0] : undefined;
+  if (!gs.length) return <>{u.notYet}</>;
+  const sum = (f: (g: GroupSummary) => number) => gs.reduce((n, g) => n + f(g), 0);
+  if (k === "model")
     return (
-      <AddButton
-        onPress={async () => {
-          const path = kind === "folder" ? await desktop.pickFolder() : await desktop.pickFile();
-          if (path) onPath(path);
-        }}
-      >
-        {label}
-      </AddButton>
+      <>
+        {one
+          ? r.modelValue({ model: say.models.names(one.model.model), name: one.model.name })
+          : u.groups({ n: gs.length, names: gs.map((g) => g.model.group_label).join(", ") })}
+      </>
     );
+  if (k === "parcels") {
+    const all = sum((g) => g.facts.parcels);
+    const have = sum((g) => g.with_address?.parcels ?? 0);
+    return (
+      <>
+        {u.parcels({
+          parcels: all,
+          address: have === 0 ? r.noAddresses : have >= all ? r.allAddresses : r.someAddresses({ have }),
+        })}
+      </>
+    );
+  }
+  if (k === "sales") return <>{u.sales({ sales: sum((g) => g.facts.sales) })}</>;
+  if (k === "time") return <>{gs.some((g) => g.facts.time_adjusted) ? r.timeYes : r.timeNo}</>;
+  if (k === "rows")
+    return one ? <RowsValue projectId={projectId} group={one.model.model_group} /> : u.rowsMany;
+  if (k === "rules")
+    return one ? <RulesValue projectId={projectId} group={one.model.model_group} /> : u.rulesMany;
+  if (!summary.photos) return <>{u.optional}</>;
   return (
-    <form
-      className="data-path"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (typed.trim()) onPath(typed.trim());
-      }}
-    >
-      <TipOn text={d.noPicker}>
-        <AddButton isDisabled>{label}</AddButton>
-      </TipOn>
-      <span className="entry-slot-or">{d.orPath}</span>
-      <input
-        className="input data-path-input"
-        aria-label={d.path}
-        placeholder={d.path}
-        value={typed}
-        onChange={(e) => setTyped(e.target.value)}
-      />
-      <Button type="submit" className="button" isDisabled={!typed.trim()}>
-        {d.use}
-      </Button>
-    </form>
+    <>
+      {u.photos({
+        parcels: sum((g) => g.with_photo?.parcels ?? 0),
+        sales: sum((g) => g.with_photo?.sales ?? 0),
+      })}
+    </>
   );
 }
+
+function RowsValue({ projectId, group }: { projectId: string; group: string }) {
+  const setup = useGridSetup(projectId, group);
+  return <>{setup.data ? say.grid.groupList(setup.data.groups) : "…"}</>;
+}
+
+function RulesValue({ projectId, group }: { projectId: string; group: string }) {
+  const rules = useRules(projectId, group);
+  return <>{rules.data ? rulesSummary(rules.data.rules) : "…"}</>;
+}
+
+// ---------- Shared pieces ----------
 
 function Failed({ error }: { error: Error | null }) {
   return error ? <p className="error">{error.message}</p> : null;
@@ -194,7 +322,7 @@ function FromProject({ children }: { children?: React.ReactNode }) {
 
 function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
-    <table className="tbl data-facts">
+    <table className="tbl house data-facts">
       <tbody>
         {rows.map(([name, value]) => (
           <tr key={name}>
@@ -239,24 +367,6 @@ function ByGroup({
   );
 }
 
-// ---------- Overview ----------
-
-function Overview({ nav }: { nav: Nav }) {
-  const o = d.overview;
-  return (
-    <>
-      <StepPage title={o.title} lede={o.lede}>
-        <ol className="wiz-lede">
-          {[o.model, o.parcels, o.sales, o.time, o.photos].map((what) => (
-            <li key={what}>{what}</li>
-          ))}
-        </ol>
-      </StepPage>
-      <StepFoot next={{ label: o.start, onPress: () => nav.go("model") }} />
-    </>
-  );
-}
-
 // ---------- 1. Model (F1) ----------
 
 function ModelStep({ projectId, summary, nav }: { projectId: string; summary: DataSummary; nav: Nav }) {
@@ -278,7 +388,7 @@ function ModelStep({ projectId, summary, nav }: { projectId: string; summary: Da
             ])}
           />
         </StepPage>
-        <StepFoot back={nav.back} next={nav.next} />
+        <StepFoot back={nav.back} backLabel={nav.backLabel} next={nav.next} />
       </>
     );
   return (
@@ -360,7 +470,8 @@ function ModelChooser({
         </StepPage>
         <StepFoot
           back={onCancel ?? nav.back}
-          next={onCancel ? null : { label: nav.next?.label ?? "", onPress: () => {}, disabled: true }}
+          backLabel={onCancel ? undefined : nav.backLabel}
+          next={onCancel || !nav.next ? null : { label: nav.next.label, onPress: () => {}, disabled: true }}
           note={onCancel ? undefined : m.chooseFirst}
         />
       </>
@@ -415,7 +526,7 @@ function ModelChooser({
           <FileName filename={info.name} path={info.folder} />
           <SmallButton onPress={() => inspect.reset()}>{d.change}</SmallButton>
         </p>
-        <table className="tbl data-groups" aria-label={m.groups}>
+        <table className="tbl house data-groups" aria-label={m.groups}>
           <thead>
             <tr>
               <th>{m.group}</th>
@@ -462,6 +573,7 @@ function ModelChooser({
       </StepPage>
       <StepFoot
         back={onCancel ?? nav.back}
+        backLabel={onCancel ? undefined : nav.backLabel}
         next={{
           label: m.bringIn,
           disabled: groups.length === 0,
@@ -558,8 +670,9 @@ function ParcelsStep({ projectId, summary, nav }: { projectId: string; summary: 
       </StepPage>
       <StepFoot
         back={nav.back}
+        backLabel={nav.backLabel}
         next={
-          choosing && noAddresses && nav.next
+          choosing && noAddresses
             ? { label: p.skip, onPress: () => skip.mutate(true, { onSuccess: () => nav.go("sales") }) }
             : nav.next
         }
@@ -717,7 +830,7 @@ function SalesStep({ summary, nav }: { summary: DataSummary; nav: Nav }) {
         <FromProject>{d.nothingToDo}</FromProject>
         <ByGroup summary={summary}>{(g) => <Facts rows={rows(g.facts)} />}</ByGroup>
       </StepPage>
-      <StepFoot back={nav.back} next={nav.next} />
+      <StepFoot back={nav.back} backLabel={nav.backLabel} next={nav.next} />
     </>
   );
 }
@@ -745,7 +858,7 @@ function TimeStep({ summary, nav }: { summary: DataSummary; nav: Nav }) {
         <FromProject>{d.nothingToDo}</FromProject>
         <ByGroup summary={summary}>{(g) => <TimeLines facts={g.facts} />}</ByGroup>
       </StepPage>
-      <StepFoot back={nav.back} next={nav.next} />
+      <StepFoot back={nav.back} backLabel={nav.backLabel} next={nav.next} />
     </>
   );
 }
@@ -767,12 +880,39 @@ function RowsStep({ projectId, summary, nav }: { projectId: string; summary: Dat
         )}
         {group && <GridRows key={group} projectId={projectId} group={group} />}
       </StepPage>
-      <StepFoot back={nav.back} next={nav.next} />
+      <StepFoot back={nav.back} backLabel={nav.backLabel} next={nav.next} />
     </>
   );
 }
 
-// ---------- 6. Photos ----------
+// ---------- 6. Comp rules ----------
+
+function RulesStep({ projectId, summary, nav }: { projectId: string; summary: DataSummary; nav: Nav }) {
+  const [group, setGroup] = useModelGroup(projectId, summary);
+  return (
+    <>
+      <StepPage>
+        {summary.groups.length > 1 && (
+          <Choice
+            label={t.rules.group}
+            value={group}
+            options={summary.groups.map((g) => [g.model.model_group, g.model.group_label] as const)}
+            onChange={setGroup}
+          />
+        )}
+        {group && <CompRules key={group} projectId={projectId} group={group} />}
+      </StepPage>
+      <StepFoot
+        left={group && <ResetRules key={group} projectId={projectId} group={group} />}
+        back={nav.back}
+        backLabel={nav.backLabel}
+        next={nav.next}
+      />
+    </>
+  );
+}
+
+// ---------- 7. Photos ----------
 
 function PhotosStep({ projectId, summary, nav }: { projectId: string; summary: DataSummary; nav: Nav }) {
   const [changing, setChanging] = useState(false);
@@ -828,114 +968,18 @@ function PhotosStep({ projectId, summary, nav }: { projectId: string; summary: D
       <StepPage title={ph.title} lede={ph.lede}>
         {body}
       </StepPage>
-      <StepFoot back={nav.back} next={nav.next} />
+      <StepFoot back={nav.back} backLabel={nav.backLabel} next={nav.next} />
     </>
   );
 }
 
-// ---------- 7. Review ----------
+// ---------- What to know ----------
 
-function Review({
-  projectId,
-  summary,
-  nav,
-  onFind,
-}: {
-  projectId: string;
-  summary: DataSummary;
-  nav: Nav;
-  onFind: () => void;
-}) {
+/** The engine's notes on a model group's data, and parcels without an address, under the checklist. */
+function Notes({ summary, group, many }: { summary: DataSummary; group: GroupSummary; many: boolean }) {
   const r = d.review;
-  if (!summary.groups.length)
-    return (
-      <>
-        <StepPage title={r.title} lede={r.noModel} />
-        <StepFoot back={nav.back} />
-      </>
-    );
-  const errors = summary.groups.reduce((n, g) => n + g.readiness.errors, 0);
-  const parcels = summary.groups.reduce((n, g) => n + g.facts.parcels, 0);
-  const sales = summary.groups.reduce((n, g) => n + g.facts.sales, 0);
-  const change = (k: Key) => <SmallButton onPress={() => nav.go(k)}>{d.change}</SmallButton>;
-  return (
-    <>
-      <StepPage title={r.title}>
-        <p className="data-from">
-          {errors > 0 ? (
-            <>
-              <Pill v="bad" /> {r.notReady({ errors })}
-            </>
-          ) : (
-            <>
-              <Pill v="ok" /> {r.ready({ parcels, sales })}
-            </>
-          )}
-        </p>
-        <ByGroup summary={summary}>
-          {(g) => <ReviewGroup projectId={projectId} summary={summary} group={g} change={change} />}
-        </ByGroup>
-      </StepPage>
-      <StepFoot
-        back={nav.back}
-        next={{ label: r.findParcel, onPress: onFind, disabled: errors > 0, primary: true }}
-      />
-    </>
-  );
-}
-
-function ReviewGroup({
-  projectId,
-  summary,
-  group,
-  change,
-}: {
-  projectId: string;
-  summary: DataSummary;
-  group: GroupSummary;
-  change: (k: Key) => React.ReactNode;
-}) {
-  const r = d.review;
-  const setup = useGridSetup(projectId, group.model.model_group);
-  const m = group.model;
   const f = group.facts;
   const have = group.with_address?.parcels ?? 0;
-  const rows: [string, React.ReactNode][] = [
-    [
-      r.model,
-      <>
-        {r.modelValue({ model: say.models.names(m.model), name: m.name })} {change("model")}
-      </>,
-    ],
-    [
-      r.parcels,
-      <>
-        {r.parcelsValue({
-          parcels: f.parcels,
-          address:
-            have === 0 ? r.noAddresses : have >= f.parcels ? r.allAddresses : r.someAddresses({ have }),
-        })}{" "}
-        {change("parcels")}
-      </>,
-    ],
-    [r.sales, r.salesValue({ sales: f.sales })],
-    [r.time, f.time_adjusted ? r.timeYes : r.timeNo],
-    [
-      r.rows,
-      <>
-        {r.rowsValue({ names: setup.data ? say.grid.groupList(setup.data.groups) : "…" })} {change("rows")}
-      </>,
-    ],
-    [
-      r.photos,
-      <>
-        {group.with_photo
-          ? r.photosValue({ parcels: group.with_photo.parcels, sales: group.with_photo.sales })
-          : r.noPhotos}{" "}
-        {change("photos")}
-      </>,
-    ],
-  ];
   const notes: { key: string; v: "bad" | "slight"; text: string; fix?: string | null }[] =
     group.readiness.issues.map((i) => ({
       key: `${i.field}-${i.message}`,
@@ -945,22 +989,18 @@ function ReviewGroup({
     }));
   if (have < f.parcels && have > 0 && !summary.addresses_skipped)
     notes.push({ key: "addresses", v: "slight", text: d.parcels.missing({ n: f.parcels - have }) });
+  if (!notes.length) return null;
   return (
     <>
-      <Facts rows={rows} />
-      {notes.length > 0 && (
-        <>
-          <p className="data-sub">{r.toKnow}</p>
-          <ul className="data-issues">
-            {notes.map((n) => (
-              <li key={n.key}>
-                <Pill v={n.v} /> {n.text}
-                {n.fix && <span className="data-fix"> {r.fix({ fix: n.fix })}</span>}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <p className="data-sub">{many ? u.toKnow({ group: group.model.group_label }) : r.toKnow}</p>
+      <ul className="data-issues">
+        {notes.map((n) => (
+          <li key={n.key}>
+            <Pill v={n.v} /> {n.text}
+            {n.fix && <span className="data-fix"> {r.fix({ fix: n.fix })}</span>}
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

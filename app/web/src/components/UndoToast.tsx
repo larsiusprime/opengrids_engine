@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Button } from "react-aria-components";
+import { createPortal } from "react-dom";
 import { clearUndo, onUndo, type UndoOffer } from "../lib/undo";
 import { t } from "../wording";
 
 const SHOWN_MS = 6000;
 
-/** "Removed parks · Undo" at the bottom of the window for a few seconds after a remove (lib/undo.ts). */
+/** "Removed parks · Undo" at the bottom of the window for a few seconds after a remove (lib/undo.ts). On the page's
+ * body, over any open dialog, so an undo offered from inside one (Back to the defaults) can be pressed. */
 export function UndoToast() {
   const [offer, setOffer] = useState<UndoOffer | null>(null);
   useEffect(() => onUndo(setOffer), []);
@@ -15,8 +17,8 @@ export function UndoToast() {
     return () => clearTimeout(timer);
   }, [offer]);
   if (!offer) return null;
-  return (
-    <div className="undo-toast" role="status">
+  return createPortal(
+    <div className="undo-toast" role="status" data-react-aria-top-layer="true">
       <span>{offer.text}</span>
       <Button
         className="button button-small"
@@ -27,6 +29,7 @@ export function UndoToast() {
       >
         {t.buttons.undo}
       </Button>
-    </div>
+    </div>,
+    document.body,
   );
 }

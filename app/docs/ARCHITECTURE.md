@@ -16,7 +16,8 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
 
 - `app.py` builds the FastAPI app: the routers in `routes/`, `/api/version` (app and engine), and the built page
   from `web/` (copied there by `npm run build`).
-- `routes/projects.py` (create, list, rename, delete to the trash, show in folder) and `routes/app_settings.py`
+- `routes/projects.py` (create, list with each project's lists, accounts and the day it was last opened, load a
+  project folder from elsewhere, mark one opened, rename, delete to the trash, show in folder) and `routes/app_settings.py`
   (display, zoom, where projects are kept). `routes/common.py` has `load_project` and `editing`.
 - `projects.py`: a project is a folder under the storage location (`Documents/OAK Shield` by default) with
   `oakshield.json` (id, name, revision, created) and `in/` for its files. Saves are atomic (`atomic.py`) and locked
@@ -33,9 +34,21 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
   address; `grid()` runs the engine's `CompGridEngine.grid` on the cached dataset and lays the result out in the row
   groups, with each parcel's address and whether it has a photo. `setup()` is a group's row grouping: `data/grid/<group>.json`
   if the user saved one (kept in step with the model's fields), else `suggest()`'s, by the fields' names.
+- `rules.py`, `routes/rules.py`: a model group's comp rules and field rules (SPEC G6), `data/rules/<group>.json`.
+  `config()` says them as the engine's config (a "widen to" limit is a peel `max_relax`, held when it's the start);
+  `directions()` become the fields' expected impact in `data.dataset` (a dataset per set of directions, cached).
+  `outside()` says where a sale falls outside the rules (the owner's comp).
+- `prep.py`: a grid's comps chosen by hand (SPEC G5), `data/prep/<group>/<key>.json`. `grids.grid()` runs the rules'
+  grid, then, if the parcel has one, the engine's `grid(key, comps=[…])` on the same rules, and marks each comp by
+  who chose it; `set_comps`/`reset_comps`/`find_sale` back the grid's controls.
+- `protests.py`, `routes/protests.py`: protest lists (SPEC §7), each `data/lists/<id>.json` (its name, file name, day
+  added, the matching parcel keys in the file's order and the IDs that matched none); a removed list goes to
+  `data/lists/removed/` until restored. `inspect()` picks the column whose IDs match the most parcels, across the
+  model groups (`data.match_key`); `view()` gives each account its group and address.
 - `tables.py`: reading users' tables (CSV as its file is written: UTF-8, UTF-16 or cp1252; Parquet; Excel), keys as
   text, never geometry.
-- `appsettings.py`: the app's own settings, in the user's config folder (`oakshield/`).
+- `appsettings.py`: the app's own settings, in the user's config folder (`oakshield/`): where projects are kept, the
+  projects listed (id to folder), and the day each was last opened.
 - `models.py`: the pydantic base. Every field is required in the API schema, so the generated types have no
   optional fields that are always there.
 
@@ -43,14 +56,20 @@ The shape is OAK box's. A Python server on 127.0.0.1 serves a React page into a 
 
 - React 19, Vite, TanStack Query, React Compiler. The API types are generated from the server's OpenAPI schema
   (`openapi.json` to `src/api/schema.d.ts`), so the page and the server type-check together.
-- `src/lib/route.ts`: the address (`#/`, `#/new`, `#/projects/<id>`). `src/App.tsx` picks the screen;
-  `src/AppMenus.tsx` answers the menu commands.
-- Screens: `HomeScreen` (projects), `NewProjectScreen`, `ProjectScreen`: two folder tabs, `GridTab` (SPEC §6: find
-  a parcel, then its grid; `api/grids.ts`) and `DataWizard` (SPEC §5: an overview,
-  then one step per page, in `components/Steps.tsx`'s frame, trimmed from OAK box's; in a browser, without the
-  window's file dialog, a path is typed). The step open is kept per project for the session. `api/data.ts` holds its
-  calls. Its Grid rows step is `GridRows`. `lib/groups.ts` keeps the model group
-  worked in, per project, for the session.
+- `src/lib/route.ts`: the address (`#/`, `#/new`, `#/projects/<id>`, and in a project its view: `…/setup[/<item>]`,
+  `…/parcel/<group>/<key>`, `…/lists/<list>[/<group>/<key>]`). `src/App.tsx` picks the screen; `src/AppMenus.tsx`
+  answers the menu commands. `inProject(id, view)` moves.
+- `components/OakBand.tsx`: the lid (⌂, ⚙, the plate, a project's Setup and Present). `components/PickPath.tsx`: a
+  folder, a data file or a project's `oakshield.json` from the window's dialog (`__main__._Picker`); in a plain
+  browser the button is off.
+- Screens: `HomeScreen` (SPEC G0: the oak boards and the projects), `NewProjectScreen`, `ProjectScreen` (G1: picks the
+  view from the address). Its views: `ProjectHome` (the lists, or Which parcel? with `lib/recent.ts`'s parcels opened
+  lately), `ListScreen` (§7: a list's accounts and a grid), `Grid` (`FindParcel`, `ParcelGrid`, `Present`;
+  `api/grids.ts`) and `Setup` (SPEC §5: the checklist, each item's step in a dialog with `components/Steps.tsx`'s
+  `StepPage`/`StepFoot`; `api/data.ts`). Its Grid rows item is `GridRows` (with the field rules), its Comp rules item
+  `CompRules` (`api/rules.ts`). `Defend.tsx` holds a grid's hand controls: the ⋯ actions, Swap, Owner's comp, the
+  Edited line and Reset. `lib/groups.ts` keeps the model group
+  worked in, per project, for the session. `api/lists.ts` holds the lists' calls.
 - `src/wording/en.json` holds every word, separators and suggested names included; `wording.gen.ts` types it.
   `wording/logic.ts`'s `say` holds what needs code first: field and model names by id (falling back to a readable
   form of the id), a group's name, a list of names. Python's `FIELD_LABELS` and `MODEL_LABELS` are for its own

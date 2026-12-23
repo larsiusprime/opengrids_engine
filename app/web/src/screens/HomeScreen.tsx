@@ -1,44 +1,115 @@
+/** The projects page (SPEC §6, G0): two oak boards at the top, New project (Create) and Import existing (Load…, a
+ * project folder from elsewhere, opened where it is); under them, on oak too, the projects, the most recently
+ * opened first. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FolderOpen, Trash2 } from "lucide-react";
-import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Button, Input, SearchField } from "react-aria-components";
 import { api, type Project, unwrap } from "../api/client";
-import { AddButton } from "../components/AddButton";
+import type { components } from "../api/schema";
+import { MoreMenu } from "../components/Buttons";
+import { ModalWindow } from "../components/ModalWindow";
 import { OakBand } from "../components/OakBand";
-import { navigate } from "../lib/route";
+import { PickPath } from "../components/PickPath";
+import { inProject, navigate } from "../lib/route";
 import { t } from "../wording";
+
+type Entry = components["schemas"]["ProjectEntry"];
+const h = t.home;
+/** With more projects than this, a box filters them by name. */
+const FILTER_FROM = 10;
 
 export function HomeScreen() {
   const projects = useQuery({
     queryKey: ["projects"],
     queryFn: async () => unwrap(await api.GET("/api/projects")),
   });
+  const [q, setQ] = useState("");
+  const all = projects.data ?? [];
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = all.filter((p) => words.every((w) => p.name.toLowerCase().includes(w)));
 
   return (
     <>
       <OakBand page={{ kind: "projects" }} />
-      <div className="home">
-        <div className="home-main">
-          <section className="panel" aria-labelledby="projects-title">
-            <header className="panel-head">
-              <h1 id="projects-title">{t.home.projectsTitle}</h1>
-              <AddButton primary onPress={() => navigate({ name: "new" })}>
-                {t.home.newProject}
-              </AddButton>
+      <div className="home-page">
+        <h1 className="visually-hidden">{t.appTitle}</h1>
+        <div className="home-start">
+          <section className="board" aria-labelledby="new-title">
+            <div className="board-sheet start-card">
+              <h2 id="new-title">{h.newTitle}</h2>
+              <Button
+                className="button button-primary start-button"
+                onPress={() => navigate({ name: "new" })}
+              >
+                {h.create}
+              </Button>
+            </div>
+          </section>
+          <section className="board" aria-labelledby="load-title">
+            <div className="board-sheet start-card">
+              <h2 id="load-title">{h.loadTitle}</h2>
+              <LoadExisting />
+            </div>
+          </section>
+        </div>
+        <section className="board" aria-labelledby="projects-title">
+          <div className="board-sheet home-list">
+            <header className="home-list-head">
+              <h2 id="projects-title">{h.projectsTitle}</h2>
+              {all.length > FILTER_FROM && (
+                <SearchField className="home-filter" value={q} onChange={setQ} aria-label={h.filter}>
+                  <Input className="input" placeholder={h.filter} />
+                </SearchField>
+              )}
             </header>
-            {projects.data?.length === 0 && <p className="empty">{t.home.noProjects}</p>}
-            <ul className="rows">
-              {projects.data?.map((p) => (
+            {projects.data?.length === 0 && <p className="empty">{h.noProjects}</p>}
+            {all.length > 0 && shown.length === 0 && <p className="empty">{h.noMatch({ q: q.trim() })}</p>}
+            <ul className="home-rows">
+              {shown.map((p) => (
                 <ProjectRow key={p.id} project={p} />
               ))}
             </ul>
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
     </>
   );
 }
 
-function ProjectRow({ project: p }: { project: Project }) {
+/** Load…: the window's file dialog, to pick the project's oakshield.json; then the project opens where it is. */
+function LoadExisting() {
+  const load = useMutation({
+    mutationFn: async (folder: string) => unwrap(await api.POST("/api/projects/load", { body: { folder } })),
+    onSuccess: (p) => inProject(p.id),
+  });
+  return (
+    <>
+      <PickPath
+        kind="project"
+        label={h.load}
+        onPath={(folder) => load.mutate(folder)}
+        button={(onPress, disabled) => (
+          <Button
+            className="button start-button"
+            isDisabled={disabled || load.isPending}
+            onPress={() => onPress?.()}
+          >
+            {h.load}
+          </Button>
+        )}
+      />
+      {load.error && (
+        <p className="error" role="alert">
+          {load.error.message}
+        </p>
+      )}
+    </>
+  );
+}
+
+function ProjectRow({ project: p }: { project: Entry }) {
+  const [deleting, setDeleting] = useState(false);
   const show = useMutation({
     mutationFn: async () =>
       unwrap(
@@ -48,55 +119,59 @@ function ProjectRow({ project: p }: { project: Project }) {
       ),
   });
   return (
-    <li className="row">
-      <div className="row-main">
-        <a className="row-title" href={`#/projects/${p.id}`}>
-          {p.name}
-        </a>
-        <span className="row-meta">{t.home.created({ date: p.created_at.slice(0, 10) })}</span>
+    <li className="home-row">
+      <div className="home-row-main">
+        <span className="home-row-name">{p.name}</span>
+        <span className="home-row-meta">{h.counts({ lists: p.lists, accounts: p.accounts })}</span>
         {show.error && (
           <p className="error" role="alert">
             {show.error.message}
           </p>
         )}
       </div>
-      <div className="row-buttons">
-        <Button className="button" onPress={() => navigate({ name: "project", id: p.id })}>
-          {t.home.open}
-        </Button>
-        <Button className="button" isDisabled={show.isPending} onPress={() => show.mutate()}>
-          <FolderOpen aria-hidden="true" size="1em" />
-          {t.home.showInFolder}
-        </Button>
-        <DeleteProject project={p} />
-      </div>
+      <span className="home-row-when">
+        {p.opened ? h.opened({ date: p.opened }) : h.created({ date: p.created_at.slice(0, 10) })}
+      </span>
+      <Button className="button" onPress={() => inProject(p.id)}>
+        {h.open}
+      </Button>
+      <MoreMenu
+        label={h.more({ name: p.name })}
+        items={[
+          ["show", h.showInFolder],
+          ["delete", h.delete],
+        ]}
+        onAction={(k) => (k === "show" ? show.mutate() : setDeleting(true))}
+      />
+      <DeleteProject project={p} isOpen={deleting} onClose={() => setDeleting(false)} />
     </li>
   );
 }
 
 /** Delete sends the project folder to the Recycle Bin, after saying where it is. */
-function DeleteProject({ project }: { project: Project }) {
+function DeleteProject({
+  project,
+  isOpen,
+  onClose,
+}: {
+  project: Project;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
   const queryClient = useQueryClient();
   return (
-    <DialogTrigger>
-      <Button className="button button-danger">
-        <Trash2 aria-hidden="true" size="1em" />
-        {t.home.delete}
-      </Button>
-      <ModalOverlay className="modal-overlay" isDismissable>
-        <Modal className="modal">
-          <Dialog className="modal-body" role="alertdialog">
-            {({ close }) => (
-              <DeleteBody
-                project={project}
-                close={close}
-                onDeleted={() => void queryClient.invalidateQueries({ queryKey: ["projects"] })}
-              />
-            )}
-          </Dialog>
-        </Modal>
-      </ModalOverlay>
-    </DialogTrigger>
+    <ModalWindow
+      title={t.deleteProject.title({ name: project.name })}
+      isOpen={isOpen}
+      onClose={onClose}
+      alert
+    >
+      <DeleteBody
+        project={project}
+        close={onClose}
+        onDeleted={() => void queryClient.invalidateQueries({ queryKey: ["projects"] })}
+      />
+    </ModalWindow>
   );
 }
 
@@ -129,9 +204,6 @@ function DeleteBody({
   const d = t.deleteProject;
   return (
     <>
-      <Heading slot="title" className="modal-title">
-        {d.title({ name: project.name })}
-      </Heading>
       <p className={disk.data ? "mono" : ""}>{disk.data ? disk.data.folder : d.measuring}</p>
       {remove.error && (
         <p className="error" role="alert">

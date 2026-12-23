@@ -152,6 +152,31 @@ def test_pinned_comp(engine, sold_subject, ds):
         assert len(pinned) == 1 and pinned[0]["key"] == far
 
 
+def test_bench_holds_the_grid(engine, sold_subject):
+    g = engine.grid(sold_subject)
+    keys = [b["key"] for b in g.bench]
+    assert len(keys) == len(set(keys)) > len(g.comps)
+    assert {c["key"] for c in g.comps} <= set(keys)
+    for b in g.bench:
+        assert b["final_price"] == pytest.approx(b["sale_price_time_adj"] + b["total_adj"])
+
+
+def test_hand_picked_comps(engine, sold_subject, ds):
+    g = engine.grid(sold_subject)
+    spare = [b["key"] for b in g.bench if b["key"] not in {c["key"] for c in g.comps}]
+    far = ds.sales[ds.sales["district"] != g.subject["district"]]["key"].iloc[0]
+    picked = [spare[0], g.comps[0]["key"], far, "no such parcel"]
+    h = engine.grid(sold_subject, comps=picked)
+    assert [c["key"] for c in h.comps] == picked[:3]
+    # the same rates, the same bench: only which comps are shown changed
+    assert h.unit_adjs == g.unit_adjs
+    assert [b["key"] for b in h.bench] == [b["key"] for b in g.bench]
+    same = next(c for c in h.comps if c["key"] == g.comps[0]["key"])
+    assert same["final_price"] == pytest.approx(g.comps[0]["final_price"])
+    assert h.comps[2]["distance_miles"] is not None and h.comps[2]["distance_miles"] > 0
+    assert engine.grid(sold_subject, comps=[]).comps == []
+
+
 def test_size_config(engine, sold_subject):
     g = engine.grid(sold_subject, config={"grid": {"size": 6}})
     assert len(g.comps) == 6
@@ -209,3 +234,15 @@ def test_mi_shrinkage_switch(engine, sold_subject, ds):
     off = engine.grid(sold_subject, config={**cfg, "fwl": {"mi_shrinkage": False}}).unit_adjs["bedrooms"]
     assert on != off
     assert abs(off - 7500) < abs(on - 7500)      # the synthetic truth
+
+
+def test_fwl_yes_no_field(ds, sold_subject):
+    """A yes/no field the model doesn't have: its variants are True and False, which pandas would read as a row
+    mask if asked for a column by a list of them."""
+    sales = ds.sales.assign(near_park=ds.sales.index % 3 == 0)
+    uni = ds._universe.assign(near_park=ds._universe.index.to_series().map(hash).values % 3 == 0)
+    fields = {**ds.fields, "near_park": FieldMeta("Near a park", is_categorical=True)}
+    ds2 = Dataset(sales, ds.contributions, uni, fields=fields, spatial_ladder=ds.spatial_ladder)
+    g = CompGridEngine(ds2).grid(sold_subject, config={"adj_fields": ds.modeled_features + ["near_park"]})
+    assert g.fwl_fields == ["near_park"]
+    assert isinstance(g.unit_adjs["near_park"], dict) and g.unit_adjs["near_park"]

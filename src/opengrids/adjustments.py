@@ -223,7 +223,8 @@ class AdjustmentEngine:
                 for val in dummies.columns:
                     col = f"{feat}_{canon(val)}"
                     dummy_cols[feat][canon(val)] = col
-                    x = dummies[[val]].astype(float)
+                    # One column by its label: a list of a bool label (True/False) would be read as a row mask.
+                    x = dummies[val].astype(float).to_frame()
                     x_stars[col] = x.values.flatten() - LinearRegression().fit(z, x).predict(z).flatten()
             else:
                 x = df_fwl[[feat]].apply(pd.to_numeric, errors="coerce").fillna(0)

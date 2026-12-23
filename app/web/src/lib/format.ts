@@ -15,6 +15,18 @@ export function signedWhole(v: number): string {
   return `${r > 0 ? "+" : "−"}${num(Math.abs(r))}`;
 }
 
+/** A dollar adjustment: whole units of the currency with its sign ("+$1,692", "−$923", "$0"), so it isn't read as
+ * the field's own units. */
+export function signedMoney(v: number, currency: string): string {
+  const r = Math.round(v);
+  const m = new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(Math.abs(r));
+  return r === 0 ? m : `${r > 0 ? "+" : "−"}${m}`;
+}
+
 /** A value as a model has it: a number to two places at most (whole from 100 up), text as it is, "—" for none. */
 export function fieldValue(v: unknown): string {
   if (v === null || v === undefined || v === "") return num(null);

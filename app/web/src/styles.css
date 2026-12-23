@@ -34,12 +34,38 @@
   --btn-top: #ffffff;
   --btn-bottom: #dadada;
   --btn-edge: #9a9a9a;
+  /* a raised button's own outer edge (.button), run on along a menu that hangs from it */
+  --btn-line: #505357;
+  /* a red button (.modal-x; .button-danger's colours) */
+  --danger: #b53a30;
+  --danger-hover: #c1453b;
+  --danger-edge: #541510;
+  --danger-hi: #ea8a80;
+  --danger-lo: #6c1d17;
+  /* the oak of the lid and the projects page's boards */
+  --oak-edge: #4a2e15;
+  --oak-light: #d1a26b;
+  --oak-mid: #b98450;
+  --oak-dark: #a8723f;
   --btn-text: #1c1e20;
   --primary-top: #4a86d8;
   --primary-bottom: #2c62b4;
   --primary-edge: #1f4b8e;
   --focus: #1f6fe0;
   --link: #1d5bb8;
+  --group-head: #c6d7ef; /* a comp grid group's heading: a deeper blue than a table's header row */
+  --group-line: #000; /* the outline round each group of a comp grid */
+  --subj-bg: #fff9db; /* the comp grid's subject column: pale yellow */
+  --subj-band: #f8f0c6; /* its stripes */
+  --subj-line: #c9b458; /* the thin gold line round it */
+  --owner-tint: #eaf5ea; /* the owner's comp column: pale green */
+  --owner-band: #dcefdc; /* its stripes */
+  --custom-dot: #3d8b3d; /* a custom comp's dot on the range */
+  --range-dot: #33507a; /* a comp's dot on the range, its label and the median */
+  --range-line: #6a8cc0; /* the edge of the range's bar */
+  --range-track: #9aa3ad; /* the scale under it */
+  --model-mark: #c9a227; /* the model value's diamond */
+  --model-mark-line: #6b5410;
 
   --well: #e3e3e3;
   --well-edge: #a3a6aa;
@@ -54,6 +80,25 @@
   --ok-tint: #e7f5ec;
   --ok-edge: #a6d8b8;
   --warn-tint: #fff4e0;
+  --paper-frame: #6b4a2a; /* a dialog's sheet: its dark oak edge */
+  --paper-drop: 0 2px 5px rgba(40, 22, 6, 0.45); /* and the shadow it casts on the frame */
+  --hint-mark: #7d8590;
+  /* A dialog's inside (D19): the page's dark boards, their seam with the frame and the shade under it, and how far
+     the sheet sits in from the frame. */
+  --boards: #3a2818;
+  --seam: rgba(25, 12, 3, 0.9);
+  --shade: rgba(0, 0, 0, 0.4);
+  /* the sheet's gap to the frame, all round: the brass bar's edge and its room beside the ✕, so the sheet's right
+     edge is the ✕'s */
+  --inset: 7px;
+  /* Every scroll bar: Windows 2000's, the buttons' grey and bevel on a dotted track; its arrows in --btn-text. */
+  --sb-face: #efefed;
+  --sb-dot: #c8cacd;
+  --sb-dot-light: #f4f4f2;
+  --sb-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M3.5 0L7 4H0z' fill='%231c1e20'/%3E%3C/svg%3E");
+  --sb-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%231c1e20'/%3E%3C/svg%3E");
+  --sb-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 3.5L4 0v7z' fill='%231c1e20'/%3E%3C/svg%3E");
+  --sb-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0l4 3.5L0 7z' fill='%231c1e20'/%3E%3C/svg%3E"); /* the (?) before a label with a tip */
   --warn-edge: #f0c78a;
   --bad-tint: #fde8e8;
   --bad-edge: #f3b4b4;
@@ -468,20 +513,15 @@ a.row-title:hover {
   flex: none;
 }
 
-/* Add something (components/AddButton.tsx): on its own line, as wide as its words. */
+/* Add something (components/AddButton.tsx): on its own line, as wide as its words, at the right, where what it
+   adds is taken away again: its right edge is the − buttons' (lined up with them where there are any). A row of
+   buttons after a list (Add, and another way to add) is .add-row, at the right edge too. */
 .add-button {
-  justify-self: start;
-  align-self: start;
-}
-
-/* After the list it adds to: at the list's right edge, outside any frame (AddButton end). A row of buttons after a
-   list (Add, and another way to add) is .add-row, at the right edge too. */
-.add-button.add-end {
   display: flex;
   width: fit-content;
   margin-left: auto;
   justify-self: end;
-  align-self: end;
+  align-self: start;
 }
 .add-row {
   display: flex;
@@ -602,7 +642,7 @@ a.row-title:hover {
   border-radius: 0 0 2px 2px;
 }
 /* Adding to the file (an ID, a field) is inside it, below its rows, at its right edge. */
-.entry-body > .add-button.add-end {
+.entry-body > .add-button {
   margin-top: 0;
 }
 /* A list of entries (More files, Shapefiles): one width, the widest entry's, and its Add button at that right edge. */
@@ -834,11 +874,6 @@ a.row-title:hover {
   .disclose-icon {
     transition: none;
   }
-}
-/* A sortable column that isn't sorted by yet: a faint ↕ says it can be. */
-.sort-hint {
-  color: var(--muted);
-  opacity: 0.55;
 }
 /* A link that leaves the app (components/ExternalLink.tsx): its ↗. */
 .link-out-icon {
@@ -1422,8 +1457,11 @@ a.row-title:hover {
    plate on the frame (no text on bare wood), what it says on one sheet of white paper inside. */
 .modal {
   width: min(100%, 34rem);
-  max-height: calc(100vh - 2rem);
-  overflow: auto;
+  /* Never taller than the screen: the title bar and the buttons stay in view, the sheet between them scrolls. */
+  max-height: calc(100vh - 2 * var(--sp));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 0 9px 9px;
   border: 1px solid #4a2e15;
   border-radius: 4px;
@@ -1436,11 +1474,23 @@ a.row-title:hover {
     0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
+.modal-dlg {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  outline: none;
+}
+
 .modal-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 0;
   padding: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
   outline: none;
 }
 
@@ -3341,38 +3391,6 @@ ul.mg-checks {
   flex: none;
   opacity: 0.45;
 }
-/* "4 values ˅": a small button (.button.button-small), a little apart from what it follows. */
-.vals-button {
-  margin-left: calc(0.4 * var(--sp));
-}
-/* The popover is never taller than the room it has (react-aria sets its max-height): the list scrolls inside. */
-.vals-popover {
-  display: flex;
-  flex-direction: column;
-  width: 24rem;
-  max-width: 92vw;
-}
-.vals-body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: max(calc(0.4 * var(--sp)), min(0.4rem, var(--gap-min)));
-  min-height: 0;
-  padding: calc(0.6 * var(--sp)) calc(0.7 * var(--sp));
-  overflow: hidden;
-  outline: none;
-}
-.vals-body > * {
-  flex: none;
-}
-.vals-title {
-  margin: 0;
-  font-size: 0.95rem;
-}
-.vals-file {
-  color: var(--muted);
-  font-weight: 400;
-}
 .vals-sub {
   margin: 0;
   color: var(--muted);
@@ -3380,70 +3398,6 @@ ul.mg-checks {
 }
 .vals-search-input {
   width: 100%;
-}
-/* The list is the one part that shrinks. */
-.vals-body > .vals-scroll {
-  flex: 1 1 auto;
-  min-height: 4rem;
-  max-height: 20rem;
-  overflow-y: auto;
-  border-top: 1px solid var(--rule);
-}
-.vals-sort {
-  display: inline-flex;
-  gap: max(calc(0.2 * var(--sp)), min(0.2rem, var(--gap-min)));
-  align-items: center;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  background: none;
-  border: 0;
-}
-.vals-sort:hover {
-  color: var(--text);
-  text-decoration: underline;
-}
-.vals-n .vals-sort {
-  justify-content: flex-end;
-  width: 100%;
-}
-.vals-tbl {
-  width: 100%;
-  font-size: 0.85rem;
-}
-.vals-th {
-  position: sticky;
-  top: 0;
-  padding: calc(0.15 * var(--sp)) calc(0.3 * var(--sp));
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-align: left;
-  background: var(--panel);
-}
-.vals-td {
-  padding: calc(0.1 * var(--sp)) calc(0.3 * var(--sp));
-  border-bottom: 1px solid var(--cell-line);
-}
-.vals-v {
-  overflow-wrap: anywhere;
-}
-.vals-n {
-  position: relative;
-  isolation: isolate;
-  width: 6rem;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.vals-bar {
-  position: absolute;
-  top: 0.25rem;
-  bottom: 0.25rem;
-  left: 0;
-  z-index: -1;
-  background: var(--select);
-  border-radius: 2px;
 }
 
 /* Your own fields (Land use & building type): one table, the add row last. */
@@ -4886,48 +4840,6 @@ tr.vt-level > td:first-child {
   border: 1px dashed var(--rule);
   border-radius: var(--radius);
 }
-.dt-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-}
-/* Fixed: columns take their set widths, or share what's left equally, whatever is in them; so tables with the
-   same columns line up. */
-table.dt {
-  table-layout: fixed;
-}
-table.tbl.dt > * > tr > :is(th, td) {
-  border: 1px solid var(--rule);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dt-th {
-  position: relative;
-}
-.dt-sort {
-  width: 100%;
-}
-.cs-n .dt-sort {
-  justify-content: flex-end;
-}
-.dt-arrow {
-  font-size: 0.65rem;
-  color: var(--muted);
-  min-width: 0.6rem;
-}
-.dt-grip {
-  position: absolute;
-  top: 0;
-  right: -3px;
-  width: 7px;
-  height: 100%;
-  cursor: col-resize;
-  z-index: 1;
-  touch-action: none;
-}
-.dt-grip:hover {
-  background: rgba(26, 86, 184, 0.25);
-}
 .tbl tbody tr.md-roll :where(td) {
   background: var(--info-tint);
 }
@@ -5459,28 +5371,65 @@ under what it's about; a file appended as rows {
   margin: 0 var(--pad) var(--pad);
 }
 
-/* The dialog's title: a brass plate on its frame. */
-.modal-body > .modal-title {
-  justify-self: stretch;
+/* The dialog's title bar: brass across the whole top of the window (components/ModalWindow), its title in the
+   middle and a red square ✕ at its right. */
+.modal-bar {
+  flex: none;
   display: flex;
   align-items: center;
+  gap: 0.5rem;
+  margin: 0 -9px;
+  padding: calc(0.3 * var(--sp)) 6px calc(0.3 * var(--sp)) calc(0.6 * var(--sp));
+  color: var(--plate-text);
+  border-bottom: 1px solid var(--plate-edge);
+  background: linear-gradient(to bottom, var(--plate-hi), var(--plate-mid) 55%, var(--plate-lo));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 1px 2px rgba(30, 15, 0, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.modal-bar > .modal-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   justify-content: center;
   /* A flex box drops the spaces at its words' edges ("GDV_REID in" beside a file's name): the gap puts one back. */
   column-gap: 0.3em;
   text-align: center;
-  margin: 8px 0;
-  padding: calc(0.3 * var(--sp)) calc(1.6 * var(--sp));
+  /* the ✕'s width on the left too, so the title is in the middle */
+  padding-left: 1.6rem;
   font-size: 1.1rem;
   font-weight: 650;
-  color: var(--plate-text);
-  border: 1px solid var(--plate-edge);
-  border-radius: 3px;
-  background: linear-gradient(to bottom, var(--plate-hi), var(--plate-mid) 55%, var(--plate-lo));
+}
+/* The ✕: a square red button, the dialog's Cancel or Close. */
+.modal-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--paper);
+  background: var(--danger);
+  border: 1px solid var(--danger-edge);
+  border-radius: 2px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 1px 1px rgba(30, 15, 0, 0.45),
-    0 2px 5px rgba(30, 15, 0, 0.2);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    inset 1px 1px 0 var(--danger-hi),
+    inset -1px -1px 0 var(--danger-lo);
+  cursor: pointer;
+}
+.modal-x[data-hovered] {
+  background: var(--danger-hover);
+}
+.modal-x[data-pressed] {
+  box-shadow:
+    inset 1px 1px 0 var(--danger-lo),
+    inset -1px -1px 0 var(--danger-hi);
+}
+.modal-x[data-focus-visible] {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
 }
 
 /* The sheet: everything after the title, one continuous piece of paper set into the frame. Each part is the sheet's
@@ -5494,15 +5443,10 @@ under what it's about; a file appended as rows {
   background: var(--paper);
 }
 
-.modal-body > :not(.modal-title):first-child,
-.modal-body > .modal-title + * {
+.modal-body > :not(.modal-title):first-child {
   margin-top: 9px;
   padding-top: calc(0.8 * var(--sp));
   border-radius: 2px 2px 0 0;
-}
-
-.modal-body > .modal-title + * {
-  margin-top: 0;
 }
 
 .modal-body > :not(.modal-title):last-child {
@@ -5547,156 +5491,35 @@ under what it's about; a file appended as rows {
   font-size: 1.05rem;
 }
 
-/* The plate's trail (OakBand): Projects › project › tab › step. Crumbs above you are links, underlined like
-   engraving; the one you're on is bold; a crumb with a list opens it (Manila, its entries on paper). */
-.crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* What the plate says (OakBand): where you are, engraved: OAK Shield, New project, or the project's name, and the
+   protest list open in it. */
+.plate-title {
   font-size: 0.95rem;
+  font-weight: 700;
   line-height: 1;
-}
-
-.crumb-li {
-  display: flex;
-  align-items: center;
-}
-
-.crumb-li + .crumb-li::before {
-  content: "›";
-  padding: 0 calc(0.2 * var(--sp));
-  font-weight: 700;
-  opacity: 0.5;
-}
-
-.crumb {
-  display: inline-flex;
-  gap: max(calc(0.25 * var(--sp)), min(0.25rem, var(--gap-min)));
-  align-items: center;
-  padding: calc(0.22 * var(--sp)) calc(0.4 * var(--sp));
-  font: inherit;
-  color: var(--plate-text);
   white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: rgba(42, 29, 6, 0.35);
-  text-underline-offset: 3px;
-  background: none;
-  border: none;
-  border-radius: 3px;
-  cursor: pointer;
+  padding: calc(0.22 * var(--sp)) calc(0.4 * var(--sp));
 }
 
-.crumb.here {
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.crumb:is(:hover, [data-hovered], [data-pressed], [aria-expanded="true"]) {
-  text-decoration: none;
-  background: rgba(255, 255, 255, 0.35);
-  box-shadow: inset 0 0 0 1px rgba(106, 82, 32, 0.45);
-}
-
-.crumb:focus-visible,
-.crumb[data-focus-visible] {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
-
-.crumb-li > span.crumb.here {
-  cursor: default;
-}
-
-.crumb-li > span.crumb.here:hover {
-  background: none;
-  box-shadow: none;
-}
-
-.crumb-pop {
-  min-width: 20rem;
-  max-width: 28rem;
-  padding: calc(0.35 * var(--sp));
-  background: var(--manila);
-  border: 1px solid var(--manila-edge);
-  border-radius: 6px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-}
-
-.crumb-list {
-  max-height: 70vh;
-  overflow-y: auto;
-  padding: calc(0.25 * var(--sp)) 0;
-  background: var(--paper);
-  border: 1px solid var(--paper-edge);
-  border-radius: 2px;
-  outline: none;
-}
-
-.crumb-item {
-  display: flex;
-  gap: max(calc(0.6 * var(--sp)), min(0.6rem, var(--gap-min)));
-  align-items: baseline;
-  padding: calc(0.28 * var(--sp)) calc(0.7 * var(--sp));
-  cursor: pointer;
-  outline: none;
-}
-
-.crumb-item.sub {
-  padding-left: calc(1.6 * var(--sp));
-}
-
-.crumb-item[data-focused],
-.crumb-item[data-hovered] {
-  background: var(--select);
-}
-
-.crumb-item.on {
-  font-weight: 700;
-  background: var(--head);
-}
-
-.crumb-item.off,
-.crumb-item[data-disabled] {
-  color: #9a9a9a;
-  cursor: default;
-}
-
-.crumb-item-t {
-  display: grid;
-  gap: max(calc(0.05 * var(--sp)), min(0.05rem, var(--gap-min)));
-}
-
-.crumb-item-t small {
-  font-size: 0.78rem;
+.plate-sub {
   font-weight: 400;
-  color: var(--muted);
+  opacity: 0.75;
+  margin-left: calc(0.35 * var(--sp));
 }
 
-.crumb-item-s {
+/* A project's own buttons, at the lid's right: Setup, Present. */
+.oak-right {
+  display: flex;
+  align-self: stretch;
+  gap: max(calc(0.4 * var(--sp)), 0.35rem);
   margin-left: auto;
-  font-size: 0.8rem;
-  color: var(--muted);
 }
-
-.crumb-item-s.run {
-  font-weight: 600;
-  color: var(--active);
+.oak-btn.oak-btn-main {
+  font-weight: 700;
 }
-
-.crumb-sep {
-  height: 1px;
-  margin: calc(0.25 * var(--sp)) 0;
-  background: var(--paper-rule);
-}
-
-.crumb-foot {
-  margin: 0;
-  padding: calc(0.35 * var(--sp)) calc(0.4 * var(--sp)) calc(0.1 * var(--sp));
-  font-size: 0.78rem;
-  color: var(--manila-ink);
+.oak-btn[data-disabled] {
+  opacity: 0.55;
+  cursor: default;
 }
 
 /* ---------- D21: a major step's landing page ---------- */
@@ -6071,12 +5894,6 @@ under what it's about; a file appended as rows {
 }
 .field-tools > .button.button-small {
   margin-left: 0;
-}
-/* "13,053 values ▾": one width on every row, its words to the right, so the counts line up. */
-.field-tools > .button.vals-button {
-  display: inline-flex;
-  justify-content: flex-end;
-  width: 8.5rem;
 }
 .as-cap .field-tools > :first-child {
   flex: 0 1 11rem;
@@ -7872,9 +7689,6 @@ div.map-wait-ask small {
   min-width: 0;
 }
 .wiz-samples > .field-tools,
-.wiz-samples > .vals-button {
-  max-width: 100%;
-}
 /* First in its cell, the values button needs no gap before it (the gap pushed it past the row). */
 .wiz-samples > .button-small:first-child {
   margin-left: 0;
@@ -8342,12 +8156,12 @@ section.wiz-section:has(> .cf-tbl),
 }
 /* Every dialog's buttons, last on its sheet, sit on the foot strip; a heading on the sheet starts a new section. */
 .modal-body > .form-actions:last-child {
-  margin-top: calc(0.4 * var(--sp));
+  margin-top: 0;
   padding: calc(0.6 * var(--sp)) calc(0.9 * var(--sp));
   background: #f6f6f3;
   border-top: 1px solid var(--rule);
 }
-.modal-body > :is(h3, h4, .wiz-sub, .wiz-section-head-row):not(.modal-title + *) {
+.modal-body > :is(h3, h4, .wiz-sub, .wiz-section-head-row):not(:first-child) {
   margin-top: calc(0.4 * var(--sp));
   padding-top: calc(0.8 * var(--sp));
   border-top: 1px solid var(--rule);
@@ -8500,9 +8314,6 @@ section.wiz-section:has(> .cf-tbl),
   display: grid;
   width: max-content;
   max-width: 100%;
-}
-.wiz-loc > .vals-button {
-  margin-left: auto;
 }
 .wiz-loc > .show-on-map {
   min-width: 8.5rem;
@@ -8842,16 +8653,9 @@ tr.rv-picked > td {
   }
 }
 
-/* A values button's count alone, and a Map button's icon alone, where there's no room for their words. */
-.vals-button .vals-short {
-  display: none;
-}
 .as-cap.cap-narrow .vals-button .vals-long,
 .as-cap.cap-narrow .show-on-map .som-label {
   display: none;
-}
-.as-cap.cap-narrow .vals-button .vals-short {
-  display: inline;
 }
 .as-cap.cap-narrow .wiz-samples > .button.vals-button,
 .as-cap.cap-narrow .wiz-samples > .show-on-map {
@@ -9662,9 +9466,6 @@ th.vt-map {
   gap: max(calc(0.4 * var(--sp)), min(0.4rem, var(--gap-min)));
   align-items: center;
 }
-.data-path-input {
-  width: min(100%, 28rem);
-}
 .data-note {
   font-size: 0.9rem;
   max-width: 44rem;
@@ -9685,7 +9486,7 @@ th.vt-map {
   margin: calc(0.8 * var(--sp)) 0 calc(0.2 * var(--sp));
 }
 
-/* ---------- The Grid tab (screens/GridTab.tsx, SPEC §6) ---------- */
+/* ---------- A parcel's grid (screens/Grid.tsx, SPEC §6) ---------- */
 
 .grid-tab {
   background: var(--panel);
@@ -9726,13 +9527,82 @@ th.vt-map {
   margin: 0;
   font-size: 1.2rem;
 }
+/* The grid scrolls in its own box, which fills the sheet: the names row and the price lines stay at its top (the
+   price lines under the names row, as far down as it is tall: --grid-head), net adjustment and adjusted price at its
+   foot, and the range and model value under the box. The photos scroll away. */
 .grid-scroll {
-  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
 }
+table.grid > thead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+table.grid > tbody.grid-top {
+  position: sticky;
+  top: var(--grid-head);
+  z-index: 2;
+}
+table.grid > tbody.grid-top > tr:last-child > :is(th, td) {
+  border-bottom: 2px solid var(--rule);
+}
+table.grid > tfoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+/* The grid fills the page under the lid: its sheet as tall as the page, the grid's box what's left in it. */
+.project-page:has(> .panel > .grid-view) {
+  display: flex;
+  flex-direction: column;
+}
+.project-page > .panel:has(> .grid-view) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.list-split:has(.grid-view) {
+  height: 100%;
+  align-items: stretch;
+}
+.list-main:has(> .grid-view) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100vh - 7rem);
+}
+.grid-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.grid-view > :not(.grid-scroll) {
+  flex: none;
+}
+/* The names' column as wide as the longest, the subject and comps sharing the rest equally (fixed layout). */
+/* Separate borders, each cell drawing its own: collapsed ones stay behind when the pinned rows move. */
 table.grid {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   width: 100%;
   font-size: 0.9rem;
+  table-layout: fixed;
+}
+.grid-label-col {
+  width: 17em;
+}
+/* However many comps (--cols: the subject and the comps), each keeps room for its values: past that, the grid scrolls
+   sideways rather than squeezing them. */
+table.grid {
+  min-width: calc(17em + var(--cols) * 8rem);
+}
+table.grid th[scope="row"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid th {
@@ -9745,6 +9615,9 @@ table.grid td {
   padding: 0.22rem 0.55rem;
   border-bottom: 1px solid var(--cell-line);
   white-space: nowrap;
+  /* A value too wide for its column ends in "…" rather than pushing the grid wider. */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid tbody th {
@@ -9762,8 +9635,75 @@ table.grid tfoot th {
 table.grid td {
   text-align: right;
 }
-table.grid .grid-subj {
-  background: #eef3fa;
+/* The grid's own stripes: a field and its adjustment line share one (GroupRows), so they read as one. */
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr > :is(th, td) {
+  background: var(--paper);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr.grid-band > :is(th, td) {
+  background: var(--zebra);
+}
+/* The owner's comp: a pale green column, striped like the rest. */
+table.grid tr > .grid-owner {
+  background: var(--owner-tint);
+}
+table.grid tr.grid-band > .grid-owner {
+  background: var(--owner-band);
+}
+/* The subject: a pale yellow column with its own stripes, a thin gold line round it from its name to the adjusted
+   price; a group's heading runs blue across it. */
+table.grid tr > .grid-subj {
+  background: var(--subj-bg);
+  border-left: 1px solid var(--subj-line);
+  border-right: 1px solid var(--subj-line);
+}
+table.grid tr.grid-band > .grid-subj {
+  background: var(--subj-band);
+}
+table.grid tr.grid-adjusted > .grid-subj {
+  background: var(--subj-band);
+}
+table.grid tr.grid-sec > .grid-subj {
+  background: var(--group-head);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid .grid-who .grid-subj {
+  border-top: 1px solid var(--subj-line);
+}
+table.grid tfoot tr:last-child .grid-subj {
+  border-bottom: 1px solid var(--subj-line);
+}
+/* A field's adjustment line: under its values, its name indented and small; no line between the two. */
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr.grid-field:not(.grid-alone) > :is(th, td) {
+  border-bottom: 0;
+}
+/* A field's or a group's button, square, before its name; a name without one keeps its place. */
+.grid-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  vertical-align: middle;
+}
+.tool-button.grid-fold {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.grid-fold-space {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+.grid-fold[aria-expanded="true"] .disclose-icon {
+  transform: rotate(90deg);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr.grid-adj > th {
+  padding-left: calc(0.55rem + 1.15rem + 0.4rem);
+  font-weight: 400;
+  font-size: 0.9em;
+  color: var(--muted);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-photos td {
@@ -9778,59 +9718,93 @@ table.grid .grid-who th {
   font-weight: 400;
   line-height: 1.3;
   border-bottom: 0;
+  /* A long address wraps under its name, so however many comps there are, they share the width. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+/* A photo fills its column (up to a size), and opens bigger on a click. */
+.grid-photo {
+  all: unset;
+  display: block;
+  cursor: zoom-in;
+}
+.grid-photo[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 .grid-photos img,
 .grid-nophoto {
-  display: inline-block;
-  width: 9.5rem;
-  height: 6.6rem;
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
   object-fit: cover;
   border-radius: 4px;
 }
 .grid-nophoto {
+  box-sizing: border-box;
   border: 1px dashed var(--frame);
   color: var(--muted);
-  line-height: 6.6rem;
+  display: grid;
+  place-items: center;
   font-size: 0.85rem;
 }
-/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
-table.grid .grid-sec th {
-  padding-top: calc(0.7 * var(--sp));
-  border-bottom: 2px solid var(--frame);
-  font-size: 0.95rem;
+.photo-modal {
+  width: min(100%, 70rem);
+}
+.photo-big {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.photo-big img {
+  max-width: 100%;
+  max-height: calc(100vh - 14rem);
+  object-fit: contain;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
-table.grid .grid-inner th {
-  font-weight: 400;
-  padding-left: 1.6rem;
+table.grid tr.grid-sec > :is(th, td) {
+  font-size: 1.05em;
+  background: var(--group-head);
+}
+/* Each group in one black outline: its blue heading, and its fields or its one summed line. The
+   groups follow on without a gap: one shares its bottom line with the next one's top. */
+table.grid > tbody.grid-group > tr:first-child > :is(th, td) {
+  border-top: 2px solid var(--group-line);
+}
+table.grid > tbody.grid-group:has(+ tbody.grid-gap) > tr:last-child > :is(th, td) {
+  border-bottom: 2px solid var(--group-line);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
-table.grid .grid-inner td {
-  color: var(--muted);
+table.grid > tbody.grid-group > tr > :first-child {
+  border-left: 2px solid var(--group-line);
+}
+table.grid > tbody.grid-group > tr > :last-child {
+  border-right: 2px solid var(--group-line);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid > tbody.grid-gap td {
+  height: 0.6rem;
+  padding: 0;
+  border-bottom: 0;
 }
 .grid-val {
   margin-right: 0.35rem;
 }
-.grid-open {
-  all: unset;
-  color: var(--link);
-  cursor: pointer;
-}
-.grid-open[data-focus-visible] {
-  outline: 2px solid var(--focus);
-}
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-net th {
-  border-top: 2px solid var(--frame);
+  border-top: 2px solid var(--rule);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-net td {
-  border-top: 2px solid var(--frame);
+  border-top: 2px solid var(--rule);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
 table.grid .grid-adjusted td {
   background: var(--select);
-  font-size: 0.95rem;
+  font-size: 1.05em;
 }
 .adj-up {
   color: var(--ok);
@@ -9841,57 +9815,116 @@ table.grid .grid-adjusted td {
 .adj-zero {
   color: var(--muted);
 }
-.grid-sum {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(2 * var(--sp));
-  margin-top: calc(0.8 * var(--sp));
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--frame);
-  border-radius: var(--radius);
-  background: #fffbe8;
-}
-.grid-sum-item {
-  display: flex;
+/* The bottom line: a value over a small line (the model value's name; how far a comp is from it). */
+.grid-stack {
+  display: inline-flex;
   flex-direction: column;
-}
-
-/* The Data wizard's Grid rows step (screens/GridRows.tsx). */
-.rows-group {
-  border: 1px solid var(--frame);
-  border-radius: var(--radius);
-  background: var(--panel);
-  padding: calc(0.5 * var(--sp)) calc(0.8 * var(--sp));
-  margin: calc(0.6 * var(--sp)) 0;
-  max-width: 44rem;
-}
-.rows-head {
-  display: flex;
-  flex-wrap: wrap;
   align-items: flex-end;
-  gap: max(calc(0.6 * var(--sp)), min(0.6rem, var(--gap-min)));
+  line-height: 1.2;
 }
-.rows-count {
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+.grid-stack > small,
+.grid-stack > span {
+  font-size: 0.8em;
+  font-weight: 400;
+}
+.grid-stack > small:not([class]) {
   color: var(--muted);
-  margin-left: auto;
-  font-size: 0.9rem;
 }
-.rows-fields {
-  list-style: none;
-  padding: 0;
-  margin: calc(0.4 * var(--sp)) 0 0;
+.grid-sub {
+  display: block;
+  font-size: 0.85em;
+  font-weight: 400;
+  color: var(--muted);
 }
-.rows-fields li {
+/* The comps' range to scale (Range). */
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr.grid-range-row > td {
+  white-space: normal;
+  vertical-align: middle;
+}
+.range {
+  position: relative;
+  height: 5.4rem;
+  margin: 0 1.2rem;
+  --y: 2.4rem;
+}
+.range-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--y) - 1px);
+  height: 2px;
+  background: var(--range-track);
+}
+.range-band {
+  position: absolute;
+  top: calc(var(--y) - 0.45rem);
+  height: 0.9rem;
+  background: var(--group-head);
+  border: 1px solid var(--range-line);
+}
+.range-median {
+  position: absolute;
+  top: calc(var(--y) - 0.75rem);
+  height: 1.5rem;
+  border-left: 2px dashed var(--range-dot);
+}
+.range-dot {
+  position: absolute;
+  top: var(--y);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.1rem 0;
-  border-bottom: 1px solid var(--cell-line);
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--range-dot);
+  background: var(--range-dot);
+  color: var(--paper);
+  font-size: 0.7rem;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
 }
-.rows-fields .field {
-  width: 17rem;
-  flex: none;
+.range-dot.range-custom {
+  background: var(--custom-dot);
+  box-shadow: 0 0 0 1px var(--custom-dot);
+}
+.range-label {
+  position: absolute;
+  top: calc(var(--y) + 0.85rem);
+  font-size: 0.72em;
+  line-height: 1.1;
+  color: var(--range-dot);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.range-label.range-low {
+  top: calc(var(--y) + 1.6rem);
+}
+.range-label.range-median-label {
+  top: calc(var(--y) + 2.35rem);
+}
+.range-median-label::before {
+  content: "┆ ";
+}
+.range-model {
+  position: absolute;
+  top: var(--y);
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1px solid var(--model-mark-line);
+  background: var(--model-mark);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.range-model-label {
+  position: absolute;
+  top: 0.1rem;
+  font-size: 0.78em;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 
 /* Several model groups: one section per group in the Data steps, and the group picker above the Grid tab. */
@@ -9900,4 +9933,1074 @@ table.grid .grid-adjusted td {
 }
 .grid-group {
   margin-bottom: var(--sp);
+}
+
+/* ---------- The projects page (screens/HomeScreen.tsx) ---------- */
+
+/* Oak boards lying in the box, each holding a sheet of white paper: New project and Import existing side by side, the
+   projects under them. The boards are the lid's own oak (assets/oak-h.svg). */
+.home-page {
+  display: grid;
+  gap: max(calc(1 * var(--sp)), min(1rem, var(--gap-min)));
+  max-width: 60rem;
+  margin: 0 auto;
+}
+.home-start {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: max(calc(1 * var(--sp)), min(1rem, var(--gap-min)));
+}
+.board {
+  padding: calc(1 * var(--sp)) calc(1.2 * var(--sp));
+  border: 1px solid var(--oak-edge);
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(255, 248, 235, 0.3),
+      rgba(255, 248, 235, 0.06) 42%,
+      rgba(60, 30, 5, 0.04) 58%,
+      rgba(60, 30, 5, 0.2)
+    ),
+    url("./assets/oak-h.svg") 0 50% / 1280px max(120px, 100%) repeat-x,
+    linear-gradient(to bottom, var(--oak-light), var(--oak-mid) 60%, var(--oak-dark));
+  box-shadow:
+    0 1px 0 rgba(255, 240, 215, 0.35) inset,
+    0 3px 8px rgba(0, 0, 0, 0.55);
+}
+.board-sheet {
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 2px;
+  box-shadow: 0 2px 6px rgba(40, 20, 0, 0.45);
+}
+.start-card {
+  display: grid;
+  justify-items: center;
+  gap: calc(0.7 * var(--sp));
+  padding: calc(1.1 * var(--sp)) var(--pad);
+}
+.start-card h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.start-card .entry-slot-or,
+.start-card input {
+  font-size: 0.9rem;
+}
+.button.start-button {
+  min-width: 8rem;
+  min-height: 34px;
+  justify-content: center;
+  font-size: 1rem;
+}
+.home-list {
+  padding: calc(0.4 * var(--sp)) 0 calc(0.3 * var(--sp));
+}
+.home-list-head {
+  display: flex;
+  align-items: center;
+  gap: calc(0.8 * var(--sp));
+  padding: calc(0.4 * var(--sp)) var(--pad);
+  border-bottom: 1px solid var(--paper-rule);
+}
+.home-list-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.home-filter {
+  margin-left: auto;
+}
+.home-list > .empty {
+  padding: calc(0.6 * var(--sp)) var(--pad);
+  color: var(--muted);
+}
+.home-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: calc(0.7 * var(--sp));
+  padding: calc(0.55 * var(--sp)) var(--pad);
+  border-bottom: 1px solid var(--cell-line);
+}
+.home-row:last-child {
+  border-bottom: 0;
+}
+.home-row-main {
+  display: grid;
+  min-width: 0;
+}
+.home-row-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.home-row-meta,
+.home-row-when {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- In a project (screens/ProjectScreen.tsx) ---------- */
+
+/* A page of the project: one sheet of paper on the wood. */
+.home-sheet {
+  padding: var(--pad);
+  min-width: 0;
+}
+
+/* Setup: the checklist, each item a row with its mark, name, what it holds and its button. */
+.setup {
+  max-width: 54rem;
+  width: 100%;
+  margin: 0 auto;
+}
+.setup-sheet {
+  padding: var(--pad);
+}
+.setup-sheet h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.3rem;
+}
+.setup-lede {
+  margin: 0 0 calc(0.8 * var(--sp));
+  color: var(--muted);
+}
+.setup-list {
+  list-style: none;
+  margin: 0 0 calc(0.6 * var(--sp));
+  padding: 0;
+  border: 1px solid var(--paper-edge);
+  border-radius: 2px;
+}
+.setup-row {
+  display: grid;
+  grid-template-columns: 8.5rem 2.2rem 10rem minmax(0, 1fr);
+  align-items: center;
+  gap: calc(0.8 * var(--sp));
+  padding: calc(0.6 * var(--sp)) calc(0.9 * var(--sp));
+  border-bottom: 1px solid var(--cell-line);
+}
+.setup-row:last-child {
+  border-bottom: 0;
+}
+/* Every item's button the same width, in one column. */
+/* biome-ignore lint/style/noDescendingSpecificity: only Setup's item buttons, not buttons in general */
+.setup-row > .button {
+  justify-self: stretch;
+}
+.setup-dot {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  border: 2px solid var(--frame);
+  background: var(--paper);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.setup-row.done .setup-dot {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--paper);
+}
+.setup-row.attention .setup-dot {
+  background: var(--warn-tint);
+  border-color: var(--warn-edge);
+  color: var(--warn);
+}
+.setup-row.now {
+  background: var(--select);
+}
+.setup-row.now .setup-dot {
+  border-color: var(--primary-bottom);
+  color: var(--primary-bottom);
+}
+.setup-row.locked {
+  opacity: 0.55;
+}
+.setup-name {
+  font-weight: 650;
+}
+.setup-value {
+  color: var(--muted);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.setup-row.done .setup-value {
+  color: inherit;
+}
+.setup-foot {
+  display: flex;
+  align-items: center;
+  gap: calc(0.6 * var(--sp));
+  margin-top: calc(0.8 * var(--sp));
+  /* Find a parcel in line with the items' buttons above it: the list's border and its rows' padding */
+  padding-right: calc(calc(0.9 * var(--sp)) + 1px);
+}
+.setup-foot > .button-primary {
+  min-width: 8.5rem;
+}
+/* An item unfolded in place (a project that's set up): Change or Look at the row's left, a chevron that turns when
+   it's open; under the row, the item's own page on the full width, set off by a line, with its own buttons if any. */
+.setup-fold {
+  justify-content: flex-start;
+}
+.setup-fold[aria-expanded="true"] .disclose-icon {
+  transform: rotate(90deg);
+}
+.setup-row.open {
+  background: var(--select);
+}
+.setup-panel {
+  grid-column: 1 / -1;
+  margin: calc(0.2 * var(--sp)) 0 calc(0.1 * var(--sp));
+  background: var(--paper);
+  border: 1px solid var(--cell-line);
+  border-radius: 2px;
+}
+.setup-panel .wiz-q {
+  display: none;
+}
+.setup-panel .wiz-foot {
+  border-top: 1px solid var(--cell-line);
+}
+/* An item's dialog: the step's own page and its Back and Next, as tall as the screen allows, always, so it keeps
+   its size whatever opens or folds inside it. */
+.modal.setup-modal {
+  width: min(100%, 56rem);
+  height: calc(100vh - 2 * var(--sp));
+}
+.modal-body > .setup-step {
+  padding: 0;
+}
+.setup-step .wiz-body {
+  min-height: 14rem;
+}
+
+/* Which parcel? */
+.find-hero {
+  display: grid;
+  justify-items: center;
+  gap: calc(0.7 * var(--sp));
+  padding: calc(1.2 * var(--sp)) 0;
+}
+.find-hero h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.find-hero .grid-find {
+  width: min(100%, 40rem);
+}
+.find-hero .grid-search input {
+  width: 100%;
+  font-size: 1.15rem;
+  padding: 0.45rem 0.7rem;
+}
+.find-matches {
+  margin-top: calc(0.5 * var(--sp));
+}
+.find-recent {
+  max-width: 48rem;
+  margin: calc(0.6 * var(--sp)) auto 0;
+}
+.find-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.find-recent-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.find-recent-table {
+  width: 100%;
+}
+.find-add {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(1 * var(--sp));
+}
+/* The small search over a grid or the lists: its matches drop down over what's under it. */
+.find-bar {
+  position: relative;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: its own box's field, not the inputs elsewhere */
+.find-bar-field input {
+  width: 15rem;
+}
+.find-drop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 3px);
+  z-index: 5;
+  width: min(40rem, 90vw);
+  padding: calc(0.4 * var(--sp)) calc(0.6 * var(--sp));
+  background: var(--paper);
+  border: 1px solid var(--frame);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+/* The protest lists */
+.lists-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(0.6 * var(--sp));
+  margin-bottom: calc(0.6 * var(--sp));
+}
+.lists-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.lists-table {
+  width: 100%;
+}
+.lists-file {
+  font-size: 0.85rem;
+}
+.lists-buttons {
+  white-space: nowrap;
+  text-align: right;
+}
+.lists-buttons .button + .button {
+  margin-left: 4px;
+}
+/* Add a protest list: under the lists, its right edge the ⋯ buttons' (the last cell's padding and line in). */
+.lists-add {
+  display: flex;
+  margin-top: calc(0.6 * var(--sp));
+  padding-right: 7px;
+}
+.add-list {
+  display: grid;
+  gap: calc(0.6 * var(--sp));
+}
+
+/* A list open: its accounts down the left, the grid on the right. */
+.list-split {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  gap: calc(0.8 * var(--sp));
+  align-items: start;
+}
+.list-side {
+  display: grid;
+  max-height: calc(100vh - 7rem);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.list-side-head {
+  display: grid;
+  gap: 0.15rem;
+  padding: calc(0.5 * var(--sp)) calc(0.7 * var(--sp));
+  border-bottom: 1px solid var(--paper-rule);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: its own box's field, not the inputs elsewhere */
+.list-filter input {
+  width: 100%;
+  margin-top: 0.3rem;
+}
+.list-accounts {
+  overflow-y: auto;
+  outline: none;
+}
+.list-account {
+  display: grid;
+  padding: 0.4rem 0.8rem;
+  border-bottom: 1px solid var(--cell-line);
+  font-size: 0.9rem;
+  cursor: pointer;
+  outline: none;
+}
+.list-account .grid-muted {
+  font-size: 0.8rem;
+}
+.list-addr {
+  font-weight: 600;
+}
+.list-account[data-hovered] {
+  background: var(--select);
+}
+.list-account[data-selected] {
+  background: var(--select);
+  box-shadow: inset 3px 0 0 var(--primary-bottom);
+}
+.list-account[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.list-none,
+.list-missing {
+  padding: calc(0.5 * var(--sp)) calc(0.7 * var(--sp));
+}
+.list-main {
+  padding: var(--pad);
+  min-width: 0;
+}
+.list-pick {
+  display: grid;
+  justify-items: start;
+  gap: calc(0.5 * var(--sp));
+}
+
+/* Present: the grid alone across the window, in larger type, its range and the model's value pinned at the foot. */
+.present-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--paper);
+}
+.present {
+  height: 100%;
+  overflow: hidden;
+  outline: none;
+}
+/* The grid's box fills the window over the range and model value fixed at its foot (the grid scrolls inside it). */
+.present-body {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem 2rem 7rem;
+  outline: none;
+}
+.present-body > :not(.grid-scroll) {
+  flex: none;
+}
+.present-title {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.present-title h2 {
+  margin: 0;
+  font-size: 2rem;
+}
+.present-title .grid-muted {
+  font-size: 1.1rem;
+}
+.present table.grid {
+  font-size: 1.08rem;
+}
+/* Under the lid, the project's page scrolls on its own; wood shows around its sheets. */
+.project-page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: calc(0.9 * var(--sp)) calc(0.6 * var(--sp));
+}
+.find-page,
+.lists-page {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the lists' own name column */
+.lists-table td:first-child {
+  width: 55%;
+}
+/* The house table style (Comp rules', Grid rows', the protest lists', recent parcels'): a tinted header row in bold,
+   every cell padded 6px on every side and ruled all round, numbers at the right. */
+.tbl.house {
+  font-size: inherit;
+  border-collapse: collapse;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the house tables' own cells */
+.tbl.house :is(th, td) {
+  padding: 6px;
+  border: 1px solid var(--cell-line);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the house tables' own header */
+.tbl.house th {
+  min-height: 2rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--head);
+}
+.tbl.house td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.home-start > .board {
+  display: grid;
+}
+.start-card {
+  align-content: center;
+}
+
+/* ⋯ and its menu (components/Buttons MoreMenu): the menu hangs from the button like a dropdown's list from its box,
+   no gap and no edge of its own along the button, square corners where they meet. */
+.more-button {
+  min-width: 2.2rem;
+  justify-content: center;
+  font-weight: 700;
+}
+.more-button[aria-expanded="true"] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: var(--paper);
+}
+.menu-popover {
+  min-width: max(var(--trigger-width), 10rem);
+  /* the button's own edge, run on along the menu's top: button and menu read as one piece */
+  border: 1px solid var(--btn-line);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+.menu-popover[data-placement="bottom"] {
+  margin-top: -1px;
+  border-radius: 2px 0 2px 2px;
+}
+.menu-popover[data-placement="top"] {
+  margin-top: 1px;
+  border-radius: 2px 2px 0 2px;
+}
+.menu {
+  outline: none;
+  padding: calc(0.25 * var(--sp)) 0;
+}
+
+/* A dialog's buttons stay at the foot of its window while what's above them scrolls (components/ModalWindow). */
+.modal-body > .form-actions:last-child,
+.modal-body > .dlg-foot,
+.modal-body .wiz-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
+
+/* ---------- Comp rules and field rules (SPEC D21) ---------- */
+.rules-hint {
+  border-bottom: 1px dotted currentColor;
+  cursor: help;
+}
+.rules-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: a number box in the rules, not inputs in general */
+.rules-num .input {
+  width: 5.5rem;
+  text-align: right;
+}
+.rules-unit,
+.rules-same,
+.rows-none {
+  color: var(--muted);
+}
+.rules-new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(0.6 * var(--sp));
+  margin: calc(0.3 * var(--sp)) 0;
+}
+/* The comp rules: two tables, lined up on one left edge and centred in the dialog as a whole, the window as wide as
+   they are. Each table's cells are padded the same on every side, every box one height (D20). A rule's − and its
+   ↑ ↓ sit outside the table, in gutters that keep their rows but draw no cells. */
+.rules {
+  /* a cell's padding round its square buttons (↑ ↓ on the left, − on the right) and its lines (two on the left: the
+     table's edge) */
+  --rules-gut-l: calc(2 * 1.5714rem + 3px + 14px);
+  --rules-gut-r: calc(1.5714rem + 13px);
+  --rules-line: var(--cell-line);
+  display: grid;
+  justify-items: start;
+  width: max-content;
+  /* a table's width even with both folded away, so the window keeps its size */
+  min-width: calc(var(--rules-gut-l) + 40rem + var(--rules-gut-r));
+  max-width: 100%;
+  margin: 0 auto;
+}
+.rules > .field.choice {
+  margin: 0 0 calc(0.6 * var(--sp));
+}
+.rules-table {
+  display: grid;
+  grid-template-columns: var(--rules-gut-l) 12rem 14rem 14rem var(--rules-gut-r);
+}
+.rules-row {
+  display: contents;
+}
+.rules-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 6px;
+  background: var(--paper);
+  border-right: 1px solid var(--rules-line);
+  border-bottom: 1px solid var(--rules-line);
+}
+.rules-th {
+  min-height: 2rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: var(--head);
+}
+.rules-wide {
+  grid-column: span 2;
+}
+.rules-label {
+  cursor: help;
+}
+.rules-label:hover,
+.rules-label:focus-visible {
+  background: var(--zebra);
+}
+/* A rule's ↑ ↓ and its −: cells of their own at the table's two edges, tinted in the header row; none beside Add a
+   */
+.rules-gut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px;
+  background: var(--paper);
+  border-right: 1px solid var(--rules-line);
+  border-bottom: 1px solid var(--rules-line);
+}
+.rules-gut-left {
+  border-left: 1px solid var(--rules-line);
+}
+.rules-table > .rules-gut {
+  background: var(--head);
+}
+
+/* Add a rule: under the table, its right edge the −'s (the − column's line and padding in from the table's). */
+.rules-float {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 7px 0 0;
+}
+.rules-cell .field.choice {
+  width: 100%;
+  min-width: 0;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the rules' own dropdowns fill their cell */
+.rules-cell .choice-button {
+  width: 100%;
+  min-width: 0;
+}
+/* Rank by: as wide as a Start cell, not the two it sits in. */
+.rules-wide .field.choice {
+  width: calc(14rem - 13px);
+}
+.modal.setup-modal-rules {
+  width: max-content;
+  max-width: 100%;
+}
+/* Sized by its tables, so not a size container (.wiz-body is one, for the map's sake). */
+.modal.setup-modal-rules .wiz-body {
+  container-type: normal;
+  min-height: 0;
+  padding: calc(1.2 * var(--sp)) calc(1.6 * var(--sp));
+}
+
+/* A label with its explanation on hover: a (?) before the words, so the marks line up (CompRules Hint). */
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: help;
+}
+.hint-icon {
+  flex: none;
+  color: var(--hint-mark);
+}
+.hint:hover .hint-icon,
+.hint:focus-visible .hint-icon {
+  color: var(--link);
+}
+
+/* Move a rule up or down: the size of the − beside it, a plain raised button. */
+.move-x {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5714rem;
+  height: 1.5714rem;
+  padding: 0;
+  font-size: 0.8571rem;
+  color: var(--btn-text);
+  background: linear-gradient(to bottom, var(--btn-top), var(--btn-bottom));
+  border: 1px solid var(--btn-line);
+  border-radius: 2px;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #9a9a9a;
+  cursor: pointer;
+}
+.move-x[data-pressed] {
+  box-shadow:
+    inset 1px 1px 0 #9a9a9a,
+    inset -1px -1px 0 #ffffff;
+}
+.move-x[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.move-x[data-disabled] {
+  color: #b4b4b4;
+  border-color: #b9b9b9;
+  cursor: default;
+}
+/* The Grid rows step (screens/GridRows.tsx): each group a table in Comp rules' style under a tinted bar, the bar its
+   fold button, its name (a pencil to rename it) and how it shows its rows. Folded, only the bar. Every bar and table
+   one width. */
+.rows-group {
+  width: calc(43rem + 2px);
+  max-width: 100%;
+  margin: 0 auto var(--sp);
+}
+.fold-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.6rem;
+  padding: 6px;
+  background: var(--head);
+  border: 1px solid var(--cell-line);
+  border-radius: 2px 2px 0 0;
+}
+.fold-bar.shut {
+  border-radius: 2px;
+}
+.fold-bar-x[aria-expanded="true"] .disclose-icon {
+  transform: rotate(90deg);
+}
+.fold-bar-title {
+  font-weight: 650;
+}
+.fold-bar-grow {
+  flex: 1;
+}
+/* Comp rules' two sections, one under the other. */
+.rules-table + .rules-table {
+  margin-top: 1.2rem;
+}
+/* A section's bar across the whole table, its gutters too. */
+.rules-table > .fold-bar {
+  grid-column: 1 / -1;
+}
+.rows-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-weight: 650;
+}
+/* The pencil points down to the left, the way a hand holds one to write, drawn round with a dark line. */
+.rows-pencil img {
+  width: 14px;
+  height: 14px;
+  transform: scaleX(-1);
+  filter: drop-shadow(1px 0 0 var(--btn-text)) drop-shadow(-1px 0 0 var(--btn-text))
+    drop-shadow(0 1px 0 var(--btn-text)) drop-shadow(0 -1px 0 var(--btn-text));
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the name box, wider than a box by default */
+.rows-name-edit .input {
+  width: 18rem;
+  max-width: 100%;
+}
+.rows-table {
+  --rules-line: var(--cell-line);
+  display: grid;
+  grid-template-columns: 12rem 13rem 10rem minmax(8rem, 1fr);
+}
+.rows-table > .rules-th:first-child,
+.rows-table > .rules-row > .rules-cell:first-child {
+  border-left: 1px solid var(--rules-line);
+}
+/* Add a group: under the groups, its right edge an empty group's −'s (the bar's line and padding in). */
+/* biome-ignore lint/style/noDescendingSpecificity: only Grid rows' Add a group */
+.rows-setup > .add-button {
+  display: flex;
+  margin-right: max(7px, calc((100% - 43rem - 2px) / 2 + 7px));
+}
+.rows-empty {
+  margin: 0;
+  padding: 6px;
+  color: var(--muted);
+  border: 1px solid var(--cell-line);
+  border-top: 0;
+}
+/* A field's boxes fill their cells. */
+.rows-table .field.choice,
+.rows-table .rules-num,
+.rows-table .rules-num > div {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the field rules' own boxes */
+.rows-table .choice-button {
+  width: 100%;
+  min-width: 0;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the field rules' own boxes */
+.rows-table .rules-num .input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ---------- Preparing a grid by hand (SPEC D21) ---------- */
+.grid-comp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+.grid-comp-head > span {
+  flex: 1;
+  min-width: 0;
+}
+.grid-star {
+  margin-left: 0.1em;
+  font-weight: 700;
+  color: var(--custom-dot);
+}
+.grid-tag {
+  display: inline-block;
+  padding: 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: 1px;
+  color: var(--warn);
+  background: var(--warn-tint);
+  border: 1px solid var(--warn-edge);
+  border-radius: 3px;
+}
+.list-edited {
+  justify-self: start;
+  align-self: start;
+  margin-top: 0.15rem;
+}
+.grid-edited {
+  display: flex;
+  align-items: center;
+  gap: calc(0.6 * var(--sp));
+  margin: 0 0 calc(0.4 * var(--sp));
+  color: var(--muted);
+}
+.grid-ruled {
+  font-style: italic;
+}
+.swap-modal {
+  width: min(100%, 60rem);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the swap list's own cells */
+.swap-bench td {
+  white-space: nowrap;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the swap list's own cells */
+.swap-bench th {
+  white-space: nowrap;
+}
+.owner-modal {
+  width: min(100%, 40rem);
+}
+.owner-sales {
+  list-style: none;
+  padding: 0;
+  margin: calc(0.5 * var(--sp)) 0;
+}
+.owner-sales li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: calc(0.6 * var(--sp));
+  padding: calc(0.5 * var(--sp)) 0;
+  border-bottom: 1px solid var(--cell-line);
+}
+.add-fields li {
+  align-items: center;
+}
+.add-fields-in {
+  display: flex;
+  align-items: center;
+  gap: calc(0.6 * var(--sp));
+}
+.owner-sales .pills {
+  margin-top: 0.3rem;
+}
+
+/* ---------- A dialog (D19): a thin oak frame, dark boards inside, the sheet on them, a board at the foot ---------- */
+/* The frame: thin light oak round the brass bar (as much above, beside and below it), down the sides. The wood is
+   pinned to the screen, the foot's as well, so the two meet without a seam. */
+.modal {
+  padding: var(--rim) 0 0;
+  background-attachment: fixed, fixed, scroll;
+}
+.modal-bar {
+  margin: 0 var(--rim) var(--rim);
+  padding-right: calc(var(--inset) - 1px);
+  border: 1px solid var(--plate-edge);
+  border-radius: 2px;
+}
+/* The inside: the page's dark boards between the frame's sides (the body's padding is the sides: the frame's oak shows
+   through), a dark seam where they meet it and a little shade under it, as round the main window. The sides are the
+   body's own padding, so a pressed button's 1px shift or its focus ring stays inside the scrolling box. */
+.modal-body {
+  padding: 0 var(--rim);
+  background:
+    linear-gradient(
+      to right,
+      var(--seam) 1px,
+      transparent 1px,
+      transparent calc(100% - 1px),
+      var(--seam) calc(100% - 1px)
+    )
+    content-box,
+    linear-gradient(to right, var(--shade), transparent 10px, transparent calc(100% - 10px), var(--shade))
+    content-box,
+    linear-gradient(to bottom, var(--seam) 1px, var(--shade) 1px, transparent 10px) content-box,
+    radial-gradient(ellipse at 50% 30%, rgba(255, 220, 170, 0.05), rgba(0, 0, 0, 0.25) 90%) fixed content-box,
+    url("./assets/oak-planks.svg") 0 0 / 2400px 880px repeat fixed content-box,
+    var(--boards) content-box;
+}
+/* The sheet: white paper inset on the boards, its edge a dark oak line and a soft shadow. */
+.modal-body > :not(.modal-title, .dlg-foot, .form-actions:last-child) {
+  margin-right: var(--inset);
+  margin-left: var(--inset);
+  border-right: 1px solid var(--paper-frame);
+  border-left: 1px solid var(--paper-frame);
+}
+.modal-body > :not(.modal-title):first-child,
+/* Not its body's first child (a hidden one comes first), but the sheet all the same. */
+.modal-body > .st-tabs {
+  margin-top: var(--inset);
+  border-top: 1px solid var(--paper-frame);
+}
+.modal-body > :not(.modal-title, .dlg-foot, .form-actions):last-child,
+.modal-body > :has(+ .dlg-foot),
+.modal-body > :has(+ .form-actions:last-child) {
+  margin-bottom: var(--inset);
+  padding-bottom: calc(0.9 * var(--sp));
+  border-bottom: 1px solid var(--paper-frame);
+  border-radius: 0 0 2px 2px;
+  box-shadow: var(--paper-drop);
+}
+/* The foot: a thick board of the frame's light oak right across the bottom, under the frame's sides, the seam along
+   its top; its buttons big, as much wood above them as below, the last one's right edge the sheet's. */
+.modal-body > .dlg-foot,
+.modal-body > .form-actions:last-child,
+.modal-body .wiz-foot {
+  margin: 0 calc(-1 * var(--rim));
+  padding: 12px calc(var(--rim) + var(--inset));
+  border: 0;
+  border-top: 1px solid var(--seam);
+  border-radius: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 215, 0.45);
+  background:
+    linear-gradient(rgba(255, 248, 235, 0.22), rgba(60, 30, 5, 0.18)) fixed,
+    url("./assets/oak-h.svg") 0 0 / 1280px 120px repeat fixed,
+    var(--oak-mid);
+}
+.modal-body .wiz-foot .button,
+.modal-body > .dlg-foot .button,
+.modal-body > .form-actions:last-child .button {
+  min-height: 2.4rem;
+  padding: 0 calc(1.3 * var(--sp));
+  font-size: 1.1rem;
+}
+/* An item's dialog in Setup: the step's page is the sheet, its Back and Next the foot. Only the sheet scrolls, the
+   scroll bar inside its edge. */
+.modal-body > .setup-step:not(.modal-title):first-child,
+.modal-body > .setup-step:not(.modal-title):last-child {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.modal.setup-modal .modal-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal.setup-modal .setup-step {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the step's page is the dialog's sheet */
+.setup-step > .wiz-body {
+  background: var(--paper);
+  border: 1px solid var(--paper-frame);
+  border-radius: 2px;
+  box-shadow: var(--paper-drop);
+}
+.modal.setup-modal .setup-step > .wiz-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: var(--inset);
+  overflow: auto;
+}
+.modal.setup-modal .setup-step > .wiz-foot {
+  flex: none;
+}
+
+/* ---------- Scroll bars: Windows 2000's ---------- */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+::-webkit-scrollbar-track {
+  background: repeating-conic-gradient(var(--sb-dot) 0 25%, var(--sb-dot-light) 0 50%) 0 0 / 2px 2px;
+}
+::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-button:single-button {
+  background-color: var(--sb-face);
+  border: 1px solid var(--btn-line);
+  box-shadow:
+    inset 1px 1px 0 var(--btn-top),
+    inset -1px -1px 0 var(--btn-edge),
+    inset 2px 2px 0 var(--sb-dot-light),
+    inset -2px -2px 0 var(--sb-dot);
+}
+::-webkit-scrollbar-thumb:vertical {
+  min-height: 24px;
+}
+::-webkit-scrollbar-thumb:horizontal {
+  min-width: 24px;
+}
+::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: var(--sb-up);
+}
+::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: var(--sb-down);
+}
+::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  background-image: var(--sb-left);
+}
+::-webkit-scrollbar-button:single-button:horizontal:increment {
+  background-image: var(--sb-right);
+}
+/* Held down: sunk, its arrow a pixel down and right. */
+::-webkit-scrollbar-button:single-button:active {
+  background-position: calc(50% + 1px) calc(50% + 1px);
+  box-shadow: inset 1px 1px 0 var(--btn-edge);
+}
+::-webkit-scrollbar-corner {
+  background: var(--sb-face);
 }

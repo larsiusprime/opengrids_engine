@@ -4,14 +4,14 @@ import { Button } from "react-aria-components";
 import { api, unwrap } from "../api/client";
 import { Field } from "../components/Form";
 import { OakBand } from "../components/OakBand";
-import { navigate } from "../lib/route";
+import { inProject, navigate } from "../lib/route";
 import { t } from "../wording";
 
 export function NewProjectScreen() {
   const [name, setName] = useState("");
   const create = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/projects", { body: { name } })),
-    onSuccess: (p) => navigate({ name: "project", id: p.id }),
+    onSuccess: (p) => inProject(p.id, { kind: "setup" }),
   });
   const s = t.newProject;
   const ready = name.trim() !== "";

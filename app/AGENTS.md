@@ -46,10 +46,13 @@ OpenAVMKit's and OAK box's output files.
   `components/Activity.tsx`, `components/Waiting.tsx`. In front of an appellant, a click that seems to do nothing
   is worse than a slow one.
 - **The look is OAK box's.** [docs/style-guide.html](docs/style-guide.html) is OAK box's style guide, copied. Use
+  `ModalWindow` for every dialog (SPEC D19), `MoreMenu` for ⋯ (D17), and
   its buttons (`AddButton`, `RemoveButton` with Undo, `DeleteButton`, `CloseButton`, `SmallButton`, `ToolButton`),
   `.tbl` tables, `.pill`, `Callout`, `Tip`, `Val`, `MultiPick` and `Seg`. Take colours from the `:root` tokens or
   `lib/colours.ts`, never as hex in a rule. Tables use the width they're given; everything else is as wide as its
   content; no widget runs past its box.
+- **Labels, not paragraphs (SPEC D20).** Short labels and headers; explanations go in a hover tooltip, not text on
+  the page.
 - **A box of choices saves when it closes**, once, and only if something changed.
 - **Values from the user's files can be any length:** show them through `Val` or `short()`, never let one size a
   table or a dialog.

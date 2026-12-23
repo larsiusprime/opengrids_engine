@@ -1,21 +1,12 @@
 /** Settings: OAK Shield's own settings on this computer, in one place. Opened from the plate's gear and File ›
  * Settings… (Ctrl+,). Display (density, zoom), then Projects (where they're kept). */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Button,
-  Dialog,
-  Heading,
-  Modal,
-  ModalOverlay,
-  Tab,
-  TabList,
-  TabPanel,
-  Tabs,
-} from "react-aria-components";
+import { Button, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { api, unwrap } from "../api/client";
 import type { SettingsSection } from "../lib/settings";
 import { t } from "../wording";
 import { Choice } from "./Form";
+import { ModalWindow } from "./ModalWindow";
 import { Seg } from "./Seg";
 import { StorageLocation } from "./StorageLocation";
 
@@ -33,47 +24,35 @@ export function SettingsDialog({
   onClose: () => void;
 }) {
   return (
-    <ModalOverlay
-      className="modal-overlay"
-      isDismissable
-      isOpen={section !== null}
-      onOpenChange={(o) => !o && onClose()}
-    >
-      <Modal className="modal settings-modal">
-        <Dialog className="modal-body">
-          <Heading slot="title" className="modal-title">
-            {s.title}
-          </Heading>
-          <Tabs
-            className="st-tabs"
-            orientation="vertical"
-            selectedKey={section ?? "display"}
-            onSelectionChange={(k) => onSection(k as SettingsSection)}
-          >
-            <TabList className="st-list" aria-label={s.sections}>
-              <Tab id="display" className="st-tab">
-                {s.display}
-              </Tab>
-              <Tab id="projects" className="st-tab">
-                {s.projects}
-              </Tab>
-            </TabList>
-            <TabPanel id="display" className="st-panel">
-              <DisplayPane />
-            </TabPanel>
-            <TabPanel id="projects" className="st-panel">
-              <h3 className="st-h">{s.where}</h3>
-              <StorageLocation />
-            </TabPanel>
-          </Tabs>
-          <div className="form-actions">
-            <Button className="button" onPress={onClose}>
-              {s.close}
-            </Button>
-          </div>
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
+    <ModalWindow title={s.title} isOpen={section !== null} onClose={onClose} className="settings-modal">
+      <Tabs
+        className="st-tabs"
+        orientation="vertical"
+        selectedKey={section ?? "display"}
+        onSelectionChange={(k) => onSection(k as SettingsSection)}
+      >
+        <TabList className="st-list" aria-label={s.sections}>
+          <Tab id="display" className="st-tab">
+            {s.display}
+          </Tab>
+          <Tab id="projects" className="st-tab">
+            {s.projects}
+          </Tab>
+        </TabList>
+        <TabPanel id="display" className="st-panel">
+          <DisplayPane />
+        </TabPanel>
+        <TabPanel id="projects" className="st-panel">
+          <h3 className="st-h">{s.where}</h3>
+          <StorageLocation />
+        </TabPanel>
+      </Tabs>
+      <div className="form-actions">
+        <Button className="button" onPress={onClose}>
+          {s.close}
+        </Button>
+      </div>
+    </ModalWindow>
   );
 }
 

@@ -75,7 +75,7 @@ class CompGridEngine:
 
     # -------------------------------------------------------------- public API
     def grid(self, subject: SubjectLike, *, user_comp: Optional[Any] = None,
-             config: Optional[dict] = None) -> CompGrid:
+             comps: Optional[Iterable[Any]] = None, config: Optional[dict] = None) -> CompGrid:
         """Build the full-detail grid for one subject.
 
         Args:
@@ -84,10 +84,15 @@ class CompGridEngine:
                 adjustment fields and, ideally, ``prediction``.
             user_comp: Optional key of a hand-picked comp. It always takes
                 a grid slot and is exempt from the comp-quality checks.
+            comps: Optional keys of the grid's comps, in order, chosen by
+                hand (say, one swapped in from ``CompGrid.bench``). The rates
+                are fitted on the same pool as without them; the ranking,
+                grid size and comp-quality checks don't pick them.
             config: Optional per-call config, merged over the engine's.
         """
         return build_grid(self.dataset, self._subject(subject), self._cfg(config),
-                          user_comp_id=None if user_comp is None else str(user_comp))
+                          user_comp_id=None if user_comp is None else str(user_comp),
+                          comp_ids=None if comps is None else [str(k) for k in comps])
 
     def grids(self, subjects: Iterable[SubjectLike], *, config: Optional[dict] = None,
               errors: str = "raise") -> Iterator[tuple[Any, Union[CompGrid, Exception]]]:

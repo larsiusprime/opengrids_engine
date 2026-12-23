@@ -45,13 +45,41 @@ with photos, for the file.
 - **D11 · Photos.** A comp or subject shows its photo when the project has one, with the photo's date. If there
   isn't one, it says so in a plain frame rather than leaving a gap.
 - **D12 · Model groups.** A project brings in one or more model groups, each with its own model and its own grid
-  rows. The Grid tab works in one group at a time and says which.
+  rows. Finding a parcel works in one group at a time and says which; a protest list's accounts can be in any.
 - **D13 · Bring your own model.** OAK Shield doesn't model, clean, enrich or estimate anything: that is what OAK box
   and OpenAVMKit are for. The user brings the model (its contributions, or later its coefficients) and says whether
   sale prices are time-adjusted. OAK box / OpenAVMKit is the easiest source, never a requirement.
-- **D14 · Data, one question at a time.** The Data page is a guided wizard, like OAK box's Data tab: a step list,
-  one question per page, Back and Next. A page with nothing to decide says what came in and moves on. Its features
-  are agreed one at a time, mocked first, and written in §5 before any code.
+- **D14 · Setup, one thing at a time.** A project's **Setup** is a checklist (model, parcels, sales, time
+  adjustment, grid rows, comp rules, photos), each item with what it holds and a button that opens it in a dialog: one question,
+  Back and Next. The model comes first; the rest open once it's in. With everything in, the same page is the
+  project's settings. Its features are agreed one at a time, mocked first, and written in §5 before any code.
+- **D16 · Buttons look like buttons.** As OAK box's style guide: raised, bevelled, Windows 2000 buttons. Nothing is
+  a flat card that's clickable only by guessing.
+- **D17 · Dropdowns hang from their button.** A menu or list opened from a button touches it, no gap, the button's
+  edge running on along the menu's top (`components/Buttons` `MoreMenu` for ⋯).
+- **D19 · Dialogs.** Every dialog is a `components/ModalWindow`, built like the main window: a thin light-oak frame,
+  its brass title bar inset in the frame with as much oak above, beside and below it, and a square red ✕ at the bar's
+  right that does what its Cancel or Close does. Inside the frame, the page's dark boards; on them the white sheet,
+  with a dark oak edge and a soft shadow, the same gap of boards on all four sides. Under the boards, a thick board of
+  the light oak right across the bottom, a dark seam along its top, holds the buttons, big. The ✕, the sheet and the
+  last button share one right edge.
+  The window is never taller than the screen: the title bar and the buttons stay in view, and only the sheet scrolls,
+  its scroll bar inside its edge. A Setup item's dialog is always as tall as the screen allows, so it keeps its size
+  whatever opens or folds inside it. The title names what's open (*Comp rules*; while walking through Setup, *Comp rules ·
+  6 of 7*), so the sheet needn't.
+- **D22 · Scroll bars.** Every scroll bar is Windows 2000's: raised bevelled arrows and thumb in the buttons' grey,
+  on a dotted track.
+- **D23 · Add on the right.** Every **+ Add …** button sits at the right, under what it adds to, its right edge in
+  line with the red − buttons that take things away again (Comp rules' **Add a rule…** with the rules' −, Grid
+  rows' **Add a group** with an empty group's −, **Add a protest list…** under the lists with their ⋯).
+- **D18 · No extra icons.** Words only, on buttons and in menus, unless an icon is asked for. An icon stands alone
+  only where there's no room for words (⌂, ⚙, ⋯).
+- **D20 · Labels, not paragraphs.** Short, plain labels and headers. Anything longer goes in a tooltip on hover
+  (`Tip`, `TipOn`), not in text on the page.
+- **D21 · Who changes what.** The analyst sets the rules in Setup, for each model group (comp rules, field
+  directions, fixed rates). The defender picks only which comps to show: swap from the reserve list, add a custom
+  comp, reorder, remove. A grid changed by hand says so, and is kept per parcel. Setup is the analyst's by convention; no enforced roles.
+  Built as §6 G5 and G6.
 - **D15 · Trust the inputs.** No magic: the app shows every value as the model has it and adjusts every field the
   model uses. A 0 that means "unknown" in the county's files is shown as 0. Cleaning the data and presenting a sound
   model are the assessor's job (D13).
@@ -65,14 +93,23 @@ with photos, for the file.
 | 2 | Distribution: bundled Python, launcher, Windows installer, Linux bundle, CI smoke tests, releases | done |
 | 3 | Data in: the Data wizard (§5), feature by feature. The OAK box path (F1, F2) is built; own files (F3 to F6) next | in part |
 | 4 | One parcel's grid (§6): find the subject, run the engine, show the grid; group its rows | done |
-| 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | |
+| 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | in part: Present, swap, custom comp (G5) |
 | 6 | Map of the subject and comps | |
 | 7 | Save a case; print or PDF the grid with photos | |
-| 8 | The Advanced panel | |
+| 8 | The Advanced panel | in part: comp rules and field rules (G6) |
 | 9 | Deeper OAK box / OpenAVMKit integration | |
 | 10 | Batch grids | |
 
 ## 4. Open items
+
+- **Try on a parcel.** Comp rules could show what they'd give on a sample of parcels before they're kept (how often
+  the search widens, how many sales pass). Not built: for now, change a rule and open a grid.
+- **Rules the engine can say but the dialog can't yet:** fixed conditions (*sold in 2024 or later*, *land class is
+  SFR*), ranking by weighted similarity, and a fixed rate for one kind of a coded field (*pool: yes*).
+- **Sales per field.** The search widens until it has 2 sales per field the model adjusts (the engine's default), as
+  well as "widen below". With 47 fields that's 94 or more, so in the test county most searches widen to their limits
+  and past the neighborhood. Whether the default should be lower is for the analyst; it's in the dialog's Settings.
+- **Cost of sale.** Tabled.
 
 - **Choosing comps.** Ranking by smallest total adjustment (the fallback when there's no model value for the subject,
   F3c) can choose a comp priced far from the subject. Whether
@@ -83,21 +120,25 @@ with photos, for the file.
   show a parcel's sale history later, is undecided.
 - **Currency.** Grids show dollars; a project has no currency of its own yet.
 
-## 5. Data in: the Data wizard, feature by feature
+## 5. Data in: Setup, feature by feature
 
 Agreed one small feature at a time (D14). Mockups of each are kept with the pull request that builds it.
 
-**Steps:** ◆ Overview · 1 Model · 2 Parcels · 3 Sales · 4 Time adjustment · 5 Grid rows (G4, §6) · 6 Photos
-(optional) · 7 Review. With
-an OAK box project, Parcels, Sales and Time adjustment fill themselves: the user reads each and presses Next.
+**Items:** 1 Model · 2 Parcels · 3 Sales · 4 Time adjustment · 5 Grid rows (G4, §6) · 6 Photos (optional). Each row
+of the checklist has, from the left, a button, its mark (✓ done, ! to look at, its number if not yet), its name and
+what it holds in a line. Setting a project up (**Set up ›**, the next to do, in blue; or anything before it's ready),
+each item opens in a dialog with Back and **Next: …** to the next item; the last says **Done**. On a project that's
+set up, the button is **› Change…**, or **› Look…** for what comes from the project: it unfolds the item in place,
+under its row, its chevron turning; one item is open at a time, and pressing it again folds it. Unfolded, an item has
+only its own buttons (Back to the defaults), no Close. With an OAK box project, Parcels, Sales and
+Time adjustment fill themselves: the user reads each and presses Next. (Until 2026-12 this was a wizard with an
+Overview and a Review page; the checklist replaced both.)
 
 **Later, not in these features:** a regression's coefficient table as a model (its own screen: each term's column,
 its transform, linear or log); a monthly time index from a file.
 
-### F1. Overview and Model
-- **Overview** (where a new project opens): no decisions. A grid adjusts each sale with your valuation model; OAK
-  Shield doesn't build models or clean data. What's needed: the model, parcels, sales, time adjustment, photos
-  (optional). **Start: Model ›**.
+### F1. Model
+- A new project opens on Setup, its title *Set up this project*, Model's **Set up ›** first.
 - **Model** asks one question, *Where is your model?*, as three choices, each its name only: **An OAK box project or
   OpenAVMKit locality** (a folder whose models have been run; it brings parcels, sales, addresses and time
   adjustment with it), **A contributions file** (F3) and **A regression's coefficients** (both disabled until built).
@@ -165,30 +206,44 @@ Asked, never estimated (D13). With OAK box it comes from the project: nothing to
 - **A column chosen** is checked for sense and the page says how: how far above the price it is, and that older sales
   are adjusted more than newer ones. A column that fails is a warning, not a stop.
 
-### F7. Photos and Review
+### F7. Photos, and what to know
 - **Photos (optional):** a folder of photos named by parcel ID, as built: they stay where they are, and the page says
   how many parcels and sales have one. Skipping is the default.
-- **Review:** everything on one page, each line with **Change** back to its step; warnings (contributions that don't
-  add up, parcels without an address) listed, never blocking. **Ready**: how many parcels grids can be made for, from
-  how many sales. The last button, **Find a parcel ›**, leads out of Data to step 4.
+- **Under the checklist:** the engine's warnings (contributions that don't add up, parcels without an address),
+  never blocking, per model group. **Find a parcel ›** leads to the project's home; it's off only while the engine
+  finds a problem that stops grids.
 
 ### Built so far
-- **F1 and F2**, with an OAK box project: the wizard frame, Overview, Model (the contributions and coefficients cards
+- **F1 and F2**, with an OAK box project: Model (the contributions and coefficients cards
   shown disabled until F3), the parcel universe with an address column found in the project or an address file, Skip,
   and See which. The sales record and the time adjustment come from the project and say so. Photos (a folder named
-  by parcel key, left where it is) and Review are as in F7, without its warnings for contributions.
+  by parcel key, left where it is) and the notes under the checklist are as in F7, without warnings for
+  contributions.
 - **Next:** F3 to F6, the user's own files.
 
 ## 6. One parcel's grid
 
 Mocked from a real grid (a parcel in the test county), then agreed. Every value is as the model has it (D15).
 
-### G1. The Grid tab
-A project is two folder tabs, **Grid** and **Data**. Which one it opens on is decided once, when the project's data
-is first in: Grid if there's a model, else Data. After that only the user changes tabs (bringing a model in doesn't);
-the tab open is kept for the session. Review's **Find a parcel ›** opens Grid. Without a model, Grid says so and
-leads to Data. With several model groups, a **Model group** dropdown above the grid picks the one worked in; each
-group keeps its own parcel open.
+### G0. The projects page
+Two oak boards at the top, each holding a white card: **New project** with a blue **Create**, and **Import existing**
+with **Load…**: the window's file dialog, to pick a project's `oakshield.json` from elsewhere (say a colleague's on a
+shared drive); the project opens where it is. Nobody types a path, here or anywhere: in a plain browser, without the
+window's dialogs, the buttons that choose files are off and say why. Under them,
+on oak, the **Projects**: each its name, *N protest lists · M accounts* (or *No protest lists yet*), the day it was
+last opened (or made) and **Open**; a **⋯** button's menu holds Show in folder and Delete. The most recently opened first.
+With more than ten, a box filters them by name.
+
+### G1. In a project
+The lid says where you are: ⌂ (all projects) and ⚙ at its left, the plate with the project's name (and the protest
+list open), and **Setup** and **Present** at its right. No tabs. Each view has its own address, so Back works:
+- **Home.** With protest lists, the lists (§7). Without, the big question **Which parcel?** (G2), with a **Model
+  group** dropdown when there are several, the parcels opened lately on this computer (with **Clear**), and **Add a
+  protest list…**. Lists are optional.
+- **A parcel's grid** (G3), with an **Any parcel** box over it to open another.
+- **Setup** (D14, §5). A project without a model opens there.
+- **Present:** the grid open, alone across the window in larger type, parcel IDs shown, the bottom line (below) pinned
+  along the bottom. **Esc** (or its button) leaves. Off until a parcel's grid is open.
 
 ### G2. Find a parcel
 One box: *Type an address or parcel ID* (a parcel ID only when the project has no addresses). Matches show as it's
@@ -197,31 +252,104 @@ it, addresses that start with it, then addresses holding every word typed. Each 
 neighborhood and model value; the first 8 are listed and the page says how many match. Enter opens the first.
 
 ### G3. The grid
-- **Its title:** the subject's address, parcel ID and neighborhood; **Change how rows are grouped** (to G4) and
-  **Change parcel**.
-- **Columns:** the subject, then the engine's comps (4 by default), newest sale first. Each with its photo (or a plain
-  "No photo" frame, D11), address and parcel ID.
-- **Rows:** distance; sale date; sale price; then, when the project's prices are adjusted for time, the time
-  adjustment and the time-adjusted price (when they aren't, a line under the grid says so). Then each group of fields
-  (G4): a field row shows the subject's value, and each comp's value with its dollar adjustment. Then the net
-  adjustment and the adjusted price.
-- **Under it:** the comps' adjusted range (lowest to highest) beside the subject's model value. The app doesn't pick
-  one value from them.
+- **Its title:** the subject's address, parcel ID and neighborhood (*101 Drake Ct #1018 · neighborhood 1001*); the
+  **Any parcel** box and **Rows…** (Setup's Grid rows, G4).
+- **Columns:** the subject, then the engine's comps (4 by default), newest sale first, all one width (the names'
+  column as wide as it needs; however many comps, they share the width, a long address wrapping under its name,
+  and the grid scrolls sideways only when each would be under 8rem). Each headed *Subject* or *Comp 1…*, its address and parcel ID, above its photo filling the column (or a plain "No photo" frame, D11; a click shows
+  the photo bigger, in a dialog). The subject's column is pale yellow, with its own darker
+  stripes and a thin gold line round it from its name to the adjusted price.
+- **Rows:** distance; sale date (*Sale date*); sale price; then, when the project's prices are adjusted for time, the time
+  adjustment and the time-adjusted price (when they aren't, a line under the grid says so). Then each group of fields (a categorical field, such as a census block group or zoning, shows its code as text, never as a number)
+  (G4): a field shows the subject's value and each comp's on one line, and the comps' adjustments, in dollars
+  (*+$1,692*, so they aren't read as the field's units), on an **Adjustment** line under it; the two lines share one
+  stripe, so they read as one. The field's square › button hides and shows its adjustment line (shown at first); a
+  field no comp is adjusted for has no adjustment line and no button. A group set to *one row each* opens field by
+  field, and its › button folds it to one line of the fields' summed adjustments; a group set to *one row, summed*
+  is always that one line. Each group starts with its name on a heading line in a deeper blue, and has one black
+  outline round its heading and its lines; the groups follow on without a gap. Then the net adjustment and the bottom line.
+- **As it scrolls:** the grid scrolls in its own box. The names row and the lines down to the time-adjusted price
+  stay at its top (the photos scroll away), the net adjustment and the bottom line at its foot.
+- **The bottom line:** *Adjusted price and the model value*: the subject's column holds the model value, and under each
+  comp's adjusted price is how far it is from it (*−1.8% vs model*, green above, red below). Then *The comps' range
+  and the model value*: the subject's column gives the range (lowest – highest) and whether the model value is inside,
+  below or above it; across the comps, the range drawn to scale, each comp a numbered dot (a custom comp's green)
+  with its price, the median dashed, the model value a gold diamond. The app doesn't pick one value from them.
+- **On hover (D20):** the neighborhood in the title says how the comps were found (how many sales passed the rules,
+  how many the search wanted, and how far each rule widened). A field's name says its rate and where it came from:
+  the model, a fixed rate, or set to $0 for going against its direction (shown in italics).
+
+### G5. Preparing a grid by hand (D21)
+The defender changes which comps a grid shows, never the rules.
+- **Each comp's ⋯:** Swap…, Move left, Move right, Remove (undone from the toast). **Swap…** lists the reserve list
+  behind the grid (25 by default, ranked by the rules: price, net adjustment as a share of it, distance; one over the
+  cap is marked) with **Use** on each not in the grid.
+- **Custom comp…** (beside Rows…): type a parcel ID or address; each sale found shows its date, price, distance and,
+  as warning tags, where it falls outside the comp rules (*Living area −62%*, *Other neighborhood*). **Add** puts it
+  in the grid beside the others, numbered on with a green asterisk (*Comp 5\**, explained on hover), in a pale green column, its dot on the range green, adjusted the same way as every comp.
+- **Add a field…** (beside Custom comp…): the fields in the data the model doesn't use (facts about a property, never
+  the sale itself, ids, values or the model's own numbers; and only ones that vary among the sales). One added is
+  adjusted for in this grid only, its rate fitted to the sales holding the model's other fields fixed (the engine's
+  FWL), under its own heading, *Added to this grid*, tagged **added**. The comps stay the same. The dialog lists the
+  ones added first, each with **Take out**; adding and taking out can be undone from the toast. Kept per parcel with
+  the comps (Reset of the comps leaves it). For "you didn't account for bedrooms" at a hearing.
+- **Marked:** a comp swapped in by hand is tagged **hand**; under the title, *Edited: 2 of 5 by hand*, who chose
+  which on hover, and **Reset** (back to the rules' comps, undone from the toast). Present shows the same tags and
+  column, without the menus.
+- **Kept per parcel** (`data/prep/<group>/<key>.json`), so the grid reopens the same way at the hearing; an account
+  in a protest list so prepared is tagged **edited**.
+
+### G6. Comp rules and field rules (Setup, per model group, D21)
+- **Comp rules,** two tables, **Match criteria** and **Settings** (both open), each under a tinted bar with a
+  chevron button that folds it away, as Grid rows' groups (one `FoldBar`); lined up and centred:
+  - **Match criteria:** *Field · Start · Widen to*. *Same area* (a spatial level, or off) and *Distance*, *Living
+    area*, *Year built*, each with where it starts and how far it may **widen to** (a limit, never passed; widening
+    to the start holds it). **Add a rule…** under the table at the right (D23), on any field in both the sales and the parcels: within
+    a percent, within so much, or the same. A rule's ↑ ↓ are in a column of their own at the table's left edge, its red − in one at the right; both
+    columns are inside the table's box, each button square.
+  - **Order matters:** short of sales, the bottom rule widens step by step all the way to its limit (an area
+    widening to anywhere is then dropped), then the rule above it, and so on. The top rule is held longest. The order
+    is saved with the rules.
+  - **Settings:** *Widen below*, *Sales per field*, *Comps shown*, *Rank by* (smallest adjustment, closest to model
+    value), *Net adjustment cap*, *Reserve list*, *Prefer bracketing*, *Shrink weak rates*.
+  - Every label has a (?) before it; the whole label cell shows its tip. **Back to the defaults** is at the foot,
+    left, undone from the toast. The defaults are the engine's (one level up and then anywhere; 1 mi to 5; living
+    area 20% to 40%; year built 5 to 10).
+- **Field rules,** on Grid rows: each numeric field's **Direction** (either, more is better, less is better: an
+  adjustment against it is $0) and **Fixed rate** (dollars per unit in place of the model's).
 
 ### G4. How the rows are grouped
 Every field the model uses gets an adjustment, so every one is in the grid (47 in the test county). The user groups
-them in the Data wizard's **Grid rows** step, per model group; the app only suggests.
+them in Setup's **Grid rows** item, per model group; the app only suggests.
 - **The suggestion,** from the fields' names: **House and lot** (one row each) and **Location and surroundings**
-  (spatial lags, proximities, census, elevation, slope, coordinates, lot geometry: one row, summed). The page says
-  it's a suggestion. Suggested names, field names and model names come from the wording catalog, so a saved group
+  (spatial lags, proximities, census, elevation, slope, coordinates, lot geometry: one row, summed): where a
+  project starts, and from then on it's the user's, as it is (no way back to the suggestion). Suggested names, field names and model names come from the wording catalog, so a saved group
   whose name is still the suggested one keeps no name of its own and follows the catalog.
 - **A group** has a name, shows its fields **one row each** or as **one row, summed** (it opens to show each field,
   the largest adjustment first), and its fields. Each field has a **Move to** dropdown; **Add a group**; an empty
-  group can be removed. Every change saves at once; **Back to the suggestion** undoes them all.
+  group can be removed. Every change saves at once.
+- **On the page,** each group is a tinted bar over a table in Comp rules' style (Field, Group, Direction, Fixed
+  rate). The bar holds a chevron button that folds the table away (groups start folded, and stay as they are while
+  things change), the group's name with a pencil (✏️) that turns it into a box to type in (Enter keeps, Escape
+  doesn't), and the one-row-each switch.
 - **Kept in step with the model:** a field the model no longer has is dropped; a new one goes where the suggestion
   puts it. No field is ever left out of the grid.
 
+## 7. Protest lists
+
+In Texas an agent can protest hundreds or thousands of accounts at once; a list keeps them together. A list is a file
+of account IDs (CSV or Excel) from the agent's filing or the county's protest system. There is no status to track
+(heard, settled…) yet: we wait for feedback.
+- **Adding one:** **Add a protest list…**, choose the file. The column whose IDs match the most parcels (in any model
+  group, `0030` matching `30`) is chosen; the user can pick another. It says how many match, and the list's name
+  starts as the file's. The file's order is kept, repeats dropped; IDs that aren't parcels are kept aside and shown.
+- **The lists:** each its name, its file, how many accounts, the day added and **Open ›**; **⋯** holds Rename… and
+  Remove (undone from the toast). An account can be in several lists. **Any parcel** finds one outside them.
+- **A list open:** its accounts down the left (address and ID), filtered by what's typed; the chosen account's grid
+  on the right with **Any parcel** and **Rows…**. Each account's grid is in its own model group.
+
 ### Later
-Swapping or pinning comps, overrides, and a walk-through are the presentation view (step 5); the map is step 6;
+"New project from this one" (its setup copied), and copying photos into the project so its folder works on another
+computer, were offered with the redesign and are still to do. Swapping or pinning comps, overrides, and a walk-through are the presentation view (step 5); the map is step 6;
 printing step 7; the engine's settings (how many comps, filters, ranking) are the Advanced panel (step 8).
 

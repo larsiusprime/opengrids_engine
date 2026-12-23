@@ -1,31 +1,20 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FolderOpen } from "lucide-react";
 import { useState } from "react";
-import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { Button } from "react-aria-components";
 import { appSettingsKey, useAppSettings } from "../api/app";
 import { api, unwrap } from "../api/client";
 import { desktop } from "../desktop";
 import { t } from "../wording";
 import { Field } from "./Form";
+import { ModalWindow } from "./ModalWindow";
 
 /** Where new projects are kept (SPEC §3.0 F1): under the title bar's Projects. */
 export function StorageLocationDialog({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   return (
-    <ModalOverlay
-      className="modal-overlay"
-      isDismissable
-      isOpen={isOpen}
-      onOpenChange={(o) => !o && onClose()}
-    >
-      <Modal className="modal">
-        <Dialog className="modal-body">
-          <Heading slot="title" className="modal-title">
-            {t.home.storageTitle}
-          </Heading>
-          <StorageLocation onDone={onClose} />
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
+    <ModalWindow title={t.home.storageTitle} isOpen={isOpen} onClose={onClose}>
+      <StorageLocation onDone={onClose} />
+    </ModalWindow>
   );
 }
 

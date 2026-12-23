@@ -75,13 +75,14 @@ export function StepPage({
   lede,
   children,
 }: {
-  title: string;
+  /** None where the window's title already says it (Comp rules). */
+  title?: string;
   lede?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="wiz-body">
-      <h2 className="wiz-q">{title}</h2>
+      {title && <h2 className="wiz-q">{title}</h2>}
       {lede && <p className="wiz-lede">{lede}</p>}
       {children}
     </div>
@@ -93,22 +94,31 @@ export type Action = { label: string; onPress: () => void; disabled?: boolean; p
 /** The bar under a step: a note on what's left on the left; Back, any other actions, then Next on the right. */
 export function StepFoot({
   back,
+  backLabel,
   next,
   extra = [],
   note,
+  left,
 }: {
   back?: (() => void) | null;
+  /** Back's words, if not Back (Close, in a dialog's first step). */
+  backLabel?: string | undefined;
   next?: Action | null;
   extra?: Action[];
   note?: ReactNode;
+  /** A button of the page's own at the left (Back to the defaults). */
+  left?: ReactNode;
 }) {
+  // Nothing to put in it (an item unfolded in Setup's list, with no buttons of its own): no bar at all.
+  if (!left && !note && !back && !next && !extra.length) return null;
   return (
     <div className="wiz-foot">
+      {left}
       {note && <span className="wiz-foot-note">{note}</span>}
       <span className="wiz-grow" />
       {back && (
         <Button className="button" onPress={back} data-nav="back">
-          {t.wizard.back}
+          {backLabel ?? t.wizard.back}
         </Button>
       )}
       {extra.map((a) => (

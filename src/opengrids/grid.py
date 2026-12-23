@@ -50,6 +50,12 @@ class CompGrid:
     generated_at: datetime
     config: dict
     schema: dict = field(default_factory=dict)
+    #: The ranked bench the grid's comps were drawn from (up to
+    #: ``grid.pool_size``), best first: ``key``, ``distance_miles``,
+    #: ``sale_date``, ``sale_price``, ``sale_price_time_adj``, ``total_adj``,
+    #: ``final_price`` and ``passes`` (whether it clears the comp-quality
+    #: checks). The pool to swap a comp from.
+    bench: list = field(default_factory=list)
 
     @property
     def subject_key(self) -> str:
@@ -168,6 +174,7 @@ class CompGrid:
                 "fwl_fields": self.fwl_fields,
                 "candidate_ids": self.candidate_ids,
                 "excluded_comp_count": self.excluded_comp_count,
+                "bench": self.bench,
             }
         return json_safe(out)
 
@@ -197,9 +204,15 @@ def _validate(ds: Dataset, adj_fields: list[str], subject: dict) -> list[dict]:
     return problems
 
 
-def build_grid(ds: Dataset, subject: dict, cfg: dict, user_comp_id: Optional[str] = None) -> CompGrid:
+def build_grid(ds: Dataset, subject: dict, cfg: dict, user_comp_id: Optional[str] = None,
+               comp_ids: Optional[list] = None) -> CompGrid:
     """Build one grid. ``cfg`` must already be normalized, with
-    ``adj_fields`` resolved to a list."""
+    ``adj_fields`` resolved to a list.
+
+    ``comp_ids``, if given, are the grid's comps, in that order, chosen by
+    hand: discovery and the adjustment rates are the same as without them,
+    but the ranking, the grid size and the comp-quality checks don't pick
+    them. A key with no sale is skipped."""
     subject = dict(subject)
     subject_key = str(subject.get(ds.key))
     adj_fields_requested = list(cfg.get("adj_fields") or [])
@@ -272,13 +285,21 @@ def build_grid(ds: Dataset, subject: dict, cfg: dict, user_comp_id: Optional[str
 
         distance_lookup = {r["key"]: r["distance_miles"] for r in comp_results}
         pool_keys = [r["key"] for r in comp_results]
+        hand = [str(k) for k in dict.fromkeys(comp_ids)] if comp_ids is not None else None
         rows_by_key: dict[str, dict] = {}
-        for k in dict.fromkeys(([user_comp_id] if user_comp_id else []) + pool_keys):
+        for k in dict.fromkeys(([user_comp_id] if user_comp_id else []) + pool_keys + (hand or [])):
             row = ds.sales_row(k)
             if row is not None:
                 if ds.sale_date_field != "sale_date":
                     row["sale_date"] = row.get(ds.sale_date_field)
                 rows_by_key[k] = row
+
+        if hand:
+            far = [rows_by_key[k] for k in hand if k in rows_by_key and k not in distance_lookup]
+            if far:
+                measured = finder.calculate_distances(subject, pd.DataFrame(far))
+                for k, d in zip(measured[ds.key].astype(str), measured["distance_miles"]):
+                    distance_lookup[k] = None if pd.isna(d) else float(d)
 
         max_adj_pct = grid_cfg.get("max_adjustment_pct")
 
@@ -322,18 +343,36 @@ def build_grid(ds: Dataset, subject: dict, cfg: dict, user_comp_id: Optional[str
         excluded = 0
         target = int(grid_cfg.get("size", 4))
 
-        def _passes(comp: dict) -> bool:
-            nonlocal excluded
+        def _ok(comp: dict) -> bool:
             if comp["final_price"] < 0:
-                excluded += 1
                 return False
             if max_adj_pct is not None and comp["sale_price_cost_of_sale_adj"]:
                 if abs(comp["total_adj"]) / comp["sale_price_cost_of_sale_adj"] * 100 > max_adj_pct:
-                    excluded += 1
                     return False
             return True
 
-        if (cfg.get("ranking", {}) or {}).get("prefer_bracketed"):
+        def _passes(comp: dict) -> bool:
+            nonlocal excluded
+            if not _ok(comp):
+                excluded += 1
+                return False
+            return True
+
+        bench = []
+        for k in pool_keys:
+            if k not in rows_by_key:
+                continue
+            c = dict(_score(k))
+            bench.append({"key": k, "distance_miles": c.get("distance_miles"), "sale_date": c.get("sale_date"),
+                          "sale_price": c.get(ds.sale_price_field),
+                          "sale_price_time_adj": c.get(ds.sale_price_time_adj_field),
+                          "total_adj": c["total_adj"], "final_price": c["final_price"], "passes": _ok(c)})
+
+        if hand is not None:
+            chosen = {k: dict(_score(k)) for k in hand if k in rows_by_key}
+            if user_comp_id and user_comp_id in rows_by_key and user_comp_id not in chosen:
+                chosen[user_comp_id] = dict(_score(user_comp_id))
+        elif (cfg.get("ranking", {}) or {}).get("prefer_bracketed"):
             passing = []
             for k in pool_keys:
                 if k in chosen or k not in rows_by_key:
@@ -368,7 +407,8 @@ def build_grid(ds: Dataset, subject: dict, cfg: dict, user_comp_id: Optional[str
                 if _passes(comp):
                     chosen[k] = comp
 
-        comps = sorted(chosen.values(), key=lambda c: _date_key(c.get("sale_date")), reverse=True)
+        comps = (list(chosen.values()) if hand is not None
+                 else sorted(chosen.values(), key=lambda c: _date_key(c.get("sale_date")), reverse=True))
     except GridConfigError:
         raise
     except KeyError as e:
@@ -404,6 +444,7 @@ def build_grid(ds: Dataset, subject: dict, cfg: dict, user_comp_id: Optional[str
         schema={"key": ds.key, "sale_price_field": ds.sale_price_field,
                 "sale_price_time_adj_field": ds.sale_price_time_adj_field,
                 "prediction_field": ds.prediction_field},
+        bench=bench,
     )
 
 

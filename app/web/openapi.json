@@ -242,7 +242,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "$ref": "#/components/schemas/Project"
+          "$ref": "#/components/schemas/ProjectEntry"
          },
          "type": "array",
          "title": "Response List Projects Api Projects Get"
@@ -260,6 +260,45 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/NewProject"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Project"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/load": {
+   "post": {
+    "summary": "Load Existing",
+    "description": "A project from elsewhere (its folder, or the oakshield.json in it), added to the list and opened where it is.",
+    "operationId": "load_existing_api_projects_load_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Folder"
        }
       }
      },
@@ -378,6 +417,44 @@
    "delete": {
     "summary": "Delete Project",
     "operationId": "delete_project_api_projects__project_id__delete",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/opened": {
+   "post": {
+    "summary": "Opened",
+    "description": "The project was opened: the list of projects puts it first.",
+    "operationId": "opened_api_projects__project_id__opened_post",
     "parameters": [
      {
       "name": "project_id",
@@ -1316,10 +1393,941 @@
      }
     }
    }
+  },
+  "/api/projects/{project_id}/grid/{group}/parcel/{key}/comps": {
+   "put": {
+    "summary": "Put Comps",
+    "description": "The comps the defender chose for this grid, in order: kept, so it reopens the same way.",
+    "operationId": "put_comps_api_projects__project_id__grid__group__parcel__key__comps_put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Comps"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Grid"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Reset Comps",
+    "description": "Back to the rules' comps.",
+    "operationId": "reset_comps_api_projects__project_id__grid__group__parcel__key__comps_delete",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Grid"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/grid/{group}/parcel/{key}/fields": {
+   "put": {
+    "summary": "Put Fields",
+    "description": "The fields the model doesn't use that this grid adjusts for (fitted to the sales); the comps stay.",
+    "operationId": "put_fields_api_projects__project_id__grid__group__parcel__key__fields_put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Added"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Grid"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/grid/{group}/parcel/{key}/sales": {
+   "get": {
+    "summary": "Find Sale",
+    "description": "Sales that could be the owner's comp for this parcel, and where each falls outside the comp rules.",
+    "operationId": "find_sale_api_projects__project_id__grid__group__parcel__key__sales_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Q"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SaleMatch"
+         },
+         "title": "Response Find Sale Api Projects  Project Id  Grid  Group  Parcel  Key  Sales Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/lists": {
+   "get": {
+    "summary": "Get Lists",
+    "operationId": "get_lists_api_projects__project_id__lists_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ListEntry"
+         },
+         "title": "Response Get Lists Api Projects  Project Id  Lists Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Add List",
+    "operationId": "add_list_api_projects__project_id__lists_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddList"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ListEntry"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/lists/inspect": {
+   "post": {
+    "summary": "Inspect List",
+    "description": "A table's columns, and the one that most likely holds the account IDs.",
+    "operationId": "inspect_list_api_projects__project_id__lists_inspect_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/File"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ListFile"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/lists/{list_id}": {
+   "get": {
+    "summary": "Get List",
+    "operationId": "get_list_api_projects__project_id__lists__list_id__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "List Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ListView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "summary": "Rename List",
+    "operationId": "rename_list_api_projects__project_id__lists__list_id__patch",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "List Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Name"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ListEntry"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Remove List",
+    "operationId": "remove_list_api_projects__project_id__lists__list_id__delete",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "List Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/lists/{list_id}/restore": {
+   "post": {
+    "summary": "Restore List",
+    "operationId": "restore_list_api_projects__project_id__lists__list_id__restore_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "List Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ListEntry"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/rules/{group}": {
+   "get": {
+    "summary": "Get Rules",
+    "description": "The group's comp rules: the user's, or the defaults.",
+    "operationId": "get_rules_api_projects__project_id__rules__group__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RulesView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Put Rules",
+    "operationId": "put_rules_api_projects__project_id__rules__group__put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CompRules-Input"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RulesView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Reset Rules",
+    "description": "Back to the defaults.",
+    "operationId": "reset_rules_api_projects__project_id__rules__group__delete",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RulesView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/rules/{group}/fields": {
+   "get": {
+    "summary": "Get Field Rules",
+    "operationId": "get_field_rules_api_projects__project_id__rules__group__fields_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FieldRulesView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Put Field Rules",
+    "operationId": "put_field_rules_api_projects__project_id__rules__group__fields_put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FieldRules"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FieldRulesView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
   "schemas": {
+   "Account": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "group": {
+      "type": "string",
+      "title": "Group"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "edited": {
+      "type": "boolean",
+      "title": "Edited",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "group",
+     "address",
+     "edited"
+    ],
+    "title": "Account"
+   },
+   "AddList": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "key_column": {
+      "type": "string",
+      "title": "Key Column"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "name",
+     "key_column"
+    ],
+    "title": "AddList"
+   },
+   "Added": {
+    "properties": {
+     "fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fields"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fields"
+    ],
+    "title": "Added"
+   },
    "AddressSource": {
     "properties": {
      "path": {
@@ -1359,6 +2367,64 @@
     ],
     "title": "AddressSource"
    },
+   "Advanced-Input": {
+    "properties": {
+     "reserve": {
+      "type": "integer",
+      "title": "Reserve",
+      "default": 25
+     },
+     "bracketed": {
+      "type": "boolean",
+      "title": "Bracketed",
+      "default": false
+     },
+     "per_field": {
+      "type": "integer",
+      "title": "Per Field",
+      "default": 2
+     },
+     "shrink": {
+      "type": "boolean",
+      "title": "Shrink",
+      "default": true
+     }
+    },
+    "type": "object",
+    "title": "Advanced"
+   },
+   "Advanced-Output": {
+    "properties": {
+     "reserve": {
+      "type": "integer",
+      "title": "Reserve",
+      "default": 25
+     },
+     "bracketed": {
+      "type": "boolean",
+      "title": "Bracketed",
+      "default": false
+     },
+     "per_field": {
+      "type": "integer",
+      "title": "Per Field",
+      "default": 2
+     },
+     "shrink": {
+      "type": "boolean",
+      "title": "Shrink",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "reserve",
+     "bracketed",
+     "per_field",
+     "shrink"
+    ],
+    "title": "Advanced"
+   },
    "AppSettingsView": {
     "properties": {
      "storage_location": {
@@ -1386,6 +2452,190 @@
      "map_style"
     ],
     "title": "AppSettingsView"
+   },
+   "Area": {
+    "properties": {
+     "start": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start"
+     },
+     "widen": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Widen"
+     }
+    },
+    "type": "object",
+    "required": [
+     "start",
+     "widen"
+    ],
+    "title": "Area"
+   },
+   "Band-Input": {
+    "properties": {
+     "field": {
+      "type": "string",
+      "title": "Field"
+     },
+     "unit": {
+      "type": "string",
+      "enum": [
+       "pct",
+       "units",
+       "same"
+      ],
+      "title": "Unit"
+     },
+     "start": {
+      "type": "number",
+      "title": "Start",
+      "default": 0
+     },
+     "widen": {
+      "type": "number",
+      "title": "Widen",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "field",
+     "unit"
+    ],
+    "title": "Band",
+    "description": "A rule on one field: a comp's value within `start` of the subject's (a percent, or in the field's units), or\nthe same as the subject's."
+   },
+   "Band-Output": {
+    "properties": {
+     "field": {
+      "type": "string",
+      "title": "Field"
+     },
+     "unit": {
+      "type": "string",
+      "enum": [
+       "pct",
+       "units",
+       "same"
+      ],
+      "title": "Unit"
+     },
+     "start": {
+      "type": "number",
+      "title": "Start",
+      "default": 0
+     },
+     "widen": {
+      "type": "number",
+      "title": "Widen",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "field",
+     "unit",
+     "start",
+     "widen"
+    ],
+    "title": "Band",
+    "description": "A rule on one field: a comp's value within `start` of the subject's (a percent, or in the field's units), or\nthe same as the subject's."
+   },
+   "Bench": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "photo": {
+      "type": "boolean",
+      "title": "Photo"
+     },
+     "sale_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sale Date"
+     },
+     "sale_price_time_adj": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sale Price Time Adj"
+     },
+     "distance_miles": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance Miles"
+     },
+     "total_adjustment": {
+      "type": "number",
+      "title": "Total Adjustment"
+     },
+     "adjusted_price": {
+      "type": "number",
+      "title": "Adjusted Price"
+     },
+     "passes": {
+      "type": "boolean",
+      "title": "Passes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "address",
+     "photo",
+     "sale_date",
+     "sale_price_time_adj",
+     "distance_miles",
+     "total_adjustment",
+     "adjusted_price",
+     "passes"
+    ],
+    "title": "Bench",
+    "description": "A sale on the reserve list behind the grid, best first: what a comp can be swapped for."
    },
    "Characteristic": {
     "properties": {
@@ -1555,6 +2805,16 @@
      "adjusted_price": {
       "type": "number",
       "title": "Adjusted Price"
+     },
+     "by": {
+      "type": "string",
+      "enum": [
+       "rules",
+       "hand",
+       "owner"
+      ],
+      "title": "By",
+      "default": "rules"
      }
     },
     "type": "object",
@@ -1567,9 +2827,188 @@
      "sale_price_time_adj",
      "distance_miles",
      "total_adjustment",
-     "adjusted_price"
+     "adjusted_price",
+     "by"
     ],
     "title": "Comp"
+   },
+   "CompRules-Input": {
+    "properties": {
+     "area": {
+      "$ref": "#/components/schemas/Area"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Band-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "bands": {
+      "items": {
+       "$ref": "#/components/schemas/Band-Input"
+      },
+      "type": "array",
+      "title": "Bands"
+     },
+     "widen_below": {
+      "type": "integer",
+      "title": "Widen Below",
+      "default": 10
+     },
+     "comps": {
+      "type": "integer",
+      "title": "Comps",
+      "default": 4
+     },
+     "rank": {
+      "type": "string",
+      "enum": [
+       "smallest_adj",
+       "closest_price"
+      ],
+      "title": "Rank",
+      "default": "smallest_adj"
+     },
+     "cap": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cap"
+     },
+     "advanced": {
+      "$ref": "#/components/schemas/Advanced-Input",
+      "default": {
+       "reserve": 25,
+       "bracketed": false,
+       "per_field": 2,
+       "shrink": true
+      }
+     },
+     "order": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Order",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "area",
+     "distance",
+     "bands"
+    ],
+    "title": "CompRules"
+   },
+   "CompRules-Output": {
+    "properties": {
+     "area": {
+      "$ref": "#/components/schemas/Area"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Band-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "bands": {
+      "items": {
+       "$ref": "#/components/schemas/Band-Output"
+      },
+      "type": "array",
+      "title": "Bands"
+     },
+     "widen_below": {
+      "type": "integer",
+      "title": "Widen Below",
+      "default": 10
+     },
+     "comps": {
+      "type": "integer",
+      "title": "Comps",
+      "default": 4
+     },
+     "rank": {
+      "type": "string",
+      "enum": [
+       "smallest_adj",
+       "closest_price"
+      ],
+      "title": "Rank",
+      "default": "smallest_adj"
+     },
+     "cap": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cap"
+     },
+     "advanced": {
+      "$ref": "#/components/schemas/Advanced-Output",
+      "default": {
+       "reserve": 25,
+       "bracketed": false,
+       "per_field": 2,
+       "shrink": true
+      }
+     },
+     "order": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Order",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "area",
+     "distance",
+     "bands",
+     "widen_below",
+     "comps",
+     "rank",
+     "cap",
+     "advanced",
+     "order"
+    ],
+    "title": "CompRules"
+   },
+   "Comps": {
+    "properties": {
+     "comps": {
+      "items": {
+       "$ref": "#/components/schemas/Pick"
+      },
+      "type": "array",
+      "title": "Comps"
+     }
+    },
+    "type": "object",
+    "required": [
+     "comps"
+    ],
+    "title": "Comps"
    },
    "Coverage": {
     "properties": {
@@ -1745,7 +3184,8 @@
         "enum": [
          "house",
          "location",
-         "other"
+         "other",
+         "added"
         ]
        },
        {
@@ -1793,7 +3233,8 @@
         "enum": [
          "house",
          "location",
-         "other"
+         "other",
+         "added"
         ]
        },
        {
@@ -1822,6 +3263,114 @@
      "fields"
     ],
     "title": "FieldGroup"
+   },
+   "FieldRule-Input": {
+    "properties": {
+     "direction": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "up",
+         "down"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     }
+    },
+    "type": "object",
+    "title": "FieldRule"
+   },
+   "FieldRule-Output": {
+    "properties": {
+     "direction": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "up",
+         "down"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     }
+    },
+    "type": "object",
+    "required": [
+     "direction",
+     "rate"
+    ],
+    "title": "FieldRule"
+   },
+   "FieldRules": {
+    "properties": {
+     "fields": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/FieldRule-Input"
+      },
+      "type": "object",
+      "title": "Fields"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fields"
+    ],
+    "title": "FieldRules"
+   },
+   "FieldRulesView": {
+    "properties": {
+     "fields": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/FieldRule-Output"
+      },
+      "type": "object",
+      "title": "Fields"
+     },
+     "numeric": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Numeric"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fields",
+     "numeric"
+    ],
+    "title": "FieldRulesView"
    },
    "File": {
     "properties": {
@@ -1916,6 +3465,36 @@
       "type": "array",
       "title": "Groups"
      },
+     "bench": {
+      "items": {
+       "$ref": "#/components/schemas/Bench"
+      },
+      "type": "array",
+      "title": "Bench"
+     },
+     "search": {
+      "$ref": "#/components/schemas/Search"
+     },
+     "addable": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Addable",
+      "default": []
+     },
+     "added": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Added",
+      "default": []
+     },
+     "edited": {
+      "type": "boolean",
+      "title": "Edited"
+     },
      "time_adjusted": {
       "type": "boolean",
       "title": "Time Adjusted"
@@ -1954,6 +3533,11 @@
      "neighborhood",
      "comps",
      "groups",
+     "bench",
+     "search",
+     "addable",
+     "added",
+     "edited",
      "time_adjusted",
      "lowest",
      "highest",
@@ -2010,7 +3594,8 @@
         "enum": [
          "house",
          "location",
-         "other"
+         "other",
+         "added"
         ]
        },
        {
@@ -2241,6 +3826,122 @@
      "fix"
     ],
     "title": "Issue"
+   },
+   "ListEntry": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "added": {
+      "type": "string",
+      "format": "date",
+      "title": "Added"
+     },
+     "accounts": {
+      "type": "integer",
+      "title": "Accounts"
+     },
+     "missing": {
+      "type": "integer",
+      "title": "Missing"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "filename",
+     "added",
+     "accounts",
+     "missing"
+    ],
+    "title": "ListEntry"
+   },
+   "ListFile": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "columns": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Columns"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     },
+     "key_column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Key Column"
+     },
+     "matches": {
+      "type": "integer",
+      "title": "Matches"
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "filename",
+     "columns",
+     "rows",
+     "key_column",
+     "matches"
+    ],
+    "title": "ListFile",
+    "description": "A table of account IDs, before it's brought in: its columns, and the one most of whose values are parcels."
+   },
+   "ListView": {
+    "properties": {
+     "list": {
+      "$ref": "#/components/schemas/ListEntry"
+     },
+     "accounts": {
+      "items": {
+       "$ref": "#/components/schemas/Account"
+      },
+      "type": "array",
+      "title": "Accounts"
+     },
+     "missing": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Missing"
+     }
+    },
+    "type": "object",
+    "required": [
+     "list",
+     "accounts",
+     "missing"
+    ],
+    "title": "ListView"
    },
    "LogInfo": {
     "properties": {
@@ -2603,6 +4304,19 @@
     ],
     "title": "ModelSource"
    },
+   "Name": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "Name"
+   },
    "NewProject": {
     "properties": {
      "name": {
@@ -2616,6 +4330,51 @@
      "name"
     ],
     "title": "NewProject"
+   },
+   "Outside": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "area",
+       "distance",
+       "pct",
+       "units",
+       "same"
+      ],
+      "title": "Kind"
+     },
+     "field": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Field"
+     },
+     "by": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "By"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "field",
+     "by"
+    ],
+    "title": "Outside",
+    "description": "One way a sale falls outside the comp rules at their widest."
    },
    "Parcel": {
     "properties": {
@@ -2676,6 +4435,24 @@
     ],
     "title": "PhotoSource"
    },
+   "Pick": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "owner": {
+      "type": "boolean",
+      "title": "Owner",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "key"
+    ],
+    "title": "Pick"
+   },
    "Project": {
     "properties": {
      "id": {
@@ -2706,6 +4483,64 @@
      "created_at"
     ],
     "title": "Project"
+   },
+   "ProjectEntry": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "revision": {
+      "type": "integer",
+      "title": "Revision",
+      "description": "Counts saved changes: a newer answer has a higher one.",
+      "default": 0
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "opened": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Opened",
+      "description": "When it was last opened on this computer; None: never."
+     },
+     "lists": {
+      "type": "integer",
+      "title": "Lists",
+      "description": "How many protest lists it has."
+     },
+     "accounts": {
+      "type": "integer",
+      "title": "Accounts",
+      "description": "How many parcels are in one or more of its lists."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "revision",
+     "created_at",
+     "opened",
+     "lists",
+     "accounts"
+    ],
+    "title": "ProjectEntry",
+    "description": "A project as the list of projects shows it."
    },
    "Readiness": {
     "properties": {
@@ -2776,6 +4611,28 @@
       },
       "type": "array",
       "title": "Adjustments"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "model",
+       "fixed",
+       "zero",
+       "sales"
+      ],
+      "title": "Source",
+      "default": "model"
      }
     },
     "type": "object",
@@ -2783,9 +4640,149 @@
      "field",
      "subject",
      "values",
-     "adjustments"
+     "adjustments",
+     "rate",
+     "source"
     ],
     "title": "Row"
+   },
+   "RulesView": {
+    "properties": {
+     "rules": {
+      "$ref": "#/components/schemas/CompRules-Output"
+     },
+     "saved": {
+      "type": "boolean",
+      "title": "Saved"
+     },
+     "levels": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Levels"
+     },
+     "fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fields"
+     },
+     "numeric": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Numeric"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rules",
+     "saved",
+     "levels",
+     "fields",
+     "numeric"
+    ],
+    "title": "RulesView"
+   },
+   "SaleMatch": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "sale_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sale Date"
+     },
+     "sale_price": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sale Price"
+     },
+     "distance_miles": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance Miles"
+     },
+     "outside": {
+      "items": {
+       "$ref": "#/components/schemas/Outside"
+      },
+      "type": "array",
+      "title": "Outside"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "address",
+     "sale_date",
+     "sale_price",
+     "distance_miles",
+     "outside"
+    ],
+    "title": "SaleMatch",
+    "description": "A sale that could be the owner's comp, and where it falls outside the comp rules."
+   },
+   "Search": {
+    "properties": {
+     "sales": {
+      "type": "integer",
+      "title": "Sales"
+     },
+     "needed": {
+      "type": "integer",
+      "title": "Needed"
+     },
+     "widened": {
+      "items": {
+       "$ref": "#/components/schemas/Widened"
+      },
+      "type": "array",
+      "title": "Widened"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sales",
+     "needed",
+     "widened"
+    ],
+    "title": "Search",
+    "description": "How the comps were found: the sales that passed the rules, how many the search wanted (the larger of \"widen\nbelow\" and so many per field the model adjusts), and how far each rule widened to reach them."
    },
    "Skip": {
     "properties": {
@@ -3004,6 +5001,76 @@
      "engine"
     ],
     "title": "Versions"
+   },
+   "Widened": {
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "ladder",
+       "relax",
+       "drop"
+      ],
+      "title": "Action"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
+     "field": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Field"
+     },
+     "to": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "To"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "action",
+     "kind",
+     "field",
+     "to",
+     "unit"
+    ],
+    "title": "Widened",
+    "description": "One step the search widened by, the first first."
    },
    "ZoomStep": {
     "properties": {
