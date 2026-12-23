@@ -1,8 +1,9 @@
 """A grid prepared by hand (SPEC D21): which comps a parcel's grid shows, when the defender has changed them: one
-swapped in from the reserve list, the owner's comp added, one moved or removed. Kept per parcel, so the grid reopens
-the same way at the hearing. Reset forgets it, and the grid is the rules' again.
+swapped in from the reserve list, a custom comp added, one moved or removed; and any field the model doesn't use that
+the grid was asked to adjust for (at a hearing: "show me bedrooms"). Kept per parcel, so the grid reopens the same way.
+Reset gives the rules' comps back; the added fields stay until each is taken out.
 
-    <project>/data/prep/<group>/<key>.json    the comps, in order, and which are the owner's
+    <project>/data/prep/<group>/<key>.json    the comps, in order, and which are custom; the fields added
 """
 
 from __future__ import annotations
@@ -20,7 +21,10 @@ class Pick(BaseModel):
 
 
 class Prep(BaseModel):
-    comps: list[Pick]
+    # None: the rules' comps.
+    comps: list[Pick] | None = None
+    # Fields the model doesn't use, added to this grid, in the order added.
+    added: list[str] = []
 
 
 def _dir(project_id: str, group: str):
@@ -40,7 +44,10 @@ def read(project_id: str, group: str, key: str) -> Prep | None:
 
 
 def save(project_id: str, group: str, key: str, prep: Prep) -> None:
-    keys = [p.key for p in prep.comps]
+    if prep.comps is None and not prep.added:
+        forget(project_id, group, key)
+        return
+    keys = [p.key for p in prep.comps or []]
     if len(keys) != len(set(keys)):
         raise data.Problem("A comp is in the grid twice.")
     path = _path(project_id, group, key)
@@ -62,4 +69,8 @@ def prepared(project_id: str, group: str) -> set[str]:
         return set()
     if not folder.is_dir():
         return set()
-    return {unquote(p.stem) for p in folder.glob("*.json")}
+    return {
+        unquote(p.stem)
+        for p in folder.glob("*.json")
+        if Prep.model_validate_json(atomic.read_utf8(p)).comps is not None
+    }

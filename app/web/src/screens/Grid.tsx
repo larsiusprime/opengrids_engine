@@ -201,6 +201,7 @@ function Ready({
         </h2>
         <span className="wiz-grow" />
         {tools}
+        <SmallButton onPress={edit.openAdd}>{t.defend.addField}</SmallButton>
         <SmallButton onPress={edit.openOwner}>{t.defend.ownerComp}</SmallButton>
         <SmallButton onPress={onRows}>{g.rows}</SmallButton>
       </header>
@@ -654,6 +655,11 @@ function FieldRow({
             <TipOn text={rateTip(row)}>
               <span className={row.source === "model" ? undefined : "grid-ruled"}>{name}</span>
             </TipOn>
+            {row.source === "sales" && (
+              <TipOn text={t.defend.addedTip}>
+                <span className="grid-tag">{t.defend.addedTag}</span>
+              </TipOn>
+            )}
           </span>
         </th>
         <td className="grid-subj">{fieldValue(row.subject)}</td>

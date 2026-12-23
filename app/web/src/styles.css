@@ -10823,6 +10823,14 @@ table.grid tr.grid-range-row > td {
   padding: calc(0.5 * var(--sp)) 0;
   border-bottom: 1px solid var(--cell-line);
 }
+.add-fields li {
+  align-items: center;
+}
+.add-fields-in {
+  display: flex;
+  align-items: center;
+  gap: calc(0.6 * var(--sp));
+}
 .owner-sales .pills {
   margin-top: 0.3rem;
 }

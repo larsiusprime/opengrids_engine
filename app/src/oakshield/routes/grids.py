@@ -77,6 +77,17 @@ def put_comps(project_id: str, group: str, key: str, body: Comps) -> grids.Grid:
     return _grid(key, lambda: grids.set_comps(project_id, group, key, body.comps))
 
 
+class Added(BaseModel):
+    fields: list[str]
+
+
+@router.put("/api/projects/{project_id}/grid/{group}/parcel/{key}/fields")
+def put_fields(project_id: str, group: str, key: str, body: Added) -> grids.Grid:
+    """The fields the model doesn't use that this grid adjusts for (fitted to the sales); the comps stay."""
+    load_project(project_id)
+    return _grid(key, lambda: grids.set_added(project_id, group, key, body.fields))
+
+
 @router.delete("/api/projects/{project_id}/grid/{group}/parcel/{key}/comps")
 def reset_comps(project_id: str, group: str, key: str) -> grids.Grid:
     """Back to the rules' comps."""

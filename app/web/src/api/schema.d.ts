@@ -586,6 +586,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/grid/{group}/parcel/{key}/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Fields
+         * @description The fields the model doesn't use that this grid adjusts for (fitted to the sales); the comps stay.
+         */
+        put: operations["put_fields_api_projects__project_id__grid__group__parcel__key__fields_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/grid/{group}/parcel/{key}/sales": {
         parameters: {
             query?: never;
@@ -749,6 +769,11 @@ export interface components {
             name: string;
             /** Key Column */
             key_column: string;
+        };
+        /** Added */
+        Added: {
+            /** Fields */
+            fields: string[];
         };
         /** AddressSource */
         AddressSource: {
@@ -1121,7 +1146,7 @@ export interface components {
             /** Name */
             name?: string | null;
             /** Key */
-            key?: ("house" | "location" | "other") | null;
+            key?: ("house" | "location" | "other" | "added") | null;
             /** Each */
             each: boolean;
             /** Fields */
@@ -1132,7 +1157,7 @@ export interface components {
             /** Name */
             name: string | null;
             /** Key */
-            key: ("house" | "location" | "other") | null;
+            key: ("house" | "location" | "other" | "added") | null;
             /** Each */
             each: boolean;
             /** Fields */
@@ -1201,6 +1226,16 @@ export interface components {
             /** Bench */
             bench: components["schemas"]["Bench"][];
             search: components["schemas"]["Search"];
+            /**
+             * Addable
+             * @default []
+             */
+            addable: string[];
+            /**
+             * Added
+             * @default []
+             */
+            added: string[];
             /** Edited */
             edited: boolean;
             /** Time Adjusted */
@@ -1226,7 +1261,7 @@ export interface components {
             /** Name */
             name: string | null;
             /** Key */
-            key: ("house" | "location" | "other") | null;
+            key: ("house" | "location" | "other" | "added") | null;
             /** Each */
             each: boolean;
             /** Rows */
@@ -1581,7 +1616,7 @@ export interface components {
              * @default model
              * @enum {string}
              */
-            source: "model" | "fixed" | "zero";
+            source: "model" | "fixed" | "zero" | "sales";
         };
         /** RulesView */
         RulesView: {
@@ -2842,6 +2877,43 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Grid"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_fields_api_projects__project_id__grid__group__parcel__key__fields_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                group: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Added"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

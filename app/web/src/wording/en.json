@@ -435,7 +435,8 @@
     "groups": {
       "house": "House and lot",
       "location": "Location and surroundings",
-      "other": "Other"
+      "other": "Other",
+      "added": "Added to this grid"
     },
     "group": "Model group",
     "id": "#{key}",
@@ -661,7 +662,20 @@
     "source": {
       "model": "from the model",
       "fixed": "fixed rate",
-      "zero": "set to $0: against its direction"
-    }
+      "zero": "set to $0: against its direction",
+      "sales": "added to this grid: the model doesn’t use it, so its rate is fitted to the sales, holding the model’s other fields fixed"
+    },
+    "addField": "Add a field…",
+    "addFieldTitle": "Add a field",
+    "addFieldWhy": "Fields in your data that the model doesn’t use. One added here is priced from the sales, holding what the model already says fixed, and adjusts this grid only. The comps stay the same.",
+    "findField": "Field",
+    "noField": "No field’s name holds “{q}”.",
+    "noFields": "Every field in your data is in the model already.",
+    "inGrid": "In grid",
+    "takeOut": "Take out",
+    "fieldAdded": "{name} added to the grid",
+    "fieldTakenOut": "{name} taken out of the grid",
+    "addedTag": "added",
+    "addedTip": "Added to this grid. The model doesn’t use it: its rate is fitted to the sales, holding the model’s other fields fixed."
   }
 }

@@ -122,6 +122,17 @@ export function useSetComps(projectId: string, group: string, key: string) {
   );
 }
 
+export function useSetAdded(projectId: string, group: string, key: string) {
+  return useCompsChange(projectId, group, key, async (fields: string[]) =>
+    unwrap(
+      await api.PUT("/api/projects/{project_id}/grid/{group}/parcel/{key}/fields", {
+        ...parcelPath(projectId, group, key),
+        body: { fields },
+      }),
+    ),
+  );
+}
+
 export function useResetComps(projectId: string, group: string, key: string) {
   return useCompsChange(projectId, group, key, async (_: undefined) =>
     unwrap(

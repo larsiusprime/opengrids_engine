@@ -287,6 +287,12 @@ The defender changes which comps a grid shows, never the rules.
 - **Custom comp…** (beside Rows…): type a parcel ID or address; each sale found shows its date, price, distance and,
   as warning tags, where it falls outside the comp rules (*Living area −62%*, *Other neighborhood*). **Add** puts it
   in the grid beside the others, numbered on with a green asterisk (*Comp 5\**, explained on hover), in a pale green column, its dot on the range green, adjusted the same way as every comp.
+- **Add a field…** (beside Custom comp…): the fields in the data the model doesn't use (facts about a property, never
+  the sale itself, ids, values or the model's own numbers; and only ones that vary among the sales). One added is
+  adjusted for in this grid only, its rate fitted to the sales holding the model's other fields fixed (the engine's
+  FWL), under its own heading, *Added to this grid*, tagged **added**. The comps stay the same. The dialog lists the
+  ones added first, each with **Take out**; adding and taking out can be undone from the toast. Kept per parcel with
+  the comps (Reset of the comps leaves it). For "you didn't account for bedrooms" at a hearing.
 - **Marked:** a comp swapped in by hand is tagged **hand**; under the title, *Edited: 2 of 5 by hand*, who chose
   which on hover, and **Reset** (back to the rules' comps, undone from the toast). Present shows the same tags and
   column, without the menus.

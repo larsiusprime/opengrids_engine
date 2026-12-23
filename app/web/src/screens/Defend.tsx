@@ -11,6 +11,7 @@ import {
   type Search,
   useFindSale,
   useResetComps,
+  useSetAdded,
   useSetComps,
 } from "../api/grids";
 import { ModalWindow } from "../components/ModalWindow";
@@ -32,6 +33,9 @@ export function useEdit(projectId: string, group: string, grid: Grid) {
   const key = grid.subject.key;
   const set = useSetComps(projectId, group, key);
   const reset = useResetComps(projectId, group, key);
+  const setAdded = useSetAdded(projectId, group, key);
+  const [adding, setAdding] = useState(false);
+  const putAdded = (next: string[]) => setAdded.mutate(next);
   const now = picks(grid.comps);
   const [swapping, setSwapping] = useState<number | null>(null);
   const [owner, setOwner] = useState(false);
@@ -55,7 +59,8 @@ export function useEdit(projectId: string, group: string, grid: Grid) {
   };
   return {
     act,
-    error: set.error ?? reset.error,
+    error: set.error ?? reset.error ?? setAdded.error,
+    openAdd: () => setAdding(true),
     reset: () => {
       reset.mutate(undefined);
       offerUndo(e.resetDone, () => put(now));
@@ -72,6 +77,21 @@ export function useEdit(projectId: string, group: string, grid: Grid) {
               setSwapping(null);
             }}
             onClose={() => setSwapping(null)}
+          />
+        )}
+        {adding && (
+          <AddFieldDialog
+            grid={grid}
+            busy={setAdded.isPending}
+            onAdd={(f) => {
+              putAdded([...grid.added, f]);
+              offerUndo(e.fieldAdded({ name: say.fields.names(f) }), () => putAdded(grid.added));
+            }}
+            onTakeOut={(f) => {
+              putAdded(grid.added.filter((x) => x !== f));
+              offerUndo(e.fieldTakenOut({ name: say.fields.names(f) }), () => putAdded(grid.added));
+            }}
+            onClose={() => setAdding(false)}
           />
         )}
         {owner && (
@@ -224,6 +244,71 @@ function outsideWords(o: Outside): string {
   const by = o.by ?? 0;
   const signed = `${by > 0 ? "+" : ""}${num(by, o.kind === "pct" ? 0 : 2)}`;
   return o.kind === "pct" ? e.outsidePct({ field, by: signed }) : e.outsideUnits({ field, by: signed });
+}
+
+/** "Show me bedrooms": the fields in the data the model doesn't use, any of which this grid can adjust for. The ones
+ * added are listed first, each with Take out. */
+function AddFieldDialog({
+  grid,
+  busy,
+  onAdd,
+  onTakeOut,
+  onClose,
+}: {
+  grid: Grid;
+  busy: boolean;
+  onAdd: (field: string) => void;
+  onTakeOut: (field: string) => void;
+  onClose: () => void;
+}) {
+  const [q, setQ] = useState("");
+  const words = q.trim().toLowerCase();
+  const all = [...grid.added, ...grid.addable];
+  const list = all.filter(
+    (f) => !words || say.fields.names(f).toLowerCase().includes(words) || f.toLowerCase().includes(words),
+  );
+  const isIn = new Set(grid.added);
+  return (
+    <ModalWindow title={e.addFieldTitle} onClose={onClose} className="owner-modal">
+      <p className="data-note">{e.addFieldWhy}</p>
+      {all.length === 0 ? (
+        <p className="data-note">{e.noFields}</p>
+      ) : (
+        <>
+          <SearchField className="field field-long" value={q} onChange={setQ} autoFocus>
+            <Label className="field-label">{e.findField}</Label>
+            <Input className="input" />
+          </SearchField>
+          {list.length === 0 && <p className="data-note">{e.noField({ q: q.trim() })}</p>}
+          <ul className="owner-sales add-fields">
+            {list.map((f) => (
+              <li key={f}>
+                <b>{say.fields.names(f)}</b>
+                {isIn.has(f) ? (
+                  <span className="add-fields-in">
+                    <span className="grid-muted">{e.inGrid}</span>
+                    <Button className="button button-small" isDisabled={busy} onPress={() => onTakeOut(f)}>
+                      {e.takeOut}
+                    </Button>
+                  </span>
+                ) : (
+                  <Button className="button button-small" isDisabled={busy} onPress={() => onAdd(f)}>
+                    {e.add}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="form-actions">
+        <span className="wiz-grow" />
+        <Button className="button" onPress={onClose}>
+          {e.close}
+        </Button>
+      </div>
+    </ModalWindow>
+  );
 }
 
 function OwnerDialog({

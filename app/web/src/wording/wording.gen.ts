@@ -432,6 +432,7 @@ export type Wording = {
       house: string;
       location: string;
       other: string;
+      added: string;
     };
     group: string;
     id: (a: { key: string | number }) => string;
@@ -628,6 +629,18 @@ export type Wording = {
       model: string;
       fixed: string;
       zero: string;
+      sales: string;
     };
+    addField: string;
+    addFieldTitle: string;
+    addFieldWhy: string;
+    findField: string;
+    noField: (a: { q: string | number }) => string;
+    noFields: string;
+    takeOut: string;
+    fieldAdded: (a: { name: string | number }) => string;
+    fieldTakenOut: (a: { name: string | number }) => string;
+    addedTag: string;
+    addedTip: string;
   };
 };

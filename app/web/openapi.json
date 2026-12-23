@@ -1518,6 +1518,74 @@
     }
    }
   },
+  "/api/projects/{project_id}/grid/{group}/parcel/{key}/fields": {
+   "put": {
+    "summary": "Put Fields",
+    "description": "The fields the model doesn't use that this grid adjusts for (fitted to the sales); the comps stay.",
+    "operationId": "put_fields_api_projects__project_id__grid__group__parcel__key__fields_put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "group",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Added"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Grid"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/projects/{project_id}/grid/{group}/parcel/{key}/sales": {
    "get": {
     "summary": "Find Sale",
@@ -2243,6 +2311,22 @@
      "key_column"
     ],
     "title": "AddList"
+   },
+   "Added": {
+    "properties": {
+     "fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fields"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fields"
+    ],
+    "title": "Added"
    },
    "AddressSource": {
     "properties": {
@@ -3100,7 +3184,8 @@
         "enum": [
          "house",
          "location",
-         "other"
+         "other",
+         "added"
         ]
        },
        {
@@ -3148,7 +3233,8 @@
         "enum": [
          "house",
          "location",
-         "other"
+         "other",
+         "added"
         ]
        },
        {
@@ -3389,6 +3475,22 @@
      "search": {
       "$ref": "#/components/schemas/Search"
      },
+     "addable": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Addable",
+      "default": []
+     },
+     "added": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Added",
+      "default": []
+     },
      "edited": {
       "type": "boolean",
       "title": "Edited"
@@ -3433,6 +3535,8 @@
      "groups",
      "bench",
      "search",
+     "addable",
+     "added",
      "edited",
      "time_adjusted",
      "lowest",
@@ -3490,7 +3594,8 @@
         "enum": [
          "house",
          "location",
-         "other"
+         "other",
+         "added"
         ]
        },
        {
@@ -4523,7 +4628,8 @@
       "enum": [
        "model",
        "fixed",
-       "zero"
+       "zero",
+       "sales"
       ],
       "title": "Source",
       "default": "model"

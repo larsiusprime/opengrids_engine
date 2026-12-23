@@ -244,3 +244,33 @@ def test_swap_owner_comp_and_reset(client, pid, demo):
     assert client.put(f"{base}/comps", json={"comps": [{"key": "NOPE"}]}).status_code == 422
     back = client.delete(f"{base}/comps").json()
     assert back["edited"] is False and [c["key"] for c in back["comps"]] == shown
+
+
+def test_add_a_field_the_model_does_not_use(client, pid, demo):
+    """At a hearing: "show me bedrooms". The model left bedrooms out; adding it fits its rate to the sales, keeps the
+    comps, and taking it out puts the grid back."""
+    key = _key(demo)
+    base = f"/api/projects/{pid}/grid/single_family/parcel/{key}"
+    grid = client.get(base).json()
+    assert "bedrooms" in grid["addable"] and grid["added"] == []
+    # Never the sale itself, ids or the model's own numbers.
+    assert not any(f.startswith("sale_") or f in ("prediction", "key", "latitude") for f in grid["addable"])
+    shown = [c["key"] for c in grid["comps"]]
+    r = client.put(f"{base}/fields", json={"fields": ["bedrooms"]})
+    assert r.status_code == 200, r.text
+    got = r.json()
+    assert got["added"] == ["bedrooms"] and "bedrooms" not in got["addable"]
+    assert [c["key"] for c in got["comps"]] == shown
+    assert got["edited"] is False
+    added = [g for g in got["groups"] if g["key"] == "added"]
+    assert len(added) == 1 and [r["field"] for r in added[0]["rows"]] == ["bedrooms"]
+    assert added[0]["rows"][0]["source"] == "sales"
+    # Only in its own group, not also in the model's.
+    assert sum(r["field"] == "bedrooms" for g in got["groups"] for r in g["rows"]) == 1
+    # Kept: it reopens the same way. Reset of the comps leaves it; a field the grid can't add is refused.
+    assert client.get(base).json()["added"] == ["bedrooms"]
+    assert client.delete(f"{base}/comps").json()["added"] == ["bedrooms"]
+    assert client.put(f"{base}/fields", json={"fields": ["sale_price"]}).status_code == 422
+    back = client.put(f"{base}/fields", json={"fields": []}).json()
+    assert back["added"] == [] and not any(g["key"] == "added" for g in back["groups"])
+    assert [c["adjusted_price"] for c in back["comps"]] == [c["adjusted_price"] for c in grid["comps"]]

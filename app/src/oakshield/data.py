@@ -914,9 +914,32 @@ FIELD_LABELS = {
     "census_tract": "Census tract",
     "census_block_group": "Census block group",
 }
+# Columns that aren't facts about a property (the sale itself, ids, values, where it is as coordinates, the model's
+# own output): never offered as a field to add to a grid.
+_NOT_A_FIELD = re.compile(
+    r"(^sale_|^valid_|^vacant_sale|_src$|_id$|^key|^ss_id$|^deed|^assr_|^vset|_value$|^latitude|^longitude|_norm$"
+    r"|^geometry$|^model_group$|^is_vacant$|^spatial_lag_sale_price|^prediction|_delta_)"
+)
 # Codes, not measurements: adjusted by value (a variant's rate), never by a slope.
 _CODE = re.compile(r"(census|tract|block_group|_id$|^id_|zip|zoning|_class$|_type$|neighborhood|district|market_area)")
 SPATIAL = ("neighborhood", "census_tract")
+
+
+def _varies(column: pd.Series) -> bool:
+    """Whether a column tells sales apart: more than one value and, for a number, more than a rounding error's
+    spread (a column at 387.4 on every sale, give or take 0.01, adjusts nothing)."""
+    if column.nunique(dropna=True) < 2:
+        return False
+    if pd.api.types.is_numeric_dtype(column) and not pd.api.types.is_bool_dtype(column):
+        mean = abs(float(column.mean()))
+        return float(column.std()) > 1e-4 * max(mean, 1.0)
+    return True
+
+
+def addable(ds) -> list[str]:  # ds: opengrids.Dataset
+    """The fields a grid can be asked to adjust for that the model doesn't use (fitted to the sales: FWL)."""
+    modeled = set(ds.modeled_features)
+    return [f for f in ds.fields if f not in modeled]
 
 
 def field_label(name: str) -> str:
@@ -967,8 +990,19 @@ def _dataset(folder: str, _stamp: int):
     contributions = pd.read_parquet(path / "contributions.parquet")
     universe = pd.read_parquet(path / "universe.parquet")
     features = [c for c in contributions.columns if c not in BOOKKEEPING]
+    # Facts the model doesn't use, that a grid can be asked to adjust for (fitted to the sales, FWL): in both the sales
+    # and the parcels, and varying among the sales.
+    extra = [
+        c
+        for c in sales.columns
+        if c not in features
+        and c not in BOOKKEEPING
+        and c in universe.columns
+        and not _NOT_A_FIELD.search(c)
+        and _varies(sales[c])
+    ]
     fields = {}
-    for name in features:
+    for name in [*features, *extra]:
         column = cast(pd.Series, sales[name]) if name in sales.columns else None
         coded = bool(_CODE.search(name)) or (column is not None and (is_text(column) or column.dtype == bool))
         fields[name] = FieldMeta(label=field_label(name), is_categorical=coded)

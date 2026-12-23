@@ -22,7 +22,7 @@ import pandas as pd
 from oakshield import atomic, data, prep, rules
 from oakshield.models import BaseModel
 
-Suggested = Literal["house", "location", "other"]
+Suggested = Literal["house", "location", "other", "added"]
 # The suggestion's names before they were the page's to say: a grouping saved then is read as the suggestion's.
 _OLD_NAMES: dict[str, Suggested] = {"House and lot": "house", "Location and surroundings": "location"}
 # Fields about where a parcel is and what's around it, by name: the default for the location group. Everything else
@@ -60,7 +60,10 @@ class GridSetupView(BaseModel):
 
 
 def _fields(project_id: str, group: str) -> list[str]:
-    return list(data.dataset(project_id, group).fields)
+    """The fields the model uses, in its order: the ones the row groups hold (a field added to one grid isn't)."""
+    ds = data.dataset(project_id, group)
+    modeled = set(ds.modeled_features)
+    return [f for f in ds.fields if f in modeled]
 
 
 def suggest(fields: list[str]) -> list[FieldGroup]:
@@ -278,7 +281,8 @@ class Row(BaseModel):
     # The rate per unit applied (none for a field with kinds, whose rate is per kind), and where it came from: the
     # model, a fixed rate (the field's rules), or the model's rate set to $0 for going against the field's direction.
     rate: float | None = None
-    source: Literal["model", "fixed", "zero"] = "model"
+    # sales: a field the model doesn't use, added to this grid, its rate fitted to the sales holding the model fixed.
+    source: Literal["model", "fixed", "zero", "sales"] = "model"
 
 
 class Group(BaseModel):
@@ -298,6 +302,9 @@ class Grid(BaseModel):
     groups: list[Group]
     bench: list[Bench]
     search: Search
+    # Fields the model doesn't use that this grid could be asked to adjust for, and those it has been (prep.py).
+    addable: list[str] = []
+    added: list[str] = []
     # The comps were changed by hand (prep.py): Reset gives the rules' comps back.
     edited: bool
     # Sale prices adjusted for time (the project says so): the grid shows the adjustment and the adjusted price.
@@ -383,9 +390,18 @@ def grid(project_id: str, group: str, key: str) -> Grid:
     engine = CompGridEngine(ds, cfg)
     by_rules = engine.grid(key)
     mine = prep.read(project_id, group, key)
-    result = by_rules if mine is None else engine.grid(key, comps=[p.key for p in mine.comps])
+    can_add = data.addable(ds)
+    added = [f for f in (mine.added if mine else []) if f in can_add]
+    hand = mine.comps if mine else None
+    if not added and hand is None:
+        result = by_rules
+    else:
+        # A field added keeps the same comps: the rules', or those chosen by hand.
+        keys = [p.key for p in hand] if hand is not None else [str(c.get(ds.key)) for c in by_rules.comps]
+        more = {"adj_fields": [*ds.modeled_features, *added]} if added else None
+        result = engine.grid(key, comps=keys, config=more)
     picked_by_rules = {str(c.get(ds.key)) for c in by_rules.comps}
-    owners = {p.key for p in mine.comps if p.owner} if mine else set()
+    owners = {p.key for p in hand if p.owner} if hand else set()
     out = result.to_dict()
     addresses = data._addresses(project_id) or {}
     photos = set(data._photo_index(project_id))
@@ -444,7 +460,7 @@ def grid(project_id: str, group: str, key: str) -> Grid:
             values=[show(c["features"].get(f)) for c in out["comps"]],
             adjustments=[_num(c["adjustments"].get(f)) or 0.0 for c in out["comps"]],
             rate=None if isinstance(rate, dict) else _num(rate),
-            source="fixed" if f in fixed else "zero" if f in zeroed else "model",
+            source="fixed" if f in fixed else "zero" if f in zeroed else "sales" if f in added else "model",
         )
 
     groups = []
@@ -455,6 +471,12 @@ def grid(project_id: str, group: str, key: str) -> Grid:
         if rows:
             totals = [sum(r.adjustments[i] for r in rows) for i in range(len(comps))]
             groups.append(Group(name=g.name, key=g.key, each=g.each, rows=rows, totals=totals))
+    # The fields added to this grid: one group of their own, after the model's.
+    extra = [row(f) for f in added if f in adjusted]
+    placed.update(added)
+    if extra:
+        totals = [sum(r.adjustments[i] for r in extra) for i in range(len(comps))]
+        groups.append(Group(name=None, key="added", each=True, rows=extra, totals=totals))
     # A field the engine adjusts that no group has (it shouldn't happen): shown, never dropped.
     rest = [row(f) for f in adjusted if f not in placed]
     if rest:
@@ -474,7 +496,9 @@ def grid(project_id: str, group: str, key: str) -> Grid:
         groups=groups,
         bench=bench,
         search=_search(by_rules.peel_audit),
-        edited=mine is not None,
+        addable=[f for f in can_add if f not in added],
+        added=added,
+        edited=hand is not None,
         time_adjusted=data.facts(project_id, group, addresses).time_adjusted,
         lowest=min(prices) if prices else None,
         highest=max(prices) if prices else None,
@@ -491,13 +515,26 @@ def set_comps(project_id: str, group: str, key: str, comps: list[prep.Pick]) -> 
     for p in comps:
         if not ds.has_sale(p.key):
             raise data.Problem(f"There's no sale of {p.key} in the model group.")
-    prep.save(project_id, group, key, prep.Prep(comps=comps))
+    mine = prep.read(project_id, group, key)
+    prep.save(project_id, group, key, prep.Prep(comps=comps, added=mine.added if mine else []))
+    return grid(project_id, group, key)
+
+
+def set_added(project_id: str, group: str, key: str, fields: list[str]) -> Grid:
+    """The fields the model doesn't use that the parcel's grid adjusts for, in order; the comps stay as they are."""
+    can_add = set(data.addable(data.dataset(project_id, group)))
+    for f in fields:
+        if f not in can_add:
+            raise data.Problem(f"{f} isn't a field this grid can add.")
+    mine = prep.read(project_id, group, key)
+    prep.save(project_id, group, key, prep.Prep(comps=mine.comps if mine else None, added=list(dict.fromkeys(fields))))
     return grid(project_id, group, key)
 
 
 def reset_comps(project_id: str, group: str, key: str) -> Grid:
-    """Back to the rules' comps."""
-    prep.forget(project_id, group, key)
+    """Back to the rules' comps; any field added stays."""
+    mine = prep.read(project_id, group, key)
+    prep.save(project_id, group, key, prep.Prep(added=mine.added if mine else []))
     return grid(project_id, group, key)
 
 

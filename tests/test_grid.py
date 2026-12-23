@@ -234,3 +234,15 @@ def test_mi_shrinkage_switch(engine, sold_subject, ds):
     off = engine.grid(sold_subject, config={**cfg, "fwl": {"mi_shrinkage": False}}).unit_adjs["bedrooms"]
     assert on != off
     assert abs(off - 7500) < abs(on - 7500)      # the synthetic truth
+
+
+def test_fwl_yes_no_field(ds, sold_subject):
+    """A yes/no field the model doesn't have: its variants are True and False, which pandas would read as a row
+    mask if asked for a column by a list of them."""
+    sales = ds.sales.assign(near_park=ds.sales.index % 3 == 0)
+    uni = ds._universe.assign(near_park=ds._universe.index.to_series().map(hash).values % 3 == 0)
+    fields = {**ds.fields, "near_park": FieldMeta("Near a park", is_categorical=True)}
+    ds2 = Dataset(sales, ds.contributions, uni, fields=fields, spatial_ladder=ds.spatial_ladder)
+    g = CompGridEngine(ds2).grid(sold_subject, config={"adj_fields": ds.modeled_features + ["near_park"]})
+    assert g.fwl_fields == ["near_park"]
+    assert isinstance(g.unit_adjs["near_park"], dict) and g.unit_adjs["near_park"]
