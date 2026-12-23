@@ -77,7 +77,7 @@ with photos, for the file.
 - **D20 · Labels, not paragraphs.** Short, plain labels and headers. Anything longer goes in a tooltip on hover
   (`Tip`, `TipOn`), not in text on the page.
 - **D21 · Who changes what.** The analyst sets the rules in Setup, for each model group (comp rules, field
-  directions, fixed rates). The defender picks only which comps to show: swap from the reserve list, add the owner's
+  directions, fixed rates). The defender picks only which comps to show: swap from the reserve list, add a custom
   comp, reorder, remove. A grid changed by hand says so, and is kept per parcel. Setup is the analyst's by convention; no enforced roles.
   Built as §6 G5 and G6.
 - **D15 · Trust the inputs.** No magic: the app shows every value as the model has it and adjusts every field the
@@ -93,7 +93,7 @@ with photos, for the file.
 | 2 | Distribution: bundled Python, launcher, Windows installer, Linux bundle, CI smoke tests, releases | done |
 | 3 | Data in: the Data wizard (§5), feature by feature. The OAK box path (F1, F2) is built; own files (F3 to F6) next | in part |
 | 4 | One parcel's grid (§6): find the subject, run the engine, show the grid; group its rows | done |
-| 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | in part: Present, swap, owner's comp (G5) |
+| 5 | Presentation view: walk-through, swap or pin comps, overrides, photos | in part: Present, swap, custom comp (G5) |
 | 6 | Map of the subject and comps | |
 | 7 | Save a case; print or PDF the grid with photos | |
 | 8 | The Advanced panel | in part: comp rules and field rules (G6) |
@@ -255,7 +255,8 @@ neighborhood and model value; the first 8 are listed and the page says how many 
 - **Its title:** the subject's address, parcel ID and neighborhood (*101 Drake Ct #1018 · neighborhood 1001*); the
   **Any parcel** box and **Rows…** (Setup's Grid rows, G4).
 - **Columns:** the subject, then the engine's comps (4 by default), newest sale first, all one width (the names'
-  column as wide as it needs). Each headed *Subject* or *Comp 1…*, its address and parcel ID, above its photo filling the column (or a plain "No photo" frame, D11; a click shows
+  column as wide as it needs; however many comps, they share the width, a long address wrapping under its name,
+  and the grid scrolls sideways only when each would be under 8rem). Each headed *Subject* or *Comp 1…*, its address and parcel ID, above its photo filling the column (or a plain "No photo" frame, D11; a click shows
   the photo bigger, in a dialog). The subject's column is pale yellow, with its own darker
   stripes and a thin gold line round it from its name to the adjusted price.
 - **Rows:** distance; sale date; sale price; then, when the project's prices are adjusted for time, the time
@@ -281,9 +282,9 @@ The defender changes which comps a grid shows, never the rules.
 - **Each comp's ⋯:** Swap…, Move left, Move right, Remove (undone from the toast). **Swap…** lists the reserve list
   behind the grid (25 by default, ranked by the rules: price, net adjustment as a share of it, distance; one over the
   cap is marked) with **Use** on each not in the grid.
-- **Owner's comp…** (beside Rows…): type a parcel ID or address; each sale found shows its date, price, distance and,
+- **Custom comp…** (beside Rows…): type a parcel ID or address; each sale found shows its date, price, distance and,
   as warning tags, where it falls outside the comp rules (*Living area −62%*, *Other neighborhood*). **Add** puts it
-  in the grid as **Owner's comp**, in a pale green column, adjusted the same way as every comp.
+  in the grid as **Custom comp**, beside the others, in a pale green column, adjusted the same way as every comp.
 - **Marked:** a comp swapped in by hand is tagged **hand**; under the title, *Edited: 2 of 5 by hand*, who chose
   which on hover, and **Reset** (back to the rules' comps, undone from the toast). Present shows the same tags and
   column, without the menus.

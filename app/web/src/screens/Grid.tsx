@@ -382,7 +382,10 @@ function GridTable({
   );
   return (
     <div className="grid-scroll">
-      <table className="grid" style={{ "--grid-head": `${headH}px` } as React.CSSProperties}>
+      <table
+        className="grid"
+        style={{ "--grid-head": `${headH}px`, "--cols": comps.length + 1 } as React.CSSProperties}
+      >
         <colgroup>
           <col className="grid-label-col" />
           <col span={comps.length + 1} />
