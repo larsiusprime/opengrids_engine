@@ -259,8 +259,8 @@ neighborhood and model value; the first 8 are listed and the page says how many 
   and the grid scrolls sideways only when each would be under 8rem). Each headed *Subject* or *Comp 1…*, its address and parcel ID, above its photo filling the column (or a plain "No photo" frame, D11; a click shows
   the photo bigger, in a dialog). The subject's column is pale yellow, with its own darker
   stripes and a thin gold line round it from its name to the adjusted price.
-- **Rows:** distance; sale date; sale price; then, when the project's prices are adjusted for time, the time
-  adjustment and the time-adjusted price (when they aren't, a line under the grid says so). Then each group of fields
+- **Rows:** distance; sale date (*Sale date*); sale price; then, when the project's prices are adjusted for time, the time
+  adjustment and the time-adjusted price (when they aren't, a line under the grid says so). Then each group of fields (a categorical field, such as a census block group or zoning, shows its code as text, never as a number)
   (G4): a field shows the subject's value and each comp's on one line, and the comps' adjustments, in dollars
   (*+$1,692*, so they aren't read as the field's units), on an **Adjustment** line under it; the two lines share one
   stripe, so they read as one. The field's square › button hides and shows its adjustment line (shown at first); a

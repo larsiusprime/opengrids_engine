@@ -317,6 +317,16 @@ def _num(v: object) -> float | None:
     return None if pd.isna(f) else f
 
 
+def _code(v: object) -> str | None:
+    """A categorical value as the code it is: a whole number without ".0", anything else as its text."""
+    v = _plain(v)
+    if v is None or isinstance(v, str):
+        return v
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    return str(v)
+
+
 def _plain(v: object) -> Any:
     """A value as JSON can carry it: numbers and text as they are, a missing value as none."""
     if v is None:
@@ -425,10 +435,13 @@ def grid(project_id: str, group: str, key: str) -> Grid:
 
     def row(f: str) -> Row:
         rate = result.unit_adjs.get(f)
+        # A categorical field (census block group, zoning, ZIP...) is a code, not a quantity: sent as its text, so
+        # it's never shown as a number ("510,594,001").
+        show = _code if ds.is_categorical(f) else _plain
         return Row(
             field=f,
-            subject=_plain(subject_features.get(f, {}).get("value")),
-            values=[_plain(c["features"].get(f)) for c in out["comps"]],
+            subject=show(subject_features.get(f, {}).get("value")),
+            values=[show(c["features"].get(f)) for c in out["comps"]],
             adjustments=[_num(c["adjustments"].get(f)) or 0.0 for c in out["comps"]],
             rate=None if isinstance(rate, dict) else _num(rate),
             source="fixed" if f in fixed else "zero" if f in zeroed else "model",
