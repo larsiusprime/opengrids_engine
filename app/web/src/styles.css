@@ -60,6 +60,12 @@
   --subj-line: #c9b458; /* the thin gold line round it */
   --owner-tint: #eaf5ea; /* the owner's comp column: pale green */
   --owner-band: #dcefdc; /* its stripes */
+  --custom-dot: #3d8b3d; /* a custom comp's dot on the range */
+  --range-dot: #33507a; /* a comp's dot on the range, its label and the median */
+  --range-line: #6a8cc0; /* the edge of the range's bar */
+  --range-track: #9aa3ad; /* the scale under it */
+  --model-mark: #c9a227; /* the model value's diamond */
+  --model-mark-line: #6b5410;
 
   --well: #e3e3e3;
   --well-edge: #a3a6aa;
@@ -9809,19 +9815,116 @@ table.grid .grid-adjusted td {
 .adj-zero {
   color: var(--muted);
 }
-.grid-sum {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(2 * var(--sp));
-  margin-top: calc(0.8 * var(--sp));
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--frame);
-  border-radius: var(--radius);
-  background: #fffbe8;
-}
-.grid-sum-item {
-  display: flex;
+/* The bottom line: a value over a small line (the model value's name; how far a comp is from it). */
+.grid-stack {
+  display: inline-flex;
   flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+.grid-stack > small,
+.grid-stack > span {
+  font-size: 0.8em;
+  font-weight: 400;
+}
+.grid-stack > small:not([class]) {
+  color: var(--muted);
+}
+.grid-sub {
+  display: block;
+  font-size: 0.85em;
+  font-weight: 400;
+  color: var(--muted);
+}
+/* The comps' range to scale (Range). */
+/* biome-ignore lint/style/noDescendingSpecificity: the grid's own cells, a different table from the others */
+table.grid tr.grid-range-row > td {
+  white-space: normal;
+  vertical-align: middle;
+}
+.range {
+  position: relative;
+  height: 5.4rem;
+  margin: 0 1.2rem;
+  --y: 2.4rem;
+}
+.range-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--y) - 1px);
+  height: 2px;
+  background: var(--range-track);
+}
+.range-band {
+  position: absolute;
+  top: calc(var(--y) - 0.45rem);
+  height: 0.9rem;
+  background: var(--group-head);
+  border: 1px solid var(--range-line);
+}
+.range-median {
+  position: absolute;
+  top: calc(var(--y) - 0.75rem);
+  height: 1.5rem;
+  border-left: 2px dashed var(--range-dot);
+}
+.range-dot {
+  position: absolute;
+  top: var(--y);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--range-dot);
+  background: var(--range-dot);
+  color: var(--paper);
+  font-size: 0.7rem;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
+}
+.range-dot.range-custom {
+  background: var(--custom-dot);
+  box-shadow: 0 0 0 1px var(--custom-dot);
+}
+.range-label {
+  position: absolute;
+  top: calc(var(--y) + 0.85rem);
+  font-size: 0.72em;
+  line-height: 1.1;
+  color: var(--range-dot);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.range-label.range-low {
+  top: calc(var(--y) + 1.6rem);
+}
+.range-label.range-median-label {
+  top: calc(var(--y) + 2.35rem);
+}
+.range-median-label::before {
+  content: "┆ ";
+}
+.range-model {
+  position: absolute;
+  top: var(--y);
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1px solid var(--model-mark-line);
+  background: var(--model-mark);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.range-model-label {
+  position: absolute;
+  top: 0.1rem;
+  font-size: 0.78em;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 
 /* Several model groups: one section per group in the Data steps, and the group picker above the Grid tab. */
@@ -10288,28 +10391,6 @@ table.grid .grid-adjusted td {
 .present table.grid {
   font-size: 1.08rem;
 }
-.present-sum {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0.6rem 0;
-  background: var(--paper);
-  border-top: 2px solid var(--frame);
-  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.12);
-}
-.present-sum .grid-sum {
-  justify-content: center;
-  gap: 4rem;
-  margin: 0;
-  border: 0;
-  background: none;
-  font-size: 1.2rem;
-}
-.present-sum .grid-sum b {
-  font-size: 1.6rem;
-}
-
 /* Under the lid, the project's page scrolls on its own; wood shows around its sheets. */
 .project-page {
   flex: 1;

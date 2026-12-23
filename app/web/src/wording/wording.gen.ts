@@ -413,8 +413,14 @@ export type Wording = {
     showAdj: (a: { name: string | number }) => string;
     net: string;
     adjusted: string;
-    range: (a: { n: number }) => string;
+    andModel: string;
+    vsModel: (a: { pct: string | number }) => string;
+    rangeRow: string;
     rangeValue: (a: { low: string | number; high: string | number }) => string;
+    where: (a: { where: string | number }) => string;
+    modelMark: (a: { value: string | number }) => string;
+    middle: (a: { value: string | number }) => string;
+    rangeTip: string;
     modelValue: string;
     noModelValue: string;
     noComps: string;

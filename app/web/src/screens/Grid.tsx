@@ -18,7 +18,7 @@ import { MoreMenu, SmallButton } from "../components/Buttons";
 import { ModalWindow } from "../components/ModalWindow";
 import { TipOn } from "../components/Tip";
 import { Waiting } from "../components/Waiting";
-import { fieldValue, money, num, signedMoney } from "../lib/format";
+import { fieldValue, money, num, signed, signedMoney } from "../lib/format";
 import { rememberParcel } from "../lib/recent";
 import { say, t } from "../wording";
 import { type Action, Edited, searchTip, useEdit } from "./Defend";
@@ -134,24 +134,6 @@ function Title({ grid, search = false }: { grid: Grid; search?: boolean }) {
   );
 }
 
-/** The comps' adjusted range and the model's value. */
-function Sum({ grid }: { grid: Grid }) {
-  return (
-    <div className="grid-sum">
-      {grid.lowest !== null && grid.highest !== null && (
-        <div className="grid-sum-item">
-          <span className="grid-muted">{g.range({ n: grid.comps.length })}</span>
-          <b>{g.rangeValue({ low: money(grid.lowest, CURRENCY), high: money(grid.highest, CURRENCY) })}</b>
-        </div>
-      )}
-      <div className="grid-sum-item">
-        <span className="grid-muted">{g.modelValue}</span>
-        <b>{grid.model_value === null ? g.noModelValue : money(grid.model_value, CURRENCY)}</b>
-      </div>
-    </div>
-  );
-}
-
 export function ParcelGrid({
   projectId,
   group,
@@ -230,7 +212,6 @@ function Ready({
         <GridTable projectId={projectId} grid={grid} onAct={edit.act} />
       )}
       {!grid.time_adjusted && <p className="data-note">{g.asSold}</p>}
-      <Sum grid={grid} />
       {edit.dialogs}
     </div>
   );
@@ -269,9 +250,6 @@ export function Present({
             <>
               {d.comps.length === 0 ? <p>{g.noComps}</p> : <GridTable projectId={projectId} grid={d} />}
               {!d.time_adjusted && <p className="data-note">{g.asSold}</p>}
-              <div className="present-sum">
-                <Sum grid={d} />
-              </div>
             </>
           )}
         </Dialog>
@@ -483,11 +461,7 @@ function GridTable({
             comps.map((c) => adjustment(c.total_adjustment)),
             "grid-net",
           )}
-          {line(
-            g.adjusted,
-            comps.map((c) => <b key={c.key}>{money(c.adjusted_price, CURRENCY)}</b>),
-            "grid-adjusted",
-          )}
+          <Bottom grid={grid} owners={owners} />
         </tfoot>
       </table>
       {big && (
@@ -502,6 +476,129 @@ function GridTable({
             </Button>
           </div>
         </ModalWindow>
+      )}
+    </div>
+  );
+}
+
+/** The bottom line: each comp's adjusted price and how far it is from the model value, which stands under the
+ * subject; then the comps' range on one line, each comp a numbered dot, against the model value. */
+function Bottom({ grid, owners }: { grid: Grid; owners: boolean[] }) {
+  const model = grid.model_value;
+  const prices = grid.comps.map((c) => c.adjusted_price);
+  return (
+    <>
+      <tr className="grid-adjusted">
+        <th scope="row">
+          {g.adjusted}
+          <span className="grid-sub">{g.andModel}</span>
+        </th>
+        <td className="grid-subj">
+          <span className="grid-stack">
+            <small>{g.modelValue}</small>
+            <b>{model === null ? g.noModelValue : money(model, CURRENCY)}</b>
+          </span>
+        </td>
+        {grid.comps.map((c, i) => {
+          const pct = model ? ((c.adjusted_price - model) / model) * 100 : null;
+          const tone = pct === null || Math.abs(pct) < 0.05 ? "adj-zero" : pct > 0 ? "adj-up" : "adj-down";
+          return (
+            <td key={c.key} className={owners[i] ? "grid-owner" : undefined}>
+              <span className="grid-stack">
+                <b>{money(c.adjusted_price, CURRENCY)}</b>
+                {pct !== null && <small className={tone}>{g.vsModel({ pct: `${signed(pct, 1)}%` })}</small>}
+              </span>
+            </td>
+          );
+        })}
+      </tr>
+      {prices.length > 0 && (
+        <tr className="grid-range-row">
+          <th scope="row">
+            <TipOn text={g.rangeTip} className="tip-target">
+              <span>{g.rangeRow}</span>
+            </TipOn>
+            <span className="grid-sub">{g.andModel}</span>
+          </th>
+          <td className="grid-subj">
+            <span className="grid-stack">
+              <b>
+                {g.rangeValue({
+                  low: money(Math.min(...prices), CURRENCY),
+                  high: money(Math.max(...prices), CURRENCY),
+                })}
+              </b>
+              {model !== null && (
+                <span>
+                  {g.where({
+                    where:
+                      model < Math.min(...prices)
+                        ? "below"
+                        : model > Math.max(...prices)
+                          ? "above"
+                          : "inside",
+                  })}
+                </span>
+              )}
+            </span>
+          </td>
+          <td colSpan={prices.length}>
+            <Range prices={prices} model={model} owners={owners} />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+/** The comps' range drawn to scale: the bar from lowest to highest, each comp a numbered dot with its price below
+ * (on two staggered lines, so neighbours don't collide), the median dashed with its label on a third line, the model
+ * value a diamond. */
+function Range({ prices, model, owners }: { prices: number[]; model: number | null; owners: boolean[] }) {
+  const lo = Math.min(...prices);
+  const hi = Math.max(...prices);
+  const sorted = [...prices].sort((a, b) => a - b);
+  const m = sorted.length;
+  const at = (i: number) => sorted[i] ?? lo;
+  const median = m % 2 ? at((m - 1) / 2) : (at(m / 2 - 1) + at(m / 2)) / 2;
+  const a = Math.min(lo, model ?? lo);
+  const z = Math.max(hi, model ?? hi);
+  const pad = Math.max((z - a) * 0.08, a * 0.01);
+  const x = (n: number) => `${((n - (a - pad)) / (z - a + 2 * pad)) * 100}%`;
+  const k = (n: number) => money(Math.round(n / 1000) * 1000, CURRENCY).replace(/,000$/, "k");
+  // Which line a comp's price goes on: alternate along the scale.
+  const rank = prices.map((p) => sorted.indexOf(p));
+  return (
+    <div className="range" aria-hidden>
+      <div className="range-track" />
+      <div className="range-band" style={{ left: x(lo), width: `calc(${x(hi)} - ${x(lo)})` }} />
+      {m > 1 && <div className="range-median" style={{ left: x(median) }} />}
+      {prices.map((p, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a comp's column, in the grid's order
+        <span key={i}>
+          <span className={owners[i] ? "range-dot range-custom" : "range-dot"} style={{ left: x(p) }}>
+            {i + 1}
+          </span>
+          <span
+            className={(rank[i] ?? 0) % 2 ? "range-label range-low" : "range-label"}
+            style={{ left: x(p) }}
+          >
+            {k(p)}
+          </span>
+        </span>
+      ))}
+      {model !== null && (
+        <>
+          <span className="range-model" style={{ left: x(model) }} />
+          <span className="range-model-label" style={{ left: x(model) }}>
+            {g.modelMark({ value: money(model, CURRENCY) })}
+          </span>
+        </>
+      )}
+      {m > 1 && (
+        <span className="range-label range-median-label" style={{ left: x(median) }}>
+          {g.middle({ value: k(median) })}
+        </span>
       )}
     </div>
   );

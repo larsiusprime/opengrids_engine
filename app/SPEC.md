@@ -242,8 +242,8 @@ list open), and **Setup** and **Present** at its right. No tabs. Each view has i
   protest list…**. Lists are optional.
 - **A parcel's grid** (G3), with an **Any parcel** box over it to open another.
 - **Setup** (D14, §5). A project without a model opens there.
-- **Present:** the grid open, alone across the window in larger type, parcel IDs shown, the comps' adjusted range and
-  the model value pinned along the bottom. **Esc** (or its button) leaves. Off until a parcel's grid is open.
+- **Present:** the grid open, alone across the window in larger type, parcel IDs shown, the bottom line (below) pinned
+  along the bottom. **Esc** (or its button) leaves. Off until a parcel's grid is open.
 
 ### G2. Find a parcel
 One box: *Type an address or parcel ID* (a parcel ID only when the project has no addresses). Matches show as it's
@@ -267,12 +267,14 @@ neighborhood and model value; the first 8 are listed and the page says how many 
   field no comp is adjusted for has no adjustment line and no button. A group set to *one row each* opens field by
   field, and its › button folds it to one line of the fields' summed adjustments; a group set to *one row, summed*
   is always that one line. Each group starts with its name on a heading line in a deeper blue, and has one black
-  outline round its heading and its lines; the groups follow on without a gap. Then the net adjustment and the adjusted price.
+  outline round its heading and its lines; the groups follow on without a gap. Then the net adjustment and the bottom line.
 - **As it scrolls:** the grid scrolls in its own box. The names row and the lines down to the time-adjusted price
-  stay at its top (the photos scroll away), net adjustment and adjusted price at its foot, and the comps' range and
-  the model value under it.
-- **Under it:** the comps' adjusted range (lowest to highest) beside the subject's model value. The app doesn't pick
-  one value from them.
+  stay at its top (the photos scroll away), the net adjustment and the bottom line at its foot.
+- **The bottom line:** *Adjusted price and the model value*: the subject's column holds the model value, and under each
+  comp's adjusted price is how far it is from it (*−1.8% vs model*, green above, red below). Then *The comps' range
+  and the model value*: the subject's column gives the range (lowest – highest) and whether the model value is inside,
+  below or above it; across the comps, the range drawn to scale, each comp a numbered dot (a custom comp's green)
+  with its price, the median dashed, the model value a gold diamond. The app doesn't pick one value from them.
 - **On hover (D20):** the neighborhood in the title says how the comps were found (how many sales passed the rules,
   how many the search wanted, and how far each rule widened). A field's name says its rate and where it came from:
   the model, a fixed rate, or set to $0 for going against its direction (shown in italics).
