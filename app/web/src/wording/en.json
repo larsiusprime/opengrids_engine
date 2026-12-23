@@ -621,7 +621,6 @@
     "hand": "hand",
     "handTip": "Chosen by hand, not by the comp rules.",
     "ownerTip": "Added by hand: any sale you choose. Adjusted the same way as every comp.",
-    "ownerNote": "* A custom comp: added by hand, and adjusted the same way as every comp.",
     "more": "More for {comp}",
     "swap": "Swap…",
     "left": "Move left",

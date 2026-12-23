@@ -212,7 +212,6 @@ function Ready({
         <GridTable projectId={projectId} grid={grid} onAct={edit.act} />
       )}
       {!grid.time_adjusted && <p className="data-note">{g.asSold}</p>}
-      {grid.comps.some((c) => c.by === "owner") && <p className="data-note">{t.defend.ownerNote}</p>}
       {edit.dialogs}
     </div>
   );
@@ -251,7 +250,6 @@ export function Present({
             <>
               {d.comps.length === 0 ? <p>{g.noComps}</p> : <GridTable projectId={projectId} grid={d} />}
               {!d.time_adjusted && <p className="data-note">{g.asSold}</p>}
-              {d.comps.some((c) => c.by === "owner") && <p className="data-note">{t.defend.ownerNote}</p>}
             </>
           )}
         </Dialog>
